@@ -170,13 +170,16 @@ export function restoreWithCsvPreset(value) {
 export function restoreWithPhotoPreset(value) {
   if (value === null) {
     return {
-      ...defaultState(), selected: [...defaultImportantItems], superImportant: [...defaultImportantItems],
+      ...defaultState(),
+      selected: [...defaultImportantItems, 'Visakort', 'Debetkort', 'Euro'],
+      superImportant: [...defaultImportantItems, 'Euro', 'Debetkort', 'Visakort'],
       checked: [
         'Pas', 'Kørekort', 'Dansk kørekort', 'Rejseforsikring', 'Gult og blåt sygesikringskort',
         'Gult sygesikringskort', 'Blåt sygesikringskort', 'Betalingskort', 'Ekstra betalingskort',
-        'Pung', 'Guidebog'
+        'Pung', 'Guidebog', 'Underbukser', 'Aftersun', 'Aftersun-lotion',
+        'Solcreme', 'Solcreme faktor 20'
       ],
-      shopping: ['Rutebeskrivelse og offlinekort'],
+      shopping: ['Rutebeskrivelse og offlinekort', 'Solcreme til ansigtet'],
       custom: ['sfd']
     };
   }

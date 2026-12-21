@@ -65,7 +65,6 @@ test('korttyper og valutaer kan vælges hver for sig under betaling', () => {
   const payment = groups.find(group => group.id === 'documents').items.find(item => item.id === 'Betaling og valuta');
   for (const id of ['Visakort', 'Mastercard', 'Kreditkort', 'Debetkort', 'Dollar', 'Euro', 'Lokal valuta']) {
     assert.ok(payment.children.some(item => item.id === id), id);
-    assert.ok(!defaultImportantItems.includes(id), id);
   }
   const withoutVisa = setItemSelected(state, 'Visakort', false);
   assert.ok(withoutVisa.selected.includes('Betalingskort'));
@@ -555,14 +554,16 @@ test('det personlige forudvalg følger PDF-listen uden at overskrive gemte ændr
 
 test('nye browsere starter med de opdaterede valg uden at ændre billedfilteret', () => {
   const fresh = restoreWithPhotoPreset(null);
-  assert.deepEqual(fresh.selected, defaultImportantItems);
-  assert.deepEqual(fresh.superImportant, defaultImportantItems);
+  assert.deepEqual(fresh.selected, [...defaultImportantItems, 'Visakort', 'Debetkort', 'Euro']);
+  assert.deepEqual(fresh.superImportant, [...defaultImportantItems, 'Euro', 'Debetkort', 'Visakort']);
   assert.deepEqual(fresh.checked, [
     'Pas', 'Kørekort', 'Dansk kørekort', 'Rejseforsikring', 'Gult og blåt sygesikringskort',
     'Gult sygesikringskort', 'Blåt sygesikringskort', 'Betalingskort', 'Ekstra betalingskort',
-    'Pung', 'Guidebog'
+    'Pung', 'Guidebog', 'Underbukser', 'Aftersun', 'Aftersun-lotion',
+    'Solcreme', 'Solcreme faktor 20'
   ]);
-  assert.deepEqual(fresh.shopping, ['Rutebeskrivelse og offlinekort']);
+  assert.deepEqual(fresh.shopping, ['Rutebeskrivelse og offlinekort', 'Solcreme til ansigtet']);
+  assert.ok(!fresh.selected.includes('Kontanter og lokal valuta'));
   assert.equal(new Set(defaultImportantItems).size, defaultImportantItems.length);
   assert.deepEqual(defaultImportantItems.filter(id => !allItems.some(item => item.id === id)), []);
   for (const id of ['Løs strandskjorte', 'Stråhat', 'Badeshorts', 'Badehåndklæde', 'Aftersun-lotion']) {

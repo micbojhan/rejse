@@ -108,7 +108,7 @@ export const defaultImportantItems = [
   'Klipklapper', 'Badehåndklæde', 'Solstolhåndklæde', 'Køletaske',
   'Aftersun-lotion', 'Billetter og boardingkort', 'Rejseforsikring',
   'Gult og blåt sygesikringskort', 'Blåt sygesikringskort', 'Betalingskort',
-  'Kontanter og lokal valuta', 'Pung', 'T-shirts og toppe', 'Mundpleje',
+  'Pung', 'T-shirts og toppe', 'Mundpleje',
   'Hårbørste', 'Barbergrej', 'Parfume', 'Dansk kørekort', 'Kørekort',
   'Gult sygesikringskort', 'Ekstra betalingskort', 'Toilettaske',
   'Smertestillende', 'Forebyggende diarrémiddel', 'Stoppende diarrémiddel',
