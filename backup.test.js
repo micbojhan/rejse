@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createBackup, readBackup, saveBackup } from './backup.js';
+import { backupFilename, createBackup, readBackup, saveBackup } from './backup.js';
 import { CLOTHES_STORAGE_KEY, createClothesPlan } from './clothesCalculator.js';
 import { STORAGE_KEY, defaultState, restoreWithPhotoPreset } from './logic.js';
 
@@ -12,6 +12,11 @@ function storage(initial = {}) {
     removeItem: key => values.delete(key)
   };
 }
+
+test('eksportfilens navn indeholder lokal dato og klokkeslæt', () => {
+  assert.equal(backupFilename(new Date(2026, 0, 2, 3, 4, 5)), 'pak-og-afsted-sikkerhedskopi-2026-01-02-03-04-05.json');
+  assert.equal(backupFilename(new Date(2026, 11, 31, 23, 59, 59)), 'pak-og-afsted-sikkerhedskopi-2026-12-31-23-59-59.json');
+});
 
 test('JSON-sikkerhedskopi bevarer alle valg, egne punkter og tøjberegneren', () => {
   const list = {

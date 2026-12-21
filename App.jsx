@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import ClothesCalculator from './ClothesCalculator.jsx';
-import { createBackup, readBackup, saveBackup } from './backup.js';
+import { backupFilename, createBackup, readBackup, saveBackup } from './backup.js';
 import { importantItems, itemMarkers } from './data.js';
 import { allItems, defaultState, getGroupItems, getGroups, normalizeName, progress, restoreState, restoreWithPhotoPreset, serializeState, setItemSelected, setItemSuperImportant, STORAGE_KEY } from './logic.js';
 import { exclusionFilters, focusFilters, getExcludedItems, getFilterCounts, getItemsForRelevance, getRelevantItems, isItemRelevant, personFilters, topicFilters, travelFilters } from './travelFilters.js';
@@ -208,7 +208,7 @@ export default function App() {
       const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
       const link = document.createElement('a');
       link.href = url;
-      link.download = 'pak-og-afsted-sikkerhedskopi.json';
+      link.download = backupFilename(new Date());
       link.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       setBackupMessage('Sikkerhedskopien er klar til download.');

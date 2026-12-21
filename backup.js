@@ -3,6 +3,13 @@ import { STORAGE_KEY, restoreState, serializeState } from './logic.js';
 
 const packingFields = ['selected', 'superImportant', 'checked', 'shopping', 'custom'];
 
+export function backupFilename(date) {
+  const pad = value => String(value).padStart(2, '0');
+  const day = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  const time = `${pad(date.getHours())}-${pad(date.getMinutes())}-${pad(date.getSeconds())}`;
+  return `pak-og-afsted-sikkerhedskopi-${day}-${time}.json`;
+}
+
 export function readBackup(text) {
   let backup;
   try {
