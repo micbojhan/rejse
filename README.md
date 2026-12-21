@@ -12,6 +12,8 @@ Under “Emner” kan de samme emner som i de negative filtre også vælges posi
 
 Tryk på hjertet i bruttolisten for at gøre et punkt supervigtigt. Det tilføjes samtidig til “Vigtigt for mig”, hvor hjertet også vises og kommer med på print. Fjernes hjertet, er punktet stadig valgt; fravælges punktet helt, fjernes hjertet. Hjerter gemmes i browseren og ryddes ved nulstilling.
 
+“Tøjberegner” har sin egen side i navigationen. Vælg første og sidste rejsedag eller angiv antal dage; begge datoer tæller med, og perioden kan være op til 366 dage. Justér skifteinterval og ekstra antal for underbukser, sokker, T-shirts og bukser, eller slå sokker fra. Kalenderens numre viser, hvornår et stykke genbruges; ekstra tøj er reserve og vises kun i totalsummen. Beregningen antager ingen tøjvask og inkluderer eventuelt tøj, man har på ved afrejse. Indstillingerne gemmes separat i browseren og ændrer ikke pakkelisten.
+
 Når der endnu ikke findes en gemt liste i browseren, forudfyldes “Vigtigt for mig” med punkterne og hjerterne fra den personlige PDF. Eksisterende gemte valg bevares. Ændringer gemmes løbende, og “Nulstil alt” rydder listen i stedet for at gendanne forudvalget.
 
 “Print Vigtigt for mig” åbner browserens udskriftsdialog med de valgte punkter, deres pakkemarkeringer og eventuelle “Skal skaffes”-markeringer, uanset hvilken liste der vises.

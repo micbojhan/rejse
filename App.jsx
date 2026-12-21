@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import ClothesCalculator from './ClothesCalculator.jsx';
 import { importantItems, itemMarkers } from './data.js';
 import { allItems, defaultState, getGroupItems, getGroups, normalizeName, progress, restoreState, restoreWithCsvPreset, serializeState, setItemSelected, setItemSuperImportant, STORAGE_KEY } from './logic.js';
 import { exclusionFilters, focusFilters, getExcludedItems, getFilterCounts, getItemsForRelevance, getRelevantItems, isItemRelevant, personFilters, topicFilters, travelFilters } from './travelFilters.js';
@@ -103,6 +104,7 @@ export default function App() {
   const [initial] = useState(loadState);
   const [list, setList] = useState(initial.list);
   const [mode, setMode] = useState(initial.list.selected.length ? 'personal' : 'all');
+  const [page, setPage] = useState('packing');
   const [activeFilters, setActiveFilters] = useState([]);
   const [excludedFilters, setExcludedFilters] = useState([]);
   const [storageError, setStorageError] = useState(initial.error);
@@ -223,11 +225,15 @@ export default function App() {
       <header className="site-header">
         <div className="header-inner">
           <a className="brand" href="#top" aria-label="Pak og afsted, til toppen"><span className="brand-mark">✳</span> pak <span className="brand-amp">&amp;</span> afsted<span className="brand-dot">.</span></a>
-          <span className="header-note"><span></span> Din rejse. Din liste.</span>
+          <nav className="page-nav" aria-label="Sider">
+            <button type="button" aria-current={page === 'packing' ? 'page' : undefined} onClick={() => setPage('packing')}>Pakkeliste</button>
+            <button type="button" aria-current={page === 'clothes' ? 'page' : undefined} onClick={() => setPage('clothes')}>Tøjberegner</button>
+          </nav>
         </div>
       </header>
 
       <main id="top">
+        {page === 'packing' ? <>
         <section className="hero wrap">
           <div className="hero-copy">
             <p className="eyebrow"><span className="eyebrow-line"></span> MINDRE HUSKELISTE. MERE FERIE.</p>
@@ -344,10 +350,11 @@ export default function App() {
           </div>
         </section>
         <section className="closing wrap"><span>✳</span><p>Det eneste, du skal huske nu, er at glæde dig.</p><a href="#top">Til toppen ↑</a></section>
+        </> : <ClothesCalculator />}
       </main>
       <footer><div className="wrap footer-inner"><span className="brand footer-brand">✳ &nbsp;pak &amp; afsted<span className="brand-dot">.</span></span><span>Lavet til store og små eventyr.</span><span>Din liste gemmes i din browser.</span></div></footer>
       </div>
-      <main className="print-only">
+      {page === 'packing' && <main className="print-only">
         <h1>Vigtigt for mig</h1>
         <p>{result.completed} af {result.total} punkter pakket</p>
         {list.selected.length === 0 && <p>Du har ikke valgt nogen ting endnu.</p>}
@@ -356,7 +363,7 @@ export default function App() {
             <Category key={group.id} group={group} mode="personal" selected={list.selected} superImportant={list.superImportant} checked={list.checked} shopping={list.shopping} printing />
           ))}
         </div>
-      </main>
+      </main>}
     </>
   );
 }
