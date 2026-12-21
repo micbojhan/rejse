@@ -43,10 +43,27 @@ const beachItems = [
 
 const hikingItems = [
   'Vandresko', 'Vandresandaler', 'Vandrebukser', 'Vandrestrømper',
-  'Svedtransporterende undertøj', 'Fleece', 'Regntøj', 'Skaljakke',
-  'Vandrerygsæk', 'Vandrestave', 'Rutebeskrivelse og offlinekort', 'Kompas',
+  'Shorts', 'Svedtransporterende undertøj', 'Fleece', 'Regntøj', 'Skaljakke',
+  'Softshelljakke', 'Halsedisse', 'Solhat eller kasket', 'Hue og handsker',
+  'Vandrerygsæk', 'Regnslag til rygsæk', 'Vandrestave', 'Rutebeskrivelse og offlinekort', 'Kompas', 'Kortlomme',
   'Pandelampe eller lommelygte', 'Drikkesystem', 'Vabelplastre', 'Flåtfjerner',
-  'Turhåndklæde', 'Knæstøtte', 'Sikkerhedsfløjte'
+  'Insektmiddel', 'Siddeunderlag', 'Turhåndklæde', 'Knæstøtte', 'Sikkerhedsfløjte'
+];
+
+const holidayHomeItems = [
+  'Lejebevis', 'Sengetøj', 'Håndklæder', 'Toiletpapir', 'Viskestykker og karklude',
+  'Opvaskemiddel og opvasketabs', 'Opvaske- og rengøringsgrej', 'Køkkenrulle og servietter',
+  'Affaldsposer', 'Fryseposer og stanniol', 'Bagepapir', 'Kaffe, te og filtre', 'Salt og krydderier',
+  'Madolie', 'Køkkengrej', 'Rengøringsmidler', 'Mad til første måltid',
+  'Brætspil', 'Havespil', 'Grillkul og optænding'
+];
+
+const roadTripItems = [
+  'Kørekort', 'Internationalt kørekort', 'Bilens registrerings- og forsikringspapirer',
+  'Bro- eller færgebilletter', 'GPS eller kørselsvejledning', 'Refleksveste',
+  'Advarselstrekant', 'Reservehjul og donkraft', 'Vejafgifter og miljømærker',
+  'Startkabler', 'Mobilholder til bilen', 'Billader', 'Affaldspose til bilen',
+  'Køletaske', 'Tjek betingelser og dokumentér skader på lejebil'
 ];
 
 const workItems = [
@@ -66,13 +83,25 @@ export const travelFilters = [
     'Pumpe til oppusteligt badeudstyr'
   ] },
   { id: 'charter', label: 'Charterferie', items: [
-    ...beachItems, 'Pænt tøj', 'Kjole eller nederdel', 'Rejsepude',
+    ...beachItems, 'Pænt tøj', 'Pæne sko', 'Kjole eller nederdel', 'Rejsepude',
     'Nakkepude', 'Ørepropper', 'Sovemaske', 'Bagagevægt', 'Tjek transfer til hotellet'
   ] },
   { id: 'city', label: 'Storbyferie', items: [
     'Behagelige sko', 'Pæne sko', 'Jakke', 'Paraply', 'Regntøj',
     'Kort og rejseguide', 'Billetter til seværdigheder', 'Bæltetaske',
-    'Kamera og oplader', 'Pakkeposer'
+    'Kamera og oplader', 'Pakkeposer', 'Vabelplastre', 'Pænt tøj',
+    'Rejseflasker og beholdere', 'Genlukkelig pose til væsker'
+  ] },
+  { id: 'study-trip', label: 'Studietur', items: [
+    'Studiekort', 'Kort og rejseguide', 'Billetter til seværdigheder',
+    'Behagelige sko', 'Pæne sko', 'Pænt tøj', 'Jakke', 'Regntøj', 'Solhat eller kasket',
+    'Håndklæder', 'Vabelplastre', 'Kamera og oplader', 'Kuglepen og notesbog',
+    'Paraply', 'Ørepropper'
+  ] },
+  { id: 'weekend', label: 'Weekendtur', items: [
+    'Behagelige sko', 'Pæne sko', 'Pænt tøj', 'Jakke', 'Paraply',
+    'Kort og rejseguide', 'Billetter til seværdigheder', 'Pakkeposer',
+    'Rejseflasker og beholdere', 'Genlukkelig pose til væsker', 'Ekstra tøj i håndbagagen'
   ] },
   { id: 'business', label: 'Forretningsrejse', items: [
     ...workItems, ...workEquipment, 'Pænt tøj', 'Jakkesæt', 'Slips', 'Pæne sko',
@@ -91,21 +120,29 @@ export const travelFilters = [
   ] },
   { id: 'family-holiday', label: 'Familieferie', items: [
     ...categories.find(category => category.id === 'family').items,
-    'Tjek transfer til hotellet', 'Snacks', 'Vand til rejsen'
+    'Børnebog', 'Tjek transfer til hotellet', 'Snacks', 'Vand til rejsen'
   ] },
   { id: 'camping-holiday', label: 'Campingferie', items: [
     'Telt', 'Sovepose', 'Liggeunderlag', 'Lagenpose', 'Teltlygte',
     'Turkøkken og brændstof', 'Spisegrej til turen', 'Foldestol', 'Siddeunderlag',
     'Pandelampe eller lommelygte', 'Drikkesystem', 'Vandrensning', 'Tørresnor og klemmer',
-    'Vaskemiddel til tøj', 'Insektmiddel', 'Regntøj'
+    'Vaskemiddel til tøj', 'Insektmiddel', 'Regntøj', 'Håndklæder', 'Toiletpapir',
+    'Viskestykker og karklude', 'Opvaskemiddel og opvasketabs', 'Affaldsposer',
+    'Køkkengrej', 'Mad til første måltid', 'Havespil'
+  ] },
+  { id: 'camper', label: 'Campingvogn og autocamper', items: [
+    ...roadTripItems, ...holidayHomeItems, 'Foldestol', 'Teltlygte',
+    'Pandelampe eller lommelygte', 'Tørresnor og klemmer', 'Vaskemiddel til tøj',
+    'Insektmiddel', 'Regntøj'
   ] },
   { id: 'hiking', label: 'Vandreferie', items: hikingItems },
-  { id: 'holidayhome', label: 'Sommerhus', items: [
-    'Lejebevis', 'Sengetøj', 'Håndklæder', 'Toiletpapir', 'Viskestykker og karklude',
-    'Opvaskemiddel og opvasketabs', 'Køkkenrulle og servietter', 'Affaldsposer',
-    'Kaffe, te og filtre', 'Salt og krydderier', 'Køkkengrej', 'Rengøringsmidler',
-    'Mad til første måltid', 'Brætspil'
+  { id: 'hiking-tent', label: 'Vandring med telt', items: [
+    ...hikingItems, 'Telt', 'Teltpløkker', 'Lappegrej til telt', 'Sovepose',
+    'Liggeunderlag', 'Lappegrej til liggeunderlag', 'Turkøkken og brændstof',
+    'Spisegrej til turen', 'Turmad', 'Vandrensning', 'Tændstikker eller lighter',
+    'Drybag', 'Toiletpapir', 'Affaldsposer'
   ] },
+  { id: 'holidayhome', label: 'Sommerhus', items: holidayHomeItems },
   { id: 'ski', label: 'Skiferie', items: [
     'Liftkort og skileje', 'Varmt undertøj', 'Fleece', 'Hue og handsker',
     'Skijakke og skibukser', 'Skiundertøj', 'Skistrømper', 'Skihandsker',
@@ -114,13 +151,13 @@ export const travelFilters = [
   ] },
   { id: 'backpacking', label: 'Backpacking', items: [
     ...hikingItems, 'Lagenpose', 'Hængelås til bagage', 'Pakkeposer', 'Vaskemiddel til tøj',
-    'Vandrensning', 'Myggenet', 'Lille sysæt', 'Tørresnor og klemmer', 'Drybag'
+    'Vandrensning', 'Myggenet', 'Lille sysæt', 'Tørresnor og klemmer', 'Drybag',
+    'Ørepropper', 'Sovemaske', 'Reparationstape', 'Pandelampe eller lommelygte'
   ] },
-  { id: 'roadtrip', label: 'Kør selv', items: [
-    'Kørekort', 'Internationalt kørekort', 'Bilens registrerings- og forsikringspapirer',
-    'Bro- eller færgebilletter', 'GPS eller kørselsvejledning', 'Refleksveste',
-    'Advarselstrekant', 'Reservehjul og donkraft', 'Vejafgifter og miljømærker',
-    'Startkabler', 'Mobilholder til bilen', 'Billader', 'Affaldspose til bilen'
+  { id: 'roadtrip', label: 'Kør selv', items: roadTripItems },
+  { id: 'pet-holiday', label: 'Ferie med kæledyr', items: [
+    ...categories.find(category => category.id === 'pet').items,
+    'Tjek regler for rejse med kæledyr'
   ] }
 ];
 
@@ -145,7 +182,7 @@ export const focusFilters = [
 ];
 
 export const exclusionFilters = [
-  { id: 'children', label: 'Børn og baby', categories: ['family'] },
+  { id: 'children', label: 'Børn og baby', categories: ['family'], items: ['Børnebog'] },
   { id: 'women', label: 'Typisk til kvinder', marker: 'woman' },
   { id: 'men', label: 'Typisk til mænd', marker: 'man' },
   { id: 'hiking', label: 'Vandring', items: [

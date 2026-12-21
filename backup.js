@@ -1,7 +1,26 @@
 import { CLOTHES_STORAGE_KEY, createClothesPlan, isClothesPlan } from './clothesCalculator.js';
-import { STORAGE_KEY, restoreState, serializeState } from './logic.js';
+import { allItems, normalizeName, STORAGE_KEY, restoreState, serializeState } from './logic.js';
 
 const packingFields = ['selected', 'superImportant', 'checked', 'shopping', 'custom'];
+
+function matchesBackupList(list, restored) {
+  const builtInNames = new Map(allItems.map(item => [normalizeName(item.name), item.id]));
+  const aliases = new Map();
+  const customNames = new Set();
+  for (const name of list.custom) {
+    const key = normalizeName(name);
+    if (!key || name !== name.trim().replace(/\s+/g, ' ').slice(0, 100) || customNames.has(key)) return false;
+    customNames.add(key);
+    if (builtInNames.has(key)) aliases.set(`custom:${key}`, builtInNames.get(key));
+  }
+  for (const field of packingFields.filter(field => field !== 'custom')) {
+    if (new Set(list[field]).size !== list[field].length) return false;
+    const ids = [...new Set(list[field].map(id => aliases.get(id) || id))];
+    if (JSON.stringify(ids) !== JSON.stringify(restored[field])) return false;
+  }
+  const custom = list.custom.filter(name => !aliases.has(`custom:${normalizeName(name)}`));
+  return JSON.stringify(custom) === JSON.stringify(restored.custom);
+}
 
 export function backupFilename(date) {
   const pad = value => String(value).padStart(2, '0');
@@ -26,7 +45,7 @@ export function readBackup(text) {
     throw new Error('Pakkelistens data i filen er ugyldige.');
   }
   const restored = restoreState(list);
-  if (packingFields.some(field => JSON.stringify(list[field]) !== JSON.stringify(restored[field]))) {
+  if (!matchesBackupList(list, restored)) {
     throw new Error('Filen indeholder ugyldige eller ukendte pakkepunkter og kan ikke importeres uden tab af data.');
   }
   return { packingList: restored, clothesCalculator: backup.clothesCalculator };

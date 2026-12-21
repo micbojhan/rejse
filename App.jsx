@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import ClothesCalculator from './ClothesCalculator.jsx';
 import { backupFilename, createBackup, readBackup, saveBackup } from './backup.js';
 import { importantItems, itemMarkers } from './data.js';
-import { allItems, defaultState, getGroupItems, getGroups, getShoppingItems, normalizeName, progress, restoreState, restoreWithPhotoPreset, serializeState, setItemSelected, setItemSuperImportant, STORAGE_KEY } from './logic.js';
+import { allItems, defaultState, getGroupItems, getGroupSections, getGroups, getShoppingItems, normalizeName, progress, restoreState, restoreWithPhotoPreset, serializeState, setItemSelected, setItemSuperImportant, STORAGE_KEY } from './logic.js';
 import { exclusionFilters, focusFilters, getExcludedItems, getFilterCounts, getItemsForRelevance, getRelevantItems, isItemRelevant, personFilters, topicFilters, travelFilters } from './travelFilters.js';
 
 const storageErrorMessage = 'Listen kunne ikke gemmes i browseren. Kontrollér browserens lagerindstillinger, så dine valg ikke går tabt.';
@@ -82,21 +82,26 @@ function Category({ group, mode, selected, superImportant, checked, shopping, on
         <h4>{group.title}</h4>
         <span className="category-count">{countedItems.filter(item => markedItems.has(item.id)).length}/{countedItems.length}</span>
       </div>
-      <ul className="item-list">
-        {visibleItems.map(item => {
-          const children = choosing ? item.children : item.children?.filter(child => selectedIds.has(child.id));
-          return <li key={item.id}>
-            {(choosing ? matchesSection(item) : selectedIds.has(item.id))
-              ? <ItemRow item={item} {...rowProps} />
-              : <div className="subitem-context">{item.name}</div>}
-            {children?.length > 0 && (
-              <ul className="subitem-list" aria-label={`Underpunkter til ${item.name}`}>
-                {children.map(child => <li key={child.id}><ItemRow item={child} {...rowProps} /></li>)}
-              </ul>
-            )}
-          </li>;
-        })}
-      </ul>
+      {getGroupSections(group, visibleItems).map(section => (
+        <div className="category-section" key={section.title}>
+          {section.title && <h5>{section.title}</h5>}
+          <ul className="item-list">
+            {section.items.map(item => {
+              const children = choosing ? item.children : item.children?.filter(child => selectedIds.has(child.id));
+              return <li key={item.id}>
+                {(choosing ? matchesSection(item) : selectedIds.has(item.id))
+                  ? <ItemRow item={item} {...rowProps} />
+                  : <div className="subitem-context">{item.name}</div>}
+                {children?.length > 0 && (
+                  <ul className="subitem-list" aria-label={`Underpunkter til ${item.name}`}>
+                    {children.map(child => <li key={child.id}><ItemRow item={child} {...rowProps} /></li>)}
+                  </ul>
+                )}
+              </li>;
+            })}
+          </ul>
+        </div>
+      ))}
     </section>
   );
 }

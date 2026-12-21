@@ -1,4 +1,5 @@
-import { additionalSubItems, categories, csvPreset, defaultImportantItems, handwrittenPreset, personalPreset, personalSuperImportantPreset, subItems } from './data.js';
+import { additionalCategoryItems, additionalSubItems, categories, csvPreset, defaultImportantItems, handwrittenPreset, personalPreset, personalSuperImportantPreset, subItems } from './data.js';
+import { categorySections } from './categorySections.js';
 
 export const STORAGE_KEY = 'pak-og-afsted-v1';
 
@@ -46,6 +47,21 @@ function makeItem(name) {
 export function getGroupItems(group) {
   const items = group.items.flatMap(item => [item, ...(item.children || [])]);
   return [...new Map(items.map(item => [item.id, item])).values()];
+}
+
+export function getGroupSections(group, visibleItems = group.items) {
+  const definitions = categorySections[group.id];
+  if (!definitions) return [{ title: '', items: visibleItems }];
+
+  const items = new Map(visibleItems.map(item => [item.id, item]));
+  const sections = definitions.map(section => ({
+    title: section.title,
+    items: section.items.filter(id => items.has(id)).map(id => items.get(id))
+  })).filter(section => section.items.length);
+  const assigned = new Set(definitions.flatMap(section => section.items));
+  const remaining = visibleItems.filter(item => !assigned.has(item.id));
+  if (remaining.length) sections.push({ title: 'Øvrige', items: remaining });
+  return sections;
 }
 
 const itemPlacements = categories.flatMap(category => getGroupItems({
@@ -144,7 +160,7 @@ export function getGroups(state) {
   return categories.map(category => {
     const items = category.id === 'custom'
       ? state.custom.map(name => ({ id: `custom:${normalizeName(name)}`, name }))
-      : category.items.map(makeItem);
+      : [...(additionalCategoryItems[category.id] || []), ...category.items].map(makeItem);
     return { ...category, items };
   });
 }

@@ -207,7 +207,7 @@ export const subItems = {
   'Svømmeudstyr': ['Svømmebriller', 'Badehætte', 'Næseklemme til svømning', 'Svømmebøje til åbent vand'],
   'Oppusteligt badeudstyr': ['Badedyr', 'Lille oppusteligt badebassin', 'Pumpe til oppusteligt badeudstyr'],
   'Tøjvask på rejsen': ['Tørresnor og klemmer', 'Vaskemiddel til tøj', 'Universalprop til håndvask'],
-  'Barbergrej': ['Barbermaskine', 'Barberskraber', 'Barberskum', 'Skægolie'],
+  'Barbergrej': ['Barbermaskine', 'Barberskraber', 'Barberskum', 'Barbergel', 'Skægolie'],
   'Mundpleje': [
     'Tandbørste', 'Tandpasta', 'Tandtråd', 'Mundskyl', 'Mellemrumsbørster',
     'Tandstikker', 'Oplader til eltandbørste', 'Tandbøjle eller tandskinne',
@@ -229,10 +229,12 @@ export const subItems = {
     'Elastikbind', 'Redningstæppe'
   ],
   'Hårprodukter (hårvoks, saltvandsspray og hårlak)': [
-    'Hårvoks', 'Saltvandsspray', 'Hårlak', 'Hårolie', 'Hårgelé', 'Krøllecreme', 'Varmebeskyttelse til hår'
+    'Hårvoks', 'Saltvandsspray', 'Hårlak', 'Hårolie', 'Hårgelé', 'Krøllecreme',
+    'Stylingcreme', 'Krølle-gelspray', 'Hårmousse', 'Hårserum', 'Varmebeskyttelse til hår'
   ],
   'Duft og deodorant': ['Deodorant', 'Deostick', 'Parfume', 'Aftershave'],
-  'Shampoo': ['Tørshampoo'],
+  'Shampoo': ['Tørshampoo', 'Silvershampoo', 'Shampoo og badesæbe 2-i-1'],
+  'Balsam': ['Leave-in-balsam', 'Balsamspray', 'Hårkur eller hårmaske'],
   'Sæbe': ['Håndsæbe', 'Badesæbe', 'Intimpleje', 'Intimsæbe'],
   'Hårbørste eller kam': ['Hårbørste', 'Kam'],
   'Ansigtspleje': [
@@ -254,9 +256,9 @@ export const subItems = {
   'Solcreme': [
     'Solstift', 'Solcreme til ansigtet', 'Solcreme faktor 15', 'Solcreme faktor 20',
     'Solcreme faktor 30', 'Solcreme faktor 50', 'Solcreme faktor 50+',
-    'Solcreme til hovedbund', 'Vandfast solcreme'
+    'Solcreme til hovedbund', 'Vandfast solcreme', 'Sololie med solfaktor'
   ],
-  'Aftersun': ['Aftersun-lotion', 'Aftersun-gel', 'Aloe vera-gel'],
+  'Aftersun': ['Aftersun-lotion', 'Aftersun-gel', 'Aftersun-spray', 'Aloe vera-gel'],
   'Læbepomade': ['Læbepomade med solfaktor'],
   'Kamera og oplader': [
     'Kamera', 'Kameraoplader', 'Vandtæt kamera', 'Kamerataske', 'Kamerastativ',
@@ -274,7 +276,7 @@ export const subItems = {
   'Pandelampe eller lommelygte': ['Pandelampe', 'Lommelygte'],
   'Kuffert eller rejsetaske': ['Kuffert', 'Rejsetaske'],
   'Ørepropper': ['Ørepropper til badning', 'Trykregulerende ørepropper'],
-  'Bog eller magasin': ['Bog', 'Magasin'],
+  'Bog eller magasin': ['Bog', 'Skønlitterær bog', 'Faglitteratur', 'Børnebog', 'Andagtsbog', 'Salmebog', 'E-bog', 'Lydbog', 'Magasin'],
   'Spillekort eller rejsespil': ['Spillekort', 'Rejsespil', 'Brætspil', 'Terninger'],
   'Kuglepen og notesbog': ['Kuglepen', 'Notesbog', 'Dagbog', 'Papir'],
   'Smykker og ur': ['Smykker', 'Ur'],
@@ -364,17 +366,63 @@ export const subItems = {
 
 export const additionalSubItems = {
   'Løbetøj': ['Løbestrømper', 'Løbebukser', 'Sports-BH'],
-  'Sko og sandaler': ['Løbesko'],
+  'Sko og sandaler': ['Løbesko', 'Badesko', 'Skistøvler', 'Snowboardstøvler'],
+  'Bukser': ['Løbetights', 'Regnbukser', 'Skibukser', 'Shorts'],
+  'Undertøj': ['Skiundertrøje', 'Skiunderbukser'],
+  'Hue og handsker': ['Skihue', 'Skihandsker', 'Løbehandsker', 'Løbepandebånd'],
+  'Solhat eller kasket': ['Løbekasket eller løbevisir'],
+  'Skjorter og bluser': ['UV-trøje til voksne'],
   'Barbergrej': ['Aftershave'],
-  'Håndklæder': ['Badehåndklæde', 'Solstolhåndklæde', 'Turhåndklæde']
+  'Sæbe': ['Shampoo og badesæbe 2-i-1'],
+  'Bog eller magasin': ['Guidebog'],
+  'Håndklæder': ['Badehåndklæde', 'Solstolhåndklæde', 'Turhåndklæde'],
+  'Førstehjælpssæt': ['Flåtfjerner', 'Giftsuger', 'Kløestillende middel', 'Øjenskyllevæske'],
+  'Mobiltelefon': ['Mobiloplader', 'Powerbank', 'Opladerkabler', 'Vandtæt mobilcover', 'Mobilholder til bilen'],
+  'Strøm og opladning': [
+    'Computeroplader', 'Tabletoplader', 'Oplader til høretelefoner', 'Oplader til e-bogslæser',
+    'Oplader til løbeur / sportsur', 'Batterioplader til kamera', 'Oplader til eltandbørste', 'Billader'
+  ],
+  'Computer eller tablet og oplader': ['USB-stik', 'Ekstern SSD', 'Mobilt hotspot', 'Hukommelseskortlæser'],
+  'Kamera og oplader': ['Fotoudstyr', 'Hukommelseskort', 'Hukommelseskortlæser', 'Selfiestang'],
+  'Kort og rejseguide': ['Rutebeskrivelse og offlinekort', 'GPS eller kørselsvejledning'],
+  'Svømmeudstyr': ['Snorkel', 'Dykkermaske', 'Svømmefødder', 'Badesko'],
+  'Løbeudstyr': [
+    'Løbe-t-shirt', 'Løbebukser', 'Løbestrømper', 'Løbesko', 'Løbeur / sportsur',
+    'Pulsbælte', 'Høretelefoner', 'Vabelplastre', 'Sportstape', 'Drikkeflaske'
+  ],
+  'Skiudstyr': [
+    'Skijakke', 'Skibukser', 'Skiundertrøje', 'Skiunderbukser', 'Skistrømper',
+    'Skihandsker', 'Skihue', 'Skihjelm', 'Skibriller', 'Vinterstøvler'
+  ],
+  'Sportsudstyr': ['Løbeur / sportsur', 'Pulsbælte', 'Knæstøtte']
+};
+
+export const additionalCategoryItems = {
+  beach: [
+    'Badetøj', 'Solhat eller kasket', 'Solcreme', 'Aftersun', 'Solbriller og tilbehør',
+    'Strandkjole', 'Løs strandskjorte', 'Hawaiiskjorte', 'Hørskjorte', 'Shorts', 'Sandaler', 'Klipklapper',
+    'Bog eller magasin', 'E-bogslæser'
+  ],
+  outdoor: [
+    'Løbetøj', 'Løbeur / sportsur', 'Regntøj', 'Solhat eller kasket', 'Førstehjælpssæt', 'Insektmiddel',
+    'Vandresko', 'Vandresandaler', 'Vandrebukser', 'Vandrestrømper', 'Solcreme',
+    'Pandelampe eller lommelygte', 'Drikkeflaske', 'Snacks'
+  ],
+  work: ['Computer eller tablet og oplader', 'Kuglepen og notesbog', 'Mobilt hotspot', 'Pænt tøj', 'Jakkesæt', 'Slips'],
+  handbag: ['Pas', 'Billetter og boardingkort', 'Personlig medicin', 'Mobiltelefon', 'Høretelefoner', 'Powerbank', 'Opladerkabler', 'E-bogslæser'],
+  family: ['Børnebog'],
+  holidayhome: ['Tøjvask på rejsen', 'Brætspil', 'Bog eller magasin', 'E-bogslæser'],
+  car: ['Kørekort', 'Førstehjælpssæt', 'Køletaske', 'Snacks', 'Vand til rejsen', 'Tæppe', 'Rejsepude', 'Vådservietter', 'Opladerkabler']
 };
 
 export const itemMarkers = {
+  'Børnebog': 'baby',
   'Slips': 'man',
   'Barbergrej': 'man',
   'Barbermaskine': 'man',
   'Barberskraber': 'man',
   'Barberskum': 'man',
+  'Barbergel': 'man',
   'Aftershave': 'man',
   'Skægolie': 'man',
   'Kjole eller nederdel': 'woman',

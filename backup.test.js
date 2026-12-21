@@ -40,6 +40,37 @@ test('eksport med uændret tøjberegner indeholder dens standardindstillinger', 
   assert.equal(backup.clothesCalculator.noSocks, false);
 });
 
+test('ældre sikkerhedskopier bevarer egne bogvalg, som nu findes på bruttolisten', () => {
+  const backup = JSON.parse(createBackup(defaultState(), storage()));
+  backup.clothesCalculator.noSocks = true;
+  backup.packingList = {
+    selected: ['Guidebog', 'custom:skønlitterær bog', 'custom:egen ting'],
+    superImportant: ['custom:skønlitterær bog'],
+    checked: ['custom:skønlitterær bog'],
+    shopping: ['custom:skønlitterær bog'],
+    custom: ['Skønlitterær bog', 'Egen ting']
+  };
+  const restored = readBackup(JSON.stringify(backup));
+  assert.deepEqual(restored.packingList, {
+    selected: ['Guidebog', 'Skønlitterær bog', 'custom:egen ting'],
+    superImportant: ['Skønlitterær bog'],
+    checked: ['Skønlitterær bog'],
+    shopping: ['Skønlitterær bog'],
+    custom: ['Egen ting']
+  });
+  assert.equal(restored.clothesCalculator.noSocks, true);
+  for (const changes of [
+    { checked: ['custom:skønlitterær bog', 'ukendt'] },
+    { checked: ['custom:skønlitterær bog', 'custom:skønlitterær bog'] },
+    { custom: ['Skønlitterær bog', 'skønlitterær bog'] },
+    { custom: ['Skønlitterær bog', '  ugyldig  '] },
+    { selected: ['Guidebog'], superImportant: ['custom:skønlitterær bog'] }
+  ]) {
+    const invalid = { ...backup, packingList: { ...backup.packingList, ...changes } };
+    assert.throws(() => readBackup(JSON.stringify(invalid)), /ukendte/);
+  }
+});
+
 test('ugyldige eller inkompatible sikkerhedskopier afvises uden datatab', () => {
   const valid = JSON.parse(createBackup(defaultState(), storage()));
   assert.throws(() => readBackup('{'), /gyldig JSON/);
