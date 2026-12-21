@@ -116,7 +116,8 @@ export const defaultImportantItems = [
   'Negleklipper og neglefil', 'Mobiltelefon', 'Strøm og opladning',
   'Kuffert eller rejsetaske', 'Kuffert', 'Lille rygsæk', 'Tyggummi',
   'Solbriller og tilbehør', 'Strandtaske',
-  'Badebukser', 'Computer', 'Computer eller tablet og oplader', 'Computeroplader', 'Computermus'
+  'Badebukser', 'Computer', 'Computer eller tablet og oplader', 'Computeroplader', 'Computermus',
+  'Tandtråd', 'Tandstikker', 'Neglesæt 3-i-1', 'Undertøj', 'Sko og sandaler'
 ];
 
 export const csvPreset = [
@@ -228,7 +229,7 @@ export const subItems = {
     'Elastikbind', 'Redningstæppe'
   ],
   'Hårprodukter (hårvoks, saltvandsspray og hårlak)': [
-    'Hårvoks', 'Saltvandsspray', 'Hårlak', 'Hårolie', 'Hårgelé', 'Varmebeskyttelse til hår'
+    'Hårvoks', 'Saltvandsspray', 'Hårlak', 'Hårolie', 'Hårgelé', 'Krøllecreme', 'Varmebeskyttelse til hår'
   ],
   'Duft og deodorant': ['Deodorant', 'Deostick', 'Parfume', 'Aftershave'],
   'Shampoo': ['Tørshampoo'],
@@ -280,13 +281,17 @@ export const subItems = {
   'T-shirts og toppe': ['T-shirts', 'Toppe'],
   'Løbetøj': [
     'Løbe-t-shirt', 'Løbesinglet', 'Langærmet løbetrøje', 'Løbejakke',
-    'Løbeshorts', 'Løbetights', 'Løbebukser', 'Løbestrømper', 'Løbesko',
+    'Løbeshorts', 'Løbetights', 'Løbesko',
     'Ekstra snørebånd til løbesko', 'Løbekasket eller løbevisir', 'Løbehandsker',
     'Løbepandebånd', 'Refleksvest til løb'
   ],
   'Badetøj': ['Badebukser', 'Badeshorts', 'Badedragt', 'Bikini', 'Bikinitop', 'Bikinitrusser', 'Tankini', 'UV-badedragt til voksne'],
   'Undertøj': ['Underbukser', 'Trusser', 'BH', 'Sports-BH', 'Undertrøjer', 'Indershorts', 'Varmt undertøj', 'Svedtransporterende undertøj'],
-  'Bukser': ['Jeans'],
+  'Strømper': [
+    'Ankelstrømper', 'Lange strømper', 'Løbestrømper', 'Vandrestrømper',
+    'Skistrømper', 'Støttestrømper', 'Strømpebukser eller leggings'
+  ],
+  'Bukser': ['Jeans', 'Rejsebukser', 'Løse bukser', 'Fine bukser', 'Løbebukser', 'Vandrebukser'],
   'Skjorter og bluser': ['Skjorter', 'Bluser', 'Løs strandskjorte', 'Hawaiiskjorte', 'Hørskjorte'],
   'Kjole eller nederdel': ['Kjole', 'Nederdel'],
   'Regntøj': ['Regnjakke', 'Regnslag', 'Regnbukser'],
@@ -357,6 +362,13 @@ export const subItems = {
   ]
 };
 
+export const additionalSubItems = {
+  'Løbetøj': ['Løbestrømper', 'Løbebukser', 'Sports-BH'],
+  'Sko og sandaler': ['Løbesko'],
+  'Barbergrej': ['Aftershave'],
+  'Håndklæder': ['Badehåndklæde', 'Solstolhåndklæde', 'Turhåndklæde']
+};
+
 export const itemMarkers = {
   'Slips': 'man',
   'Barbergrej': 'man',
@@ -419,14 +431,14 @@ export const categories = [
     'Præsentationsmateriale', 'Sæt autosvar på arbejdsmail'
   ]},
   { id: 'clothes', title: 'Tøj & sko', icon: '♧', items: [
-    'Undertøj', 'Strømper', 'Støttestrømper', 'Strømpebukser eller leggings', 'Nattøj',
+    'Undertøj', 'Strømper', 'Nattøj',
     'T-shirts og toppe', 'Skjorter og bluser', 'Trøjer og fleece', 'Bukser', 'Shorts', 'Kjole eller nederdel',
     'Pænt tøj', 'Jakkesæt', 'Slips', 'Bælte', 'Tøj der dækker skuldre og knæ',
     'Jakker', 'Regntøj',
     'Hue og handsker', 'Tørklæde eller sjal', 'Halsedisse', 'Solhat eller kasket',
-    'Sportstøj', 'Løbetøj', 'Vandrebukser', 'Vandrestrømper', 'Gaiters',
+    'Sportstøj', 'Løbetøj', 'Gaiters',
     'Skijakke og skibukser', 'Skiundertøj',
-    'Skistrømper', 'Skihandsker', 'Skihue', 'Skihjelm', 'Skibriller',
+    'Skihandsker', 'Skihue', 'Skihjelm', 'Skibriller',
     'Badetøj', 'Strandkjole', 'Sko og sandaler'
   ]},
   { id: 'toiletries', title: 'Toilettaske', icon: '✳', items: [

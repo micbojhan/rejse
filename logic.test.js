@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { categories, csvPreset, defaultImportantItems, handwrittenPreset, importantItems, itemMarkers, personalPreset, personalSuperImportantPreset, subItems } from './data.js';
+import { additionalSubItems, categories, csvPreset, defaultImportantItems, handwrittenPreset, importantItems, itemMarkers, personalPreset, personalSuperImportantPreset, subItems } from './data.js';
 import { csvColumnFilters } from './csvLists.js';
-import { allItems, defaultState, getGroupItems, getGroups, normalizeName, progress, restoreState, restoreWithCsvPreset, restoreWithHandwrittenPreset, restoreWithPhotoPreset, restoreWithSuperImportantMigration, serializeState, setItemSelected, setItemSuperImportant } from './logic.js';
+import { allItems, defaultState, getGroupItems, getGroups, getShoppingItems, normalizeName, progress, restoreState, restoreWithCsvPreset, restoreWithHandwrittenPreset, restoreWithPhotoPreset, restoreWithSuperImportantMigration, serializeState, setItemSelected, setItemSuperImportant } from './logic.js';
 import { exclusionFilters, focusFilters, getExcludedItems, getFilterCounts, getItemsForRelevance, getRelevantItems, isItemRelevant, personFilters, topicFilters, travelFilters } from './travelFilters.js';
 
 test('rejsefiltre kan kombineres og fremhæver kun kendte, relevante punkter', () => {
@@ -125,7 +125,8 @@ test('negative filtre overstyrer positive filtre, også billedfilteret, uden at 
       }
     }
   }
-  assert.equal(shownIds.length, allItems.length);
+  const placements = groups.flatMap(group => group.items.flatMap(item => [item.id, ...item.children.map(child => child.id)]));
+  assert.deepEqual([...shownIds].sort(), placements.sort());
   assert.equal(new Set(shownIds).size, allItems.length);
 });
 
@@ -342,6 +343,39 @@ test('solhatte kan vælges separat og findes i solfiltre', () => {
   assert.ok(!state.selected.includes('Stråhat'));
 });
 
+test('hårprodukter, strømper og bukser er grupperet uden at miste tidligere valg', () => {
+  const previous = {
+    selected: ['Løbestrømper', 'Løbebukser', 'Støttestrømper', 'custom:krøllecreme'],
+    superImportant: ['Løbestrømper', 'custom:krøllecreme'],
+    checked: ['Løbebukser', 'custom:krøllecreme'], shopping: ['Løbestrømper'],
+    custom: ['Krøllecreme']
+  };
+  const state = restoreState(previous);
+  assert.deepEqual(state.selected, ['Løbestrømper', 'Løbebukser', 'Støttestrømper', 'Krøllecreme']);
+  assert.deepEqual(state.superImportant, ['Løbestrømper', 'Krøllecreme']);
+  assert.deepEqual(state.checked, ['Løbebukser', 'Krøllecreme']);
+  assert.deepEqual(state.shopping, ['Løbestrømper']);
+  assert.deepEqual(state.custom, []);
+  const roots = getGroups(state).flatMap(group => group.items);
+  for (const [parent, children] of [
+    ['Hårprodukter (hårvoks, saltvandsspray og hårlak)', ['Krøllecreme']],
+    ['Strømper', ['Ankelstrømper', 'Lange strømper', 'Løbestrømper', 'Vandrestrømper', 'Skistrømper', 'Støttestrømper', 'Strømpebukser eller leggings']],
+    ['Bukser', ['Jeans', 'Rejsebukser', 'Løse bukser', 'Fine bukser', 'Løbebukser', 'Vandrebukser']]
+  ]) {
+    const item = roots.find(root => root.id === parent);
+    assert.ok(children.every(child => item.children.some(entry => entry.id === child)), parent);
+  }
+  for (const id of ['Løbestrømper', 'Løbebukser']) {
+    assert.ok(getRelevantItems(['running'], roots).has(id), id);
+    assert.ok(getRelevantItems(['topic-running'], roots).has(id), id);
+    assert.ok(!getRelevantItems([], roots, ['running']).has(id), id);
+    assert.ok(!getRelevantItems(['sun'], roots).has(id), id);
+  }
+  assert.ok(getRelevantItems(['sun'], roots).has('Jeans'));
+  assert.ok(getRelevantItems(['hiking'], roots).has('Vandrestrømper'));
+  assert.ok(getRelevantItems(['ski'], roots).has('Skistrømper'));
+});
+
 test('det personlige forudvalg følger PDF-listen uden at overskrive gemte ændringer', () => {
   const ids = new Set(allItems.map(item => item.id));
   assert.equal(personalPreset.length, 184);
@@ -383,6 +417,9 @@ test('nye browsere starter med de opdaterede valg uden at ændre billedfilteret'
     assert.ok(fresh.selected.includes(id) && fresh.superImportant.includes(id), id);
   }
   for (const id of ['Badebukser', 'Computer', 'Computer eller tablet og oplader', 'Computeroplader', 'Computermus']) {
+    assert.ok(fresh.selected.includes(id) && fresh.superImportant.includes(id), id);
+  }
+  for (const id of ['Tandtråd', 'Tandstikker', 'Neglesæt 3-i-1', 'Undertøj', 'Sko og sandaler']) {
     assert.ok(fresh.selected.includes(id) && fresh.superImportant.includes(id), id);
   }
   assert.ok(!fresh.selected.includes('Solhat'));
@@ -522,10 +559,43 @@ test('underpunkter vises under deres hovedpunkt og tæller hver især med i frem
   state.selected = ['Barbergrej', 'Barbermaskine', 'Ipren (ibuprofen)', 'Barberskraber'];
   const groups = getGroups(state);
   const barbergrej = groups.flatMap(group => group.items).find(item => item.id === 'Barbergrej');
-  assert.deepEqual(barbergrej.children.map(item => item.id), subItems.Barbergrej);
+  assert.deepEqual(barbergrej.children.map(item => item.id), [...subItems.Barbergrej, ...additionalSubItems.Barbergrej]);
   assert.equal(groups.flatMap(getGroupItems).filter(item => item.id === 'Barberskraber').length, 1);
   assert.equal(progress(state).completed, 3);
   assert.equal(progress(state).total, 4);
+});
+
+test('punkter i flere grupper deler markeringer og tælles kun én gang', () => {
+  const rootIds = new Set(categories.flatMap(category => category.items));
+  const originalIds = new Set(categories.flatMap(category => category.items.flatMap(id => [id, ...(subItems[id] || [])])));
+  for (const [parent, children] of Object.entries(additionalSubItems)) {
+    assert.ok(rootIds.has(parent), parent);
+    for (const child of children) {
+      assert.ok(originalIds.has(child) && !(subItems[parent] || []).includes(child), `${parent}: ${child}`);
+    }
+  }
+  let state = setItemSelected(defaultState(), 'Løbestrømper', true);
+  state = setItemSuperImportant(state, 'Løbestrømper', true);
+  state = { ...state, checked: ['Løbestrømper'], shopping: ['Løbestrømper'] };
+  const restored = restoreState(JSON.parse(serializeState(state)));
+  assert.deepEqual(restored, state);
+  const groups = getGroups(restored);
+  const roots = groups.flatMap(group => group.items);
+  for (const parent of ['Strømper', 'Løbetøj']) {
+    assert.ok(roots.find(item => item.id === parent).children.some(child => child.id === 'Løbestrømper'));
+  }
+  assert.deepEqual(progress(restored), { completed: 1, total: 1, percent: 100 });
+  assert.deepEqual(getShoppingItems(restored).map(item => item.id), ['Løbestrømper']);
+  const counts = getFilterCounts(groups, getRelevantItems(['running'], roots));
+  assert.equal(counts.highlighted + counts.dimmed, allItems.length);
+  assert.ok(!getRelevantItems(['running'], roots, ['running']).has('Løbestrømper'));
+
+  for (const id of ['Badehåndklæde', 'Solstolhåndklæde', 'Turhåndklæde']) {
+    assert.ok(roots.find(item => item.id === 'Håndklæder').children.some(child => child.id === id));
+  }
+  const withoutHolidayHome = getRelevantItems([], roots, ['holidayhome']);
+  assert.ok(!withoutHolidayHome.has('Håndklæder'));
+  assert.ok(withoutHolidayHome.has('Badehåndklæde') && withoutHolidayHome.has('Turhåndklæde'));
 });
 
 test('gamle og nye markeringer bevares uafhængigt af hovedpunkter', () => {

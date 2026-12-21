@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import ClothesCalculator from './ClothesCalculator.jsx';
 import { backupFilename, createBackup, readBackup, saveBackup } from './backup.js';
 import { importantItems, itemMarkers } from './data.js';
-import { allItems, defaultState, getGroupItems, getGroups, normalizeName, progress, restoreState, restoreWithPhotoPreset, serializeState, setItemSelected, setItemSuperImportant, STORAGE_KEY } from './logic.js';
+import { allItems, defaultState, getGroupItems, getGroups, getShoppingItems, normalizeName, progress, restoreState, restoreWithPhotoPreset, serializeState, setItemSelected, setItemSuperImportant, STORAGE_KEY } from './logic.js';
 import { exclusionFilters, focusFilters, getExcludedItems, getFilterCounts, getItemsForRelevance, getRelevantItems, isItemRelevant, personFilters, topicFilters, travelFilters } from './travelFilters.js';
 
 const storageErrorMessage = 'Listen kunne ikke gemmes i browseren. Kontrollér browserens lagerindstillinger, så dine valg ikke går tabt.';
@@ -39,7 +39,7 @@ function ItemRow({ item, group, mode, selected, superImportant, checked, shoppin
   const marker = markerLabels[itemMarkers[item.id] || (group.id === 'family' ? 'baby' : '')];
   const choosing = mode === 'all';
   const isSuperImportant = superImportant.includes(item.id);
-  const importantId = `${printing ? 'print-' : ''}important-${encodeURIComponent(item.id)}`;
+  const importantId = useId();
   return (
     <div className={`item-row${choosing ? ' item-row--selection' : ''}${choosing && isSuperImportant ? ' item-row--super-important' : ''}${choosing && !isItemRelevant(group.id, item.id, relevant) ? ' item-row--deprioritized' : ''}`}>
       <label className="item-label">
@@ -243,10 +243,7 @@ export default function App() {
   const rootItems = groups.flatMap(group => group.items);
   const relevant = getRelevantItems(activeFilters, rootItems, excludedFilters);
   const filterCounts = getFilterCounts(groups, relevant);
-  const selectedIds = new Set(list.selected);
-  const shoppingItems = groups.flatMap(group => getGroupItems(group)
-    .filter(item => selectedIds.has(item.id) && list.shopping.includes(item.id))
-    .map(item => ({ ...item, category: group.title })));
+  const shoppingItems = getShoppingItems(list);
   const result = progress(list);
 
   function filterButton(filter) {

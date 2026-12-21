@@ -7,7 +7,7 @@ const commonItems = [
   'Betalingskort', 'Ekstra betalingskort', 'Kontanter og lokal valuta',
   'Pung eller pengebælte', 'Vigtige telefonnumre', 'Adresse og kontakt til overnatning',
   'Kopier af rejsedokumenter', 'MitID', 'Nøgler', 'Undertøj', 'Strømper', 'Nattøj',
-  'T-shirts og toppe', 'Skjorter og bluser', 'Langærmet trøje', 'Bukser', 'Behagelige sko',
+  'T-shirts og toppe', 'Skjorter og bluser', 'Langærmet trøje', 'Bukser', 'Jeans', 'Behagelige sko',
   'Toilettaske', 'Mundpleje', 'Shampoo', 'Balsam', 'Hårbørste eller kam',
   'Barbergrej', 'Deodorant', 'Deostick', 'Sæbe', 'Håndsprit', 'Solcreme', 'Ansigtspleje',
   'Bodylotion', 'Læbepomade', 'Menstruationsprodukter', 'Negleklipper og neglefil',
@@ -132,7 +132,7 @@ export const personFilters = [
 
 export const focusFilters = [
   { id: 'running', label: 'Løb', items: [
-    'Løbetøj', 'Løbeudstyr', 'Løbeur / sportsur', 'Sports-BH', 'Høretelefoner',
+    'Løbetøj', 'Løbebukser', 'Løbestrømper', 'Løbeudstyr', 'Løbeur / sportsur', 'Sports-BH', 'Høretelefoner',
     'Pandelampe eller lommelygte', 'Drikkesystem', 'Drikkeflaske', 'Vabelplastre', 'Sportstape',
     'Sikkerhedsnåle', 'Proteinbar', 'Solhat eller kasket', 'Solbriller', 'Solcreme'
   ], includeChildren: true },
@@ -157,7 +157,7 @@ export const exclusionFilters = [
     'Skihandsker', 'Skihue', 'Skihjelm', 'Skibriller', 'Skiudstyr',
     'Skiudstyr til børn', 'Skisele til børn'
   ] },
-  { id: 'running', label: 'Løb', items: ['Løbetøj', 'Løbeudstyr', 'Løbeur / sportsur'] },
+  { id: 'running', label: 'Løb', items: ['Løbetøj', 'Løbebukser', 'Løbestrømper', 'Løbeudstyr', 'Løbeur / sportsur'] },
   { id: 'pets', label: 'Kæledyr', categories: ['pet'], items: [
     'Tjek regler for rejse med kæledyr', 'Lav pasningsvejledning og sørg for foder til kæledyr'
   ] },
@@ -223,7 +223,7 @@ export function getExcludedItems(filterIds, items) {
     const excludeParent = names.has(item.id) || markers.has(itemMarkers[item.id]);
     if (excludeParent) excluded.add(item.id);
     for (const child of item.children || []) {
-      if (excludeParent || names.has(child.id) || markers.has(itemMarkers[child.id])) excluded.add(child.id);
+      if ((excludeParent && (subItems[item.id] || []).includes(child.id)) || names.has(child.id) || markers.has(itemMarkers[child.id])) excluded.add(child.id);
     }
   }
   return excluded;
@@ -253,6 +253,11 @@ export function getRelevantItems(filterIds, items, excludedFilterIds = []) {
     }
   }
   const expandable = new Set(relevant);
+  for (const id of ['Strømper', 'Bukser']) {
+    if (!travelFilters.some(filter => filterIds.includes(filter.id) && filter.items.includes(id))) {
+      expandable.delete(id);
+    }
+  }
   for (const filter of focusFilters) {
     if (filterIds.includes(filter.id)) {
       for (const id of filter.items) {
@@ -269,7 +274,7 @@ export function getRelevantItems(filterIds, items, excludedFilterIds = []) {
   for (const id of topicItems) relevant.add(id);
   for (const item of items) {
     if (expandable.has(item.id)) {
-      for (const child of item.children || []) relevant.add(child.id);
+      for (const child of subItems[item.id] || []) relevant.add(child);
     }
   }
   const fixedItems = new Set(focusFilters
@@ -306,9 +311,12 @@ export function getItemsForRelevance(group, relevant, showRelevant) {
 export function getFilterCounts(groups, relevant) {
   let highlighted = 0;
   let dimmed = 0;
+  const counted = new Set();
   for (const group of groups) {
     for (const item of group.items) {
       for (const entry of [item, ...(item.children || [])]) {
+        if (counted.has(entry.id)) continue;
+        counted.add(entry.id);
         if (isItemRelevant(group.id, entry.id, relevant)) highlighted++;
         else dimmed++;
       }

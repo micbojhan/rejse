@@ -22,7 +22,7 @@ Nye browsere starter med valgene og det brugeroprettede punkt fra den opdaterede
 
 Alle valgte punkter vises i deres kategori. Tjek altid aktuelle regler for bagage, indrejse og medicin hos de relevante myndigheder og rejseselskaber.
 
-Beslægtede ting er samlet i undergrupper, f.eks. undertøj, kørekort, billetter, sko, opladning, tøjvask og duftprodukter. Arbejdsrelaterede kort og materialer har deres egen kategori. Hovedpunktet og underpunkterne kan pakkes og sættes på indkøbslisten hver for sig; de tæller hver især med i fremgangen og ændrer ikke hinandens markeringer. Symbolerne 👶, 🕺 og 💃 er vejledende og begrænser ikke, hvem der kan bruge punkterne.
+Beslægtede ting er samlet i undergrupper, f.eks. undertøj, strømper, bukser, kørekort, billetter, sko, opladning, tøjvask og duftprodukter. Nogle punkter vises flere steder, f.eks. løbestrømper under både strømper og løbetøj. Deres valg, hjerter, pakkemarkeringer og indkøbsstatus er fælles, og de tæller kun én gang i fremgang, filterantal og indkøbsliste. Et negativt filter nedtoner et fravalgt punkt alle steder. Arbejdsrelaterede kort og materialer har deres egen kategori. Hovedpunkter og underpunkter vælges fortsat hver for sig. Symbolerne 👶, 🕺 og 💃 er vejledende og begrænser ikke, hvem der kan bruge punkterne.
 
 Udvalgte punkter er mærket “Vigtigt” som en huskepåmindelse. Hvilke ting der faktisk er nødvendige, afhænger af rejsen og de rejsende.
 

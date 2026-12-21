@@ -1,4 +1,4 @@
-import { categories, csvPreset, defaultImportantItems, handwrittenPreset, personalPreset, personalSuperImportantPreset, subItems } from './data.js';
+import { additionalSubItems, categories, csvPreset, defaultImportantItems, handwrittenPreset, personalPreset, personalSuperImportantPreset, subItems } from './data.js';
 
 export const STORAGE_KEY = 'pak-og-afsted-v1';
 
@@ -39,17 +39,19 @@ function makeItem(name) {
   return {
     id: name,
     name,
-    children: (subItems[name] || []).map(child => ({ id: child, name: child }))
+    children: [...(subItems[name] || []), ...(additionalSubItems[name] || [])].map(child => ({ id: child, name: child }))
   };
 }
 
 export function getGroupItems(group) {
-  return group.items.flatMap(item => [item, ...(item.children || [])]);
+  const items = group.items.flatMap(item => [item, ...(item.children || [])]);
+  return [...new Map(items.map(item => [item.id, item])).values()];
 }
 
-export const allItems = categories.flatMap(category => getGroupItems({
+const itemPlacements = categories.flatMap(category => getGroupItems({
   items: category.items.map(makeItem)
 }));
+export const allItems = [...new Map(itemPlacements.map(item => [item.id, item])).values()];
 
 export function restoreState(value) {
   const defaults = defaultState();
@@ -149,12 +151,26 @@ export function getGroups(state) {
 
 export function progress(state) {
   const selected = new Set(state.selected);
-  const items = getGroups(state).flatMap(getGroupItems).filter(item => selected.has(item.id));
+  const ids = new Set(getGroups(state).flatMap(getGroupItems).filter(item => selected.has(item.id)).map(item => item.id));
   const checked = new Set(state.checked);
-  const completed = items.filter(item => checked.has(item.id)).length;
+  const completed = [...ids].filter(id => checked.has(id)).length;
   return {
     completed,
-    total: items.length,
-    percent: items.length ? Math.round(completed / items.length * 100) : 0
+    total: ids.size,
+    percent: ids.size ? Math.round(completed / ids.size * 100) : 0
   };
+}
+
+export function getShoppingItems(state) {
+  const selected = new Set(state.selected);
+  const shopping = new Set(state.shopping);
+  const items = new Map();
+  for (const group of getGroups(state)) {
+    for (const item of getGroupItems(group)) {
+      if (selected.has(item.id) && shopping.has(item.id) && !items.has(item.id)) {
+        items.set(item.id, { ...item, category: group.title });
+      }
+    }
+  }
+  return [...items.values()];
 }
