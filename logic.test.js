@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { categories, csvPreset, handwrittenPreset, importantItems, itemMarkers, personalPreset, personalSuperImportantPreset, subItems } from './data.js';
 import { csvColumnFilters } from './csvLists.js';
-import { allItems, defaultState, getGroupItems, getGroups, normalizeName, progress, restoreState, restoreWithCsvPreset, restoreWithHandwrittenPreset, restoreWithSuperImportantMigration, serializeState, setItemSelected, setItemSuperImportant } from './logic.js';
+import { allItems, defaultState, getGroupItems, getGroups, normalizeName, progress, restoreState, restoreWithCsvPreset, restoreWithHandwrittenPreset, restoreWithPhotoPreset, restoreWithSuperImportantMigration, serializeState, setItemSelected, setItemSuperImportant } from './logic.js';
 import { exclusionFilters, focusFilters, getExcludedItems, getFilterCounts, getItemsForRelevance, getRelevantItems, isItemRelevant, personFilters, topicFilters, travelFilters } from './travelFilters.js';
 
 test('rejsefiltre kan kombineres og fremhæver kun kendte, relevante punkter', () => {
@@ -347,6 +347,27 @@ test('det personlige forudvalg følger PDF-listen uden at overskrive gemte ændr
   const updated = setItemSelected(state, 'Pas', false);
   assert.deepEqual(restoreWithCsvPreset(JSON.parse(serializeState(updated))), updated);
   assert.deepEqual(restoreWithCsvPreset(JSON.parse(serializeState(defaultState()))), defaultState());
+});
+
+test('billedpunkterne erstatter tidligere valg én gang og efterfølgende ændringer bevares', () => {
+  const fresh = restoreWithPhotoPreset(null);
+  assert.deepEqual(fresh.selected, handwrittenPreset);
+  assert.deepEqual(fresh.superImportant, handwrittenPreset);
+  const previous = {
+    selected: ['Pas', 'Babyalarm', 'custom:min ting'], superImportant: ['Pas', 'Babyalarm'],
+    checked: ['Pas', 'Babyalarm'], shopping: ['Babyalarm'], custom: ['Min ting'],
+    handwrittenPresetApplied: true, superImportantMigrationApplied: true, csvPresetApplied: true
+  };
+  const migrated = restoreWithPhotoPreset(previous);
+  assert.deepEqual(migrated.selected, handwrittenPreset);
+  assert.deepEqual(migrated.superImportant, handwrittenPreset);
+  assert.deepEqual(migrated.checked, previous.checked);
+  assert.deepEqual(migrated.shopping, previous.shopping);
+  assert.deepEqual(migrated.custom, previous.custom);
+  let updated = setItemSelected(migrated, 'Pas', false);
+  updated = setItemSelected(updated, 'Babyalarm', true);
+  assert.deepEqual(restoreWithPhotoPreset(JSON.parse(serializeState(updated))), updated);
+  assert.deepEqual(restoreWithPhotoPreset(JSON.parse(serializeState(defaultState()))), defaultState());
 });
 
 test('CSV-punkter vælges én gang og punkter fra billederne bliver supervigtige', () => {

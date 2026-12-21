@@ -14,11 +14,11 @@ Tryk på hjertet i bruttolisten for at gøre et punkt supervigtigt. Det tilføje
 
 “Tøjberegner” har sin egen side i navigationen. Vælg første og sidste rejsedag eller angiv antal dage; begge datoer tæller med, og perioden kan være op til 366 dage. Justér skifteinterval og ekstra antal for underbukser, sokker, T-shirts og bukser, eller slå sokker fra. Kalenderens numre viser, hvornår et stykke genbruges; ekstra tøj er reserve og vises kun i totalsummen. Beregningen antager ingen tøjvask og inkluderer eventuelt tøj, man har på ved afrejse. Indstillingerne gemmes separat i browseren og ændrer ikke pakkelisten.
 
-Når der endnu ikke findes en gemt liste i browseren, forudfyldes “Vigtigt for mig” med punkterne og hjerterne fra den personlige PDF. Eksisterende gemte valg bevares. Ændringer gemmes løbende, og “Nulstil alt” rydder listen i stedet for at gendanne forudvalget.
+Ved første indlæsning efter denne ændring erstattes valgene i “Vigtigt for mig” én gang af punkterne fra de håndskrevne billeder, markeret som supervigtige. Pakkemarkeringer, indkøbsmarkeringer og egne punkter bevares; fravalgte ting vises igen med deres tidligere markeringer, hvis de vælges på ny. Nye browsere starter med det samme billedforudvalg. Efterfølgende ændringer gemmes løbende, og “Nulstil alt” rydder listen i stedet for at gendanne forudvalget.
 
 “Print Vigtigt for mig” åbner browserens udskriftsdialog med de valgte punkter, deres pakkemarkeringer og eventuelle “Skal skaffes”-markeringer, uanset hvilken liste der vises.
 
-Ved opgradering kommer tidligere pakkede punkter, indkøbspunkter og egne ting automatisk med på den personlige liste. Alle punkter vises i deres kategori. Tjek altid aktuelle regler for bagage, indrejse og medicin hos de relevante myndigheder og rejseselskaber.
+Alle valgte punkter vises i deres kategori. Tjek altid aktuelle regler for bagage, indrejse og medicin hos de relevante myndigheder og rejseselskaber.
 
 Beslægtede ting er samlet i undergrupper, f.eks. barbergrej, mundpleje og puslegrej. Hovedpunktet og underpunkterne kan pakkes og sættes på indkøbslisten hver for sig; de tæller hver især med i fremgangen og ændrer ikke hinandens markeringer. Symbolerne 👶, 🕺 og 💃 er vejledende og begrænser ikke, hvem der kan bruge punkterne.
 

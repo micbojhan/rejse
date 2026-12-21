@@ -125,8 +125,14 @@ export function restoreWithCsvPreset(value) {
   };
 }
 
+export function restoreWithPhotoPreset(value) {
+  const state = restoreWithCsvPreset(value);
+  if (value?.photoOnlyPresetApplied === true) return state;
+  return { ...state, selected: [...handwrittenPreset], superImportant: [...handwrittenPreset] };
+}
+
 export function serializeState(state) {
-  return JSON.stringify({ ...state, handwrittenPresetApplied: true, superImportantMigrationApplied: true, csvPresetApplied: true });
+  return JSON.stringify({ ...state, handwrittenPresetApplied: true, superImportantMigrationApplied: true, csvPresetApplied: true, photoOnlyPresetApplied: true });
 }
 
 export function getGroups(state) {

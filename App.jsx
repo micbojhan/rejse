@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import ClothesCalculator from './ClothesCalculator.jsx';
 import { importantItems, itemMarkers } from './data.js';
-import { allItems, defaultState, getGroupItems, getGroups, normalizeName, progress, restoreState, restoreWithCsvPreset, serializeState, setItemSelected, setItemSuperImportant, STORAGE_KEY } from './logic.js';
+import { allItems, defaultState, getGroupItems, getGroups, normalizeName, progress, restoreState, restoreWithPhotoPreset, serializeState, setItemSelected, setItemSuperImportant, STORAGE_KEY } from './logic.js';
 import { exclusionFilters, focusFilters, getExcludedItems, getFilterCounts, getItemsForRelevance, getRelevantItems, isItemRelevant, personFilters, topicFilters, travelFilters } from './travelFilters.js';
 
 const storageErrorMessage = 'Listen kunne ikke gemmes i browseren. Kontrollér browserens lagerindstillinger, så dine valg ikke går tabt.';
@@ -12,13 +12,13 @@ function loadState() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     stored = saved ? JSON.parse(saved) : null;
-    list = restoreWithCsvPreset(stored);
+    list = restoreWithPhotoPreset(stored);
   } catch (error) {
     console.error('Kunne ikke indlæse pakkelisten:', error);
     return { list: defaultState(), error: true };
   }
   try {
-    if (stored?.handwrittenPresetApplied !== true || stored?.superImportantMigrationApplied !== true || stored?.csvPresetApplied !== true) {
+    if (stored?.handwrittenPresetApplied !== true || stored?.superImportantMigrationApplied !== true || stored?.csvPresetApplied !== true || stored?.photoOnlyPresetApplied !== true) {
       localStorage.setItem(STORAGE_KEY, serializeState(list));
     }
     return { list, error: false };
