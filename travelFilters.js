@@ -1,3 +1,5 @@
+import { categories, itemMarkers, subItems } from './data.js';
+
 const commonItems = [
   'Pas', 'ID-kort', 'Visum og indrejsetilladelse', 'Billetter og boardingkort',
   'Bookingbekræftelser', 'Rejseforsikring', 'Gult og blåt sygesikringskort',
@@ -32,7 +34,9 @@ const beachItems = [
   'Køletaske', 'Rejsevifte eller rejseventilator', 'Væskeerstatning',
   'Børnesolcreme', 'UV-tøj til børn', 'Solhat til børn', 'Solbriller til børn',
   'Badetøj til børn', 'Badebleer', 'Blebadebukser', 'Badevinger eller svømmevest',
-  'Strandlegetøj'
+  'Strandlegetøj', 'Strandkjole', 'Solbrilleetui', 'Strop til solbriller',
+  'Håndklædekort til hotellet', 'Svømmebøje til åbent vand',
+  'Tjek om hotellet udleverer badehåndklæder'
 ];
 
 const hikingItems = [
@@ -51,7 +55,7 @@ export const travelFilters = [
   ] },
   { id: 'charter', label: 'Charterferie', items: [
     ...beachItems, 'Pænt tøj', 'Kjole eller nederdel', 'Rejsepude',
-    'Nakkepude', 'Ørepropper', 'Sovemaske', 'Bagagevægt'
+    'Nakkepude', 'Ørepropper', 'Sovemaske', 'Bagagevægt', 'Tjek transfer til hotellet'
   ] },
   { id: 'city', label: 'Storbyferie', items: [
     'Behagelige sko', 'Pæne sko', 'Jakke', 'Paraply', 'Regntøj',
@@ -88,17 +92,44 @@ export const travelFilters = [
   ] }
 ];
 
+export const personFilters = [
+  { id: 'man', label: 'Mand', marker: 'man' },
+  { id: 'woman', label: 'Kvinde', marker: 'woman' },
+  { id: 'children', label: 'Børn', marker: 'baby' }
+];
+
+const familyItems = new Set(categories
+  .filter(category => category.id === 'family')
+  .flatMap(category => category.items.flatMap(id => [id, ...(subItems[id] || [])])));
+
 export function getRelevantItems(filterIds, items) {
   if (!filterIds.length) return null;
   const relevant = new Set(commonItems);
+  const personMarkers = new Set(personFilters.filter(filter => filterIds.includes(filter.id)).map(filter => filter.marker));
   for (const filter of travelFilters) {
     if (filterIds.includes(filter.id)) {
       for (const id of filter.items) relevant.add(id);
     }
   }
+  if (personMarkers.size) {
+    for (const item of items) {
+      for (const entry of [item, ...(item.children || [])]) {
+        const marker = itemMarkers[entry.id] || (familyItems.has(entry.id) ? 'baby' : null);
+        if (marker && personMarkers.has(marker)) relevant.add(entry.id);
+      }
+    }
+  }
   for (const item of items) {
     if (relevant.has(item.id)) {
       for (const child of item.children || []) relevant.add(child.id);
+    }
+  }
+  if (personMarkers.size) {
+    for (const item of items) {
+      for (const entry of [item, ...(item.children || [])]) {
+        const marker = itemMarkers[entry.id] || (familyItems.has(entry.id) ? 'baby' : null);
+        if (marker && !personMarkers.has(marker)) relevant.delete(entry.id);
+      }
     }
   }
   for (const item of items) {

@@ -162,7 +162,7 @@ export const subItems = {
   'Medicin mod diarré': ['Forebyggende diarrémiddel', 'Stoppende diarrémiddel'],
   'Håndkøbsmedicin til maven': ['Middel mod halsbrand', 'Middel mod forstoppelse', 'Middel mod luft i maven'],
   'Førstehjælpssæt': [
-    'Plastre', 'Vabelplastre', 'Sårforbinding og gaze', 'Saltvand til sår',
+    'Plastre', 'Vandfaste plastre', 'Vabelplastre', 'Sårforbinding og gaze', 'Saltvand til sår',
     'Sårdesinfektion', 'Sportstape', 'Termometer', 'Kompressionsforbinding',
     'Elastikbind', 'Redningstæppe'
   ],
@@ -222,6 +222,7 @@ export const subItems = {
     'Ekstra snørebånd til løbesko', 'Løbekasket eller løbevisir', 'Løbehandsker',
     'Løbepandebånd', 'Refleksvest til løb'
   ],
+  'Badetøj': ['Badebukser', 'Badeshorts', 'Badedragt', 'Bikini', 'Bikinitop', 'Bikinitrusser', 'Tankini', 'UV-badedragt til voksne'],
   'Undertøj': ['Underbukser', 'Trusser', 'BH', 'Sports-BH'],
   'Bukser': ['Jeans'],
   'Skjorter og bluser': ['Skjorter', 'Bluser'],
@@ -303,6 +304,13 @@ export const itemMarkers = {
   'Kjole eller nederdel': 'woman',
   'Kjole': 'woman',
   'Nederdel': 'woman',
+  'Strandkjole': 'woman',
+  'Badedragt': 'woman',
+  'Bikini': 'woman',
+  'Bikinitop': 'woman',
+  'Bikinitrusser': 'woman',
+  'Tankini': 'woman',
+  'Trusser': 'woman',
   'Strømpebukser eller leggings': 'woman',
   'Neglelak og neglelakfjerner': 'woman',
   'Neglelak': 'woman',
@@ -357,7 +365,7 @@ export const categories = [
     'Sportstøj', 'Løbetøj', 'Træningssko', 'Vandrebukser', 'Vandrestrømper', 'Gaiters',
     'Vandresko', 'Vandresandaler', 'Skijakke og skibukser', 'Skiundertøj',
     'Skistrømper', 'Skihandsker', 'Skihue', 'Skihjelm', 'Skibriller',
-    'Badetøj', 'Behagelige sko', 'Pæne sko', 'Vinterstøvler', 'Sandaler', 'Klipklapper', 'Hjemmesko',
+    'Badetøj', 'Strandkjole', 'Behagelige sko', 'Pæne sko', 'Vinterstøvler', 'Sandaler', 'Klipklapper', 'Hjemmesko',
     'Gummistøvler', 'Ekstra sko', 'Nye sko'
   ]},
   { id: 'toiletries', title: 'Toilettaske', icon: '✳', items: [
@@ -400,7 +408,7 @@ export const categories = [
     'Nakkepude', 'Rejsepude', 'Tæppe', 'Ørepropper', 'Sovemaske',
     'Bog eller magasin', 'Spillekort eller rejsespil', 'Krydsord', 'Sudoku', 'Strikketøj',
     'Kuglepen og notesbog', 'Billeder af familie og venner', 'Gaver',
-    'Ekstra tøj i håndbagagen', 'Smykker og ur', 'Solbriller', 'Paraply',
+    'Ekstra tøj i håndbagagen', 'Smykker og ur', 'Solbriller', 'Solbrilleetui', 'Strop til solbriller', 'Paraply',
     'Rejsevifte eller rejseventilator', 'Lille sysæt', 'Saks', 'Fnugrulle',
     'Pletfjerner', 'Rejsestrygejern', 'Skohorn', 'Kvitteringsmappe',
     'Rejselås til dør', 'Døralarm', 'Sikkerhedsnåle', 'Rejsedamper',
@@ -413,7 +421,8 @@ export const categories = [
     'Vandtæt pose', 'Dykkerudstyr og logbog', 'Sarong', 'Vandtæt mobilcover',
     'Strandbold', 'Lille oppusteligt badebassin', 'UV-trøje til voksne',
     'Strandtæppe', 'Strandmåtte', 'Strandparasol', 'Strandtelt', 'Strandstol',
-    'Vandtæt pung', 'Badehætte', 'Næseklemme til svømning',
+    'Håndklædekort til hotellet', 'Vandtæt pung', 'Badehætte', 'Næseklemme til svømning',
+    'Svømmebøje til åbent vand',
     'Badedyr', 'Pumpe til oppusteligt badeudstyr'
   ]},
   { id: 'family', title: 'Børn & baby', icon: '☻', items: [
@@ -470,6 +479,7 @@ export const categories = [
   { id: 'home', title: 'Inden du tager afsted', icon: '⌂', items: [
     'Tjek afrejsetid og bagageregler', 'Tjek pas og indrejsekrav',
     'Tjek vaccinationsbehov', 'Oversæt oplysninger om allergier',
+    'Tjek transfer til hotellet', 'Tjek om hotellet udleverer badehåndklæder',
     'Tjek regler for rejse med kæledyr', 'Tjek vejrudsigten',
     'Tjek mobilabonnement og roaming', 'Oplad elektroniske enheder',
     'Frigør plads til billeder på telefonen', 'Gem vigtige dokumenter digitalt',
