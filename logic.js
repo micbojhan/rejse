@@ -169,7 +169,7 @@ export function restoreWithCsvPreset(value) {
 
 export function restoreWithPhotoPreset(value) {
   if (value === null) {
-    return { ...defaultState(), selected: [...defaultImportantItems], superImportant: [...defaultImportantItems], custom: ['sfd'] };
+    return { ...defaultState(), selected: [...defaultImportantItems], superImportant: [...defaultImportantItems], checked: ['Pas', 'Kørekort'], custom: ['sfd'] };
   }
   const state = restoreWithCsvPreset(value);
   if (value?.photoOnlyPresetApplied === true) return state;

@@ -534,6 +534,8 @@ test('nye browsere starter med de opdaterede valg uden at ændre billedfilteret'
   const fresh = restoreWithPhotoPreset(null);
   assert.deepEqual(fresh.selected, defaultImportantItems);
   assert.deepEqual(fresh.superImportant, defaultImportantItems);
+  assert.deepEqual(fresh.checked, ['Pas', 'Kørekort']);
+  assert.deepEqual(fresh.shopping, []);
   assert.equal(new Set(defaultImportantItems).size, defaultImportantItems.length);
   assert.deepEqual(defaultImportantItems.filter(id => !allItems.some(item => item.id === id)), []);
   for (const id of ['Løs strandskjorte', 'Stråhat', 'Badeshorts', 'Badehåndklæde', 'Aftersun-lotion']) {
@@ -566,6 +568,8 @@ test('nye browsere starter med de opdaterede valg uden at ændre billedfilteret'
     assert.ok(handwrittenPreset.includes(id), id);
   }
   assert.deepEqual(fresh.custom, ['sfd']);
+  const updated = { ...fresh, checked: ['Pas'] };
+  assert.deepEqual(restoreWithPhotoPreset(JSON.parse(serializeState(updated))), updated);
 });
 
 test('billedpunkterne erstatter tidligere valg én gang og efterfølgende ændringer bevares', () => {
