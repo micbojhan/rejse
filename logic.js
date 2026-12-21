@@ -1,4 +1,4 @@
-import { categories } from './data.js';
+import { categories, subItems } from './data.js';
 
 export const STORAGE_KEY = 'pak-og-afsted-v1';
 
@@ -8,14 +8,28 @@ const renamedItems = new Map([
 ]);
 
 export function defaultState() {
-  return { checked: [], shopping: [], custom: [] };
+  return { selected: [], checked: [], shopping: [], custom: [] };
 }
 
 export function normalizeName(value) {
   return value.trim().replace(/\s+/g, ' ').toLocaleLowerCase('da-DK');
 }
 
-export const allItems = categories.flatMap(category => category.items.map(name => ({ id: name, name })));
+function makeItem(name) {
+  return {
+    id: name,
+    name,
+    children: (subItems[name] || []).map(child => ({ id: child, name: child }))
+  };
+}
+
+export function getGroupItems(group) {
+  return group.items.flatMap(item => [item, ...(item.children || [])]);
+}
+
+export const allItems = categories.flatMap(category => getGroupItems({
+  items: category.items.map(makeItem)
+}));
 
 export function restoreState(value) {
   const defaults = defaultState();
@@ -27,6 +41,7 @@ export function restoreState(value) {
   const names = new Set(builtInNames.keys());
   const aliases = new Map(renamedItems);
   const custom = [];
+  const previousCustomIds = [];
   if (Array.isArray(value.custom)) {
     for (const raw of value.custom) {
       if (typeof raw !== 'string') continue;
@@ -34,9 +49,11 @@ export function restoreState(value) {
       const key = normalizeName(name);
       if (builtInNames.has(key)) {
         aliases.set(`custom:${key}`, builtInNames.get(key));
+        previousCustomIds.push(builtInNames.get(key));
       } else if (key && !names.has(key)) {
         names.add(key);
         custom.push(name);
+        previousCustomIds.push(`custom:${key}`);
       }
     }
   }
@@ -46,9 +63,15 @@ export function restoreState(value) {
     validIds,
     []
   );
+  const checked = savedItems(value.checked);
+  const shopping = savedItems(value.shopping);
+  const selected = Array.isArray(value.selected)
+    ? savedItems(value.selected)
+    : [...new Set([...checked, ...shopping, ...previousCustomIds])];
   return {
-    checked: savedItems(value.checked),
-    shopping: savedItems(value.shopping),
+    selected,
+    checked,
+    shopping,
     custom
   };
 }
@@ -57,13 +80,14 @@ export function getGroups(state) {
   return categories.map(category => {
     const items = category.id === 'custom'
       ? state.custom.map(name => ({ id: `custom:${normalizeName(name)}`, name }))
-      : category.items.map(name => ({ id: name, name }));
+      : category.items.map(makeItem);
     return { ...category, items };
   });
 }
 
 export function progress(state) {
-  const items = getGroups(state).flatMap(group => group.items);
+  const selected = new Set(state.selected);
+  const items = getGroups(state).flatMap(getGroupItems).filter(item => selected.has(item.id));
   const checked = new Set(state.checked);
   const completed = items.filter(item => checked.has(item.id)).length;
   return {

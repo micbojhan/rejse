@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { importantItems } from './data.js';
-import { allItems, defaultState, getGroups, normalizeName, progress, restoreState, STORAGE_KEY } from './logic.js';
+import { importantItems, itemMarkers } from './data.js';
+import { allItems, defaultState, getGroupItems, getGroups, normalizeName, progress, restoreState, STORAGE_KEY } from './logic.js';
 
 const storageErrorMessage = 'Listen kunne ikke gemmes i browseren. Kontrollér browserens lagerindstillinger, så dine valg ikke går tabt.';
 
@@ -14,32 +14,67 @@ function loadState() {
   }
 }
 
-function Category({ group, checked, shopping, onCheck, onShopping, onRemove }) {
-  const items = group.items;
+const markerLabels = {
+  baby: { emoji: '👶', label: 'Børn og baby' },
+  man: { emoji: '🕺', label: 'Typisk til mænd' },
+  woman: { emoji: '💃', label: 'Typisk til kvinder' }
+};
+
+function ItemRow({ item, group, mode, selected, checked, shopping, onSelect, onCheck, onShopping, onRemove }) {
+  const marker = markerLabels[itemMarkers[item.id] || (group.id === 'family' ? 'baby' : '')];
+  const choosing = mode === 'all';
+  return (
+    <div className={`item-row${choosing ? ' item-row--selection' : ''}`}>
+      <label className="item-label">
+        <input type="checkbox" aria-label={`${choosing ? 'Vælg' : 'Pakket'}: ${item.name}`} checked={(choosing ? selected : checked).includes(item.id)} aria-describedby={importantItems.has(item.id) ? `important-${encodeURIComponent(item.id)}` : undefined} onChange={event => (choosing ? onSelect : onCheck)(item.id, event.target.checked)} />
+        <span className="checkmark" aria-hidden="true"></span>
+        <span className="item-name">{item.name}</span>
+        {marker && <span className="item-marker" role="img" aria-label={marker.label} title={marker.label}>{marker.emoji}</span>}
+      </label>
+      {importantItems.has(item.id) && <span className="important-badge" id={`important-${encodeURIComponent(item.id)}`}>Vigtigt</span>}
+      {!choosing && <button type="button" className="shopping-toggle" aria-label={`Skal skaffes: ${item.name}`} aria-pressed={shopping.includes(item.id)} onClick={() => onShopping(item.id, !shopping.includes(item.id))}>
+        {shopping.includes(item.id) ? 'På indkøbslisten' : 'Skal skaffes'}
+      </button>}
+      {!choosing && <button type="button" className="remove-item" aria-label={`Fjern ${item.name} fra Vigtigt for mig`} title="Fjern fra Vigtigt for mig" onClick={() => onSelect(item.id, false)}>×</button>}
+      {choosing && group.id === 'custom' && (
+        <button type="button" className="remove-item" aria-label={`Fjern ${item.name}`} onClick={() => onRemove(item)}>×</button>
+      )}
+    </div>
+  );
+}
+
+function Category({ group, mode, selected, checked, shopping, onSelect, onCheck, onShopping, onRemove }) {
+  const choosing = mode === 'all';
+  const items = getGroupItems(group);
+  const selectedIds = new Set(selected);
+  const visibleItems = choosing ? group.items : group.items.filter(item =>
+    selectedIds.has(item.id) || item.children?.some(child => selectedIds.has(child.id))
+  );
+  const countedItems = choosing ? items : items.filter(item => selectedIds.has(item.id));
+  const markedItems = choosing ? selectedIds : new Set(checked);
+  const rowProps = { group, mode, selected, checked, shopping, onSelect, onCheck, onShopping, onRemove };
+  if (!visibleItems.length) return null;
   return (
     <section className="category-card">
       <div className="category-heading">
         <span className="category-icon" aria-hidden="true">{group.icon}</span>
         <h4>{group.title}</h4>
-        <span className="category-count">{items.filter(item => checked.includes(item.id)).length}/{items.length}</span>
+        <span className="category-count">{countedItems.filter(item => markedItems.has(item.id)).length}/{countedItems.length}</span>
       </div>
       <ul className="item-list">
-        {items.map(item => (
-          <li className="item-row" key={item.id}>
-            <label className="item-label">
-              <input type="checkbox" checked={checked.includes(item.id)} aria-describedby={importantItems.has(item.id) ? `important-${encodeURIComponent(item.id)}` : undefined} onChange={event => onCheck(item.id, event.target.checked)} />
-              <span className="checkmark" aria-hidden="true"></span>
-              <span className="item-name">{item.name}</span>
-            </label>
-            {importantItems.has(item.id) && <span className="important-badge" id={`important-${encodeURIComponent(item.id)}`}>Vigtigt</span>}
-            <button type="button" className="shopping-toggle" aria-label={`Skal skaffes: ${item.name}`} aria-pressed={shopping.includes(item.id)} onClick={() => onShopping(item.id, !shopping.includes(item.id))}>
-              {shopping.includes(item.id) ? 'På indkøbslisten' : 'Skal skaffes'}
-            </button>
-            {group.id === 'custom' && (
-              <button type="button" className="remove-item" aria-label={`Fjern ${item.name}`} onClick={() => onRemove(item)}>×</button>
+        {visibleItems.map(item => {
+          const children = choosing ? item.children : item.children?.filter(child => selectedIds.has(child.id));
+          return <li key={item.id}>
+            {choosing || selectedIds.has(item.id)
+              ? <ItemRow item={item} {...rowProps} />
+              : <div className="subitem-context">{item.name}</div>}
+            {children?.length > 0 && (
+              <ul className="subitem-list" aria-label={`Underpunkter til ${item.name}`}>
+                {children.map(child => <li key={child.id}><ItemRow item={child} {...rowProps} /></li>)}
+              </ul>
             )}
-          </li>
-        ))}
+          </li>;
+        })}
       </ul>
     </section>
   );
@@ -48,6 +83,7 @@ function Category({ group, checked, shopping, onCheck, onShopping, onRemove }) {
 export default function App() {
   const [initial] = useState(loadState);
   const [list, setList] = useState(initial.list);
+  const [mode, setMode] = useState(initial.list.selected.length ? 'personal' : 'all');
   const [storageError, setStorageError] = useState(initial.error);
   const [customName, setCustomName] = useState('');
   const [customMessage, setCustomMessage] = useState('');
@@ -78,6 +114,13 @@ export default function App() {
     return () => window.removeEventListener('storage', handleStorage);
   }, []);
 
+  function selectItem(id, selected) {
+    updateList({
+      ...list,
+      selected: selected ? [...list.selected, id] : list.selected.filter(value => value !== id)
+    });
+  }
+
   function checkItem(id, checked) {
     updateList({
       ...list,
@@ -104,7 +147,7 @@ export default function App() {
       setCustomMessage('Punktet findes allerede på listen.');
       return;
     }
-    updateList({ ...list, custom: [...list.custom, name] });
+    updateList({ ...list, custom: [...list.custom, name], selected: [...list.selected, `custom:${key}`] });
     setCustomName('');
     setCustomMessage(`${name} er tilføjet til dine egne ting.`);
     customInput.current.focus();
@@ -114,6 +157,7 @@ export default function App() {
     updateList({
       ...list,
       custom: list.custom.filter(name => normalizeName(name) !== normalizeName(item.name)),
+      selected: list.selected.filter(id => id !== item.id),
       checked: list.checked.filter(id => id !== item.id),
       shopping: list.shopping.filter(id => id !== item.id)
     });
@@ -121,15 +165,17 @@ export default function App() {
   }
 
   function reset() {
-    if (!window.confirm('Vil du nulstille alle afkrydsninger, indkøbslisten og dine egne punkter?')) return;
+    if (!window.confirm('Vil du nulstille dine valgte og pakkede ting, indkøbslisten og dine egne punkter?')) return;
     updateList(defaultState());
+    setMode('all');
     setCustomName('');
     setCustomMessage('');
   }
 
   const groups = getGroups(list);
-  const shoppingItems = groups.flatMap(group => group.items
-    .filter(item => list.shopping.includes(item.id))
+  const selectedIds = new Set(list.selected);
+  const shoppingItems = groups.flatMap(group => getGroupItems(group)
+    .filter(item => selectedIds.has(item.id) && list.shopping.includes(item.id))
     .map(item => ({ ...item, category: group.title })));
   const result = progress(list);
 
@@ -165,17 +211,26 @@ export default function App() {
               <div className="list-intro">
                 <div>
                   <h2>Din pakkeliste<span className="accent">.</span></h2>
-                  <p className="muted" id="list-subtitle">Klar, parat, pak! Sæt flueben, efterhånden som du er klar.</p>
+                  <p className="muted" id="list-subtitle">Vælg først dine ting, og pak derefter ud fra din egen liste.</p>
                 </div>
                 <button type="button" className="reset-button" id="reset-button" onClick={reset}><span aria-hidden="true">↺</span> Nulstil alt</button>
               </div>
               <div id="storage-message" className="storage-message" role="status" hidden={!storageError}>{storageError && storageErrorMessage}</div>
-              <div className="progress-card">
-                <div className="progress-icon" aria-hidden="true">✓</div>
-                <div className="progress-info"><div className="progress-heading"><strong>Du er godt på vej</strong><span id="progress-count">{result.completed} af {result.total}</span></div><div className="progress-track"><div id="progress-bar" className="progress-fill" style={{ width: `${result.percent}%` }}></div></div><p id="progress-detail">{result.completed} {result.completed === 1 ? 'punkt afkrydset' : 'punkter afkrydset'} i alt · Fremgang for hele pakkelisten</p></div>
-                <div id="progress-percent" className="progress-percent">{result.percent}%</div>
+              <div className="list-switcher" aria-label="Vælg liste">
+                <button type="button" aria-pressed={mode === 'all'} onClick={() => setMode('all')}>Bruttoliste <span>{allItems.length + list.custom.length}</span></button>
+                <button type="button" aria-pressed={mode === 'personal'} onClick={() => setMode('personal')}>Vigtigt for mig <span>{list.selected.length}</span></button>
               </div>
-              <section className="shopping-section" aria-labelledby="shopping-heading">
+              <p className="list-mode-description">
+                {mode === 'all'
+                  ? 'Sæt kryds ved de ting, du vil have med på din personlige pakkeliste. Hoved- og underpunkter vælges hver for sig.'
+                  : 'Her kan du markere dine valgte ting som pakket eller sætte dem på indkøbslisten. Fjernede ting beholder deres markeringer, hvis du vælger dem igen.'}
+              </p>
+              {mode === 'personal' && <div className="progress-card">
+                <div className="progress-icon" aria-hidden="true">✓</div>
+                <div className="progress-info"><div className="progress-heading"><strong>Du er godt på vej</strong><span id="progress-count">{result.completed} af {result.total}</span></div><div className="progress-track"><div id="progress-bar" className="progress-fill" style={{ width: `${result.percent}%` }}></div></div><p id="progress-detail">{result.completed} {result.completed === 1 ? 'punkt pakket' : 'punkter pakket'} · Fremgang for Vigtigt for mig</p></div>
+                <div id="progress-percent" className="progress-percent">{result.percent}%</div>
+              </div>}
+              {mode === 'personal' && <section className="shopping-section" aria-labelledby="shopping-heading">
                 <div className="shopping-heading">
                   <div><p className="eyebrow small-eyebrow">INDEN DU PAKKER</p><h3 id="shopping-heading">Skal skaffes <span>{shoppingItems.length}</span></h3></div>
                   <span className="shopping-icon" aria-hidden="true">✳</span>
@@ -191,13 +246,18 @@ export default function App() {
                     ))}
                   </ul>
                 )}
-              </section>
-              <div className="list-section-heading"><div><p className="eyebrow small-eyebrow">PAKKET MED OMTANKE</p><h3>Godt at have med</h3></div><span className="section-hint">KLIK OG KRYDS AF ↓</span></div>
+              </section>}
+              <div className="list-section-heading"><div><p className="eyebrow small-eyebrow">{mode === 'all' ? 'VÆLG TIL DIN REJSE' : 'PAKKET MED OMTANKE'}</p><h3>{mode === 'all' ? 'Alle ting' : 'Vigtigt for mig'}</h3></div><span className="section-hint">KLIK OG KRYDS AF ↓</span></div>
+              <p className="marker-legend">👶 Børn og baby &nbsp; 🕺 Typisk til mænd &nbsp; 💃 Typisk til kvinder. Symbolerne er vejledende; alle kan bruge punkterne.</p>
+              {mode === 'personal' && list.selected.length === 0 && <div className="empty-selection">
+                <p>Du har ikke valgt nogen ting endnu.</p>
+                <button type="button" onClick={() => setMode('all')}>Vælg ting fra bruttolisten</button>
+              </div>}
               <div id="packing-list" className="category-grid">
-                {groups.filter(group => group.items.length > 0).map(group => <Category key={group.id} group={group} checked={list.checked} shopping={list.shopping} onCheck={checkItem} onShopping={setShopping} onRemove={removeCustomItem} />)}
+                {groups.filter(group => group.items.length > 0).map(group => <Category key={group.id} group={group} mode={mode} selected={list.selected} checked={list.checked} shopping={list.shopping} onSelect={selectItem} onCheck={checkItem} onShopping={setShopping} onRemove={removeCustomItem} />)}
               </div>
               <section className="custom-section" aria-labelledby="custom-heading">
-                <div><p className="eyebrow small-eyebrow">DET PERSONLIGE TOUCH</p><h3 id="custom-heading">Mangler der noget?</h3><p className="muted">Tilføj dine egne ting til listen.</p></div>
+                <div><p className="eyebrow small-eyebrow">DET PERSONLIGE TOUCH</p><h3 id="custom-heading">Mangler der noget?</h3><p className="muted">Tilføj dine egne ting direkte til Vigtigt for mig.</p></div>
                 <form id="custom-form" className="custom-form" onSubmit={addCustomItem}><label className="sr-only" htmlFor="custom-item">Tilføj en ting</label><input ref={customInput} id="custom-item" maxLength="100" placeholder="F.eks. min yndlingsbog" required value={customName} onChange={event => setCustomName(event.target.value)} /><button type="submit">Tilføj <span aria-hidden="true">+</span></button></form>
                 <p className="form-message" id="custom-message" role="status">{customMessage}</p>
               </section>

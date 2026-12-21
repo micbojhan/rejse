@@ -52,6 +52,13 @@ input::placeholder{color:#b4beb5}
 .reset-button{background:transparent;border:1px solid #d9e3d8;color:#76897b;font-size:11px;border-radius:4px;padding:10px 12px;white-space:nowrap}.reset-button span{font-size:16px;vertical-align:-1px;margin-right:5px}
 .reset-button:hover{border-color:#e59270;color:#bd6d50}
 .storage-message{background:#fff2e6;border:1px solid #e6b98b;padding:12px;color:#7e4c28;border-radius:4px;font-size:12px;margin-bottom:12px}
+.list-switcher{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.list-switcher button{border:1px solid #d5e1d6;border-radius:5px;background:#fff;color:#547062;padding:11px 15px;font-size:12px;font-weight:700}
+.list-switcher button[aria-pressed=true]{background:#284b40;border-color:#284b40;color:#fff}
+.list-switcher button span{display:inline-block;margin-left:5px;border-radius:12px;padding:2px 6px;background:#e8f0e9;color:#547062;font-size:10px}
+.list-mode-description{color:#718379;font-size:12px;line-height:1.6;margin:0 0 20px}
+.empty-selection{background:#fff;border:1px solid #e6ebe3;border-radius:6px;padding:20px;margin-bottom:15px;color:#718379;font-size:12px}
+.empty-selection p{margin-bottom:10px}.empty-selection button{background:#284b40;color:#fff;border:0;border-radius:4px;padding:9px 12px;font-size:11px}
 .progress-card{display:flex;align-items:center;gap:15px;background:#dcece1;border:1px solid #d1e4d7;border-radius:6px;padding:18px 22px;margin-bottom:37px}
 .progress-icon{width:42px;height:42px;display:grid;place-items:center;background:#fff9;border-radius:50%;color:#70a68b;font-size:20px;flex-shrink:0}
 .progress-info{flex:1;min-width:0}.progress-heading{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:#4f7560}.progress-heading strong{color:#2e5240;font-size:12px}
@@ -68,13 +75,18 @@ input::placeholder{color:#b4beb5}
 .category-icon{width:29px;height:29px;border-radius:5px;background:#edf5ee;color:#80aa90;display:grid;place-items:center;font-size:16px;flex-shrink:0}
 .category-heading h4{font-size:12px;flex:1;margin:0;color:#344a3c}.category-count{font-size:10px;color:#a2afa4}
 .item-list{list-style:none;padding:7px 16px 12px;margin:0}
+.subitem-list{list-style:none;margin:0 0 5px 7px;padding:0 0 0 17px;border-left:1px solid #dfe9df}
+.subitem-context{color:#75877a;font-size:11px;font-weight:700;padding:8px 0 5px}
 .item-row{display:flex;align-items:center;min-height:30px}
 .item-label{display:flex;align-items:flex-start;gap:10px;flex:1;min-width:0;cursor:pointer;font-size:11px;line-height:1.45;color:#6c7d72;padding:6px 0}
 .item-name{overflow-wrap:anywhere}
+.item-marker{flex:none;font-size:13px;line-height:1}
+.marker-legend{color:#7b8c80;font-size:11px;line-height:1.6;margin:-5px 0 15px}
 .item-label input{position:absolute;opacity:0;width:1px;height:1px}
 .checkmark{border:1px solid #cad7cc;border-radius:3px;width:15px;height:15px;flex:none;display:grid;place-items:center;background:white}
 .item-label input:checked + .checkmark{background:#83ae94;border-color:#83ae94}.item-label input:checked + .checkmark:after{content:"✓";color:white;font-size:11px;font-weight:700}
 .item-label input:checked ~ .item-name{text-decoration:line-through;color:#aab8ad}
+.item-row--selection .item-label input:checked ~ .item-name{text-decoration:none;color:#42654f}
 .item-label input:focus-visible + .checkmark{outline:2px solid #d7805d;outline-offset:3px}
 .important-badge{flex:none;background:#fbefdf;color:#8d5a28;border-radius:20px;padding:4px 7px;margin-left:5px;font-size:9px;font-weight:700}
 .shopping-toggle{flex:none;background:#f8f6f1;border:1px solid #eeeae2;border-radius:4px;color:#8b7b6e;font-size:9px;padding:5px 7px;margin-left:5px}.shopping-toggle[aria-pressed=true]{background:#f8e8dc;border-color:#e9cbb8;color:#9e6146}.shopping-toggle:hover,.shopping-list button:hover{border-color:#d99a7c}
