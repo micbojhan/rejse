@@ -234,28 +234,12 @@ export default function App() {
 
       <main id="top">
         {page === 'packing' ? <>
-        <section className="hero wrap">
-          <div className="hero-copy">
-            <p className="eyebrow"><span className="eyebrow-line"></span> MINDRE HUSKELISTE. MERE FERIE.</p>
-            <h1>God tur starter<br />med <em>godt pakket.</em></h1>
-            <p className="hero-description">Solcreme, pas og alt det derimellem. Saml tankerne ét sted, og rejs afsted med ro i maven.</p>
-            <a className="hero-link" href="#pakkeliste">Lad os pakke <span aria-hidden="true">↗</span></a>
-          </div>
-          <div className="hero-art" aria-hidden="true">
-            <div className="art-sun"></div><div className="art-cloud cloud-one"></div><div className="art-cloud cloud-two"></div>
-            <div className="art-hill hill-back"></div><div className="art-hill hill-front"></div>
-            <div className="suitcase"><span className="case-handle"></span><span className="case-line line-one"></span><span className="case-line line-two"></span><span className="case-sticker">GOD<br />TUR!</span><span className="case-wheel wheel-one"></span><span className="case-wheel wheel-two"></span></div>
-            <span className="art-sparkle sparkle-one">✳</span><span className="art-sparkle sparkle-two">✦</span>
-            <span className="art-caption">KLAR TIL NYE EVENTYR</span>
-          </div>
-        </section>
-
         <section className="workspace">
           <div className="wrap workspace-grid">
             <div className="list-column" id="pakkeliste">
               <div className="list-intro">
                 <div>
-                  <h2>Din pakkeliste<span className="accent">.</span></h2>
+                  <h1>Din pakkeliste<span className="accent">.</span></h1>
                   <p className="muted" id="list-subtitle">Vælg først dine ting, og pak derefter ud fra din egen liste.</p>
                 </div>
                 <div className="list-actions">
