@@ -1,4 +1,5 @@
 export const MAX_TRIP_DAYS = 366;
+export const CLOTHES_STORAGE_KEY = 'pak-og-afsted-clothes-v1';
 
 export const clothingTypes = [
   { id: 'underwear', label: 'Underbukser', defaultInterval: '1' },
@@ -6,6 +7,13 @@ export const clothingTypes = [
   { id: 'shirts', label: 'T-shirts', defaultInterval: '2' },
   { id: 'trousers', label: 'Bukser', defaultInterval: '3' }
 ];
+
+export function isClothesPlan(plan) {
+  return !!plan && typeof plan === 'object' && !Array.isArray(plan)
+    && typeof plan.start === 'string' && typeof plan.end === 'string' && typeof plan.days === 'string'
+    && typeof plan.noSocks === 'boolean' && !!plan.intervals && !!plan.extras
+    && clothingTypes.every(type => typeof plan.intervals[type.id] === 'string' && typeof plan.extras[type.id] === 'string');
+}
 
 export function parseDate(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || Number(value.slice(0, 4)) < 1000) return null;

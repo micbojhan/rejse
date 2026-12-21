@@ -1,17 +1,14 @@
-import { useState } from 'react';
-import { MAX_TRIP_DAYS, addDays, calculateClothes, clothingTypes, createClothesPlan, daysBetween } from './clothesCalculator.js';
+import { useEffect, useState } from 'react';
+import { CLOTHES_STORAGE_KEY, MAX_TRIP_DAYS, addDays, calculateClothes, clothingTypes, createClothesPlan, daysBetween, isClothesPlan } from './clothesCalculator.js';
 
-const storageKey = 'pak-og-afsted-clothes-v1';
 const dateFormatter = new Intl.DateTimeFormat('da-DK', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
 
 function loadPlan() {
   try {
-    const saved = localStorage.getItem(storageKey);
+    const saved = localStorage.getItem(CLOTHES_STORAGE_KEY);
     if (!saved) return { plan: createClothesPlan(), error: false };
     const plan = JSON.parse(saved);
-    if (!plan || typeof plan.start !== 'string' || typeof plan.end !== 'string' || typeof plan.days !== 'string'
-      || typeof plan.noSocks !== 'boolean' || !plan.intervals || !plan.extras
-      || clothingTypes.some(type => typeof plan.intervals[type.id] !== 'string' || typeof plan.extras[type.id] !== 'string')) {
+    if (!isClothesPlan(plan)) {
       throw new Error('Ugyldige indstillinger til tøjberegneren');
     }
     return { plan, error: false };
@@ -27,10 +24,21 @@ export default function ClothesCalculator() {
   const [storageError, setStorageError] = useState(initial.error);
   const calculation = calculateClothes(plan);
 
+  useEffect(() => {
+    function handleStorage(event) {
+      if (event.key !== CLOTHES_STORAGE_KEY) return;
+      const next = loadPlan();
+      setPlan(next.plan);
+      setStorageError(next.error);
+    }
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, []);
+
   function updatePlan(next) {
     setPlan(next);
     try {
-      localStorage.setItem(storageKey, JSON.stringify(next));
+      localStorage.setItem(CLOTHES_STORAGE_KEY, JSON.stringify(next));
       setStorageError(false);
     } catch (error) {
       console.error('Kunne ikke gemme tøjberegneren:', error);
