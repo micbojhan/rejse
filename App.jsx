@@ -333,8 +333,8 @@ export default function App() {
             </div>
           </div>
         </section>
-        <section className="closing wrap"><span>✳</span><p>Det eneste, du skal huske nu, er at glæde dig.</p><a href="#top">Til toppen ↑</a></section>
         </> : <ClothesCalculator />}
+        <section className="closing wrap"><span>✳</span><p>Det eneste, du skal huske nu, er at glæde dig.</p><a href="#top">Til toppen ↑</a></section>
       </main>
       <footer><div className="wrap footer-inner"><span className="brand footer-brand">✳ &nbsp;pak &amp; afsted<span className="brand-dot">.</span></span><span>Lavet til store og små eventyr.</span><span>Din liste gemmes i din browser.</span></div></footer>
       </div>

@@ -60,58 +60,83 @@ export default function ClothesCalculator() {
       <div className="wrap workspace-grid">
         <div className="list-intro">
           <div>
-            <p className="eyebrow small-eyebrow">PLANLÆG DIN GARDEROBE</p>
-            <h2>Tøjberegner<span className="accent">.</span></h2>
+            <h1>Tøjberegner<span className="accent">.</span></h1>
             <p className="muted">Se, hvor meget almindeligt tøj du skal bruge, og hvornår du skifter.</p>
           </div>
         </div>
         {storageError && <p className="storage-message" role="alert">Tøjberegnerens indstillinger kunne ikke indlæses eller gemmes i browseren.</p>}
-        <div className="clothes-settings">
-          <h3>Din rejse</h3>
-          <p>Begge rejsedage tæller med. Indtast slutdatoen eller antallet af dage.</p>
-          <div className="clothes-dates">
-            <label>Første rejsedag<input type="date" value={plan.start} onChange={event => setStart(event.target.value)} /></label>
-            <label>Sidste rejsedag<input type="date" value={plan.end} onChange={event => setEnd(event.target.value)} /></label>
-            <label>Antal dage<input type="number" min="1" max={MAX_TRIP_DAYS} step="1" value={plan.days} onChange={event => setDays(event.target.value)} /></label>
+        <section className="category-card clothes-panel" aria-labelledby="clothes-trip-heading">
+          <div className="category-heading">
+            <span className="category-icon" aria-hidden="true">▤</span>
+            <h2 id="clothes-trip-heading">Din rejse</h2>
           </div>
-          <h3>Hvor ofte skifter du?</h3>
-          <p>Tilføj ekstra tøj til f.eks. løbeture eller uheld. Ekstra tøj er reserve og fordeles ikke på bestemte dage.</p>
-          <label className="clothes-checkbox"><input type="checkbox" checked={plan.noSocks} onChange={event => updatePlan({ ...plan, noSocks: event.target.checked })} /> Jeg bruger ikke sokker på rejsen</label>
-          <div className="clothes-options">
-            {clothingTypes.map(type => (
-              <fieldset key={type.id} disabled={type.id === 'socks' && plan.noSocks}>
-                <legend>{type.label}</legend>
-                <label>Skift hver <span><input aria-label={`${type.label}: skift hver antal dage`} type="number" min="1" max={MAX_TRIP_DAYS} step="1" value={plan.intervals[type.id]} onChange={event => updatePlan({ ...plan, intervals: { ...plan.intervals, [type.id]: event.target.value } })} /> dag(e)</span></label>
-                <label>Ekstra <input aria-label={`${type.label}: ekstra antal`} type="number" min="0" max={MAX_TRIP_DAYS} step="1" value={plan.extras[type.id]} onChange={event => updatePlan({ ...plan, extras: { ...plan.extras, [type.id]: event.target.value } })} /></label>
-              </fieldset>
-            ))}
+          <div className="clothes-panel-body">
+            <p>Begge rejsedage tæller med. Indtast slutdatoen eller antallet af dage.</p>
+            <div className="clothes-dates">
+              <label>Første rejsedag<input type="date" value={plan.start} onChange={event => setStart(event.target.value)} /></label>
+              <label>Sidste rejsedag<input type="date" value={plan.end} onChange={event => setEnd(event.target.value)} /></label>
+              <label>Antal dage<input type="number" min="1" max={MAX_TRIP_DAYS} step="1" value={plan.days} onChange={event => setDays(event.target.value)} /></label>
+            </div>
           </div>
-        </div>
+        </section>
+        <section className="category-card clothes-panel" aria-labelledby="clothes-options-heading">
+          <div className="category-heading">
+            <span className="category-icon" aria-hidden="true">♧</span>
+            <h2 id="clothes-options-heading">Hvor ofte skifter du?</h2>
+          </div>
+          <div className="clothes-panel-body">
+            <p>Tilføj ekstra tøj til f.eks. løbeture eller uheld. Ekstra tøj er reserve og fordeles ikke på bestemte dage.</p>
+            <label className="item-label clothes-checkbox">
+              <input type="checkbox" checked={plan.noSocks} onChange={event => updatePlan({ ...plan, noSocks: event.target.checked })} />
+              <span className="checkmark" aria-hidden="true"></span>
+              <span>Jeg bruger ikke sokker på rejsen</span>
+            </label>
+            <div className="clothes-options">
+              {clothingTypes.map(type => (
+                <fieldset key={type.id} disabled={type.id === 'socks' && plan.noSocks}>
+                  <legend>{type.label}</legend>
+                  <label>Skift hver <span><input aria-label={`${type.label}: skift hver antal dage`} type="number" min="1" max={MAX_TRIP_DAYS} step="1" value={plan.intervals[type.id]} onChange={event => updatePlan({ ...plan, intervals: { ...plan.intervals, [type.id]: event.target.value } })} /> dag(e)</span></label>
+                  <label>Ekstra <input aria-label={`${type.label}: ekstra antal`} type="number" min="0" max={MAX_TRIP_DAYS} step="1" value={plan.extras[type.id]} onChange={event => updatePlan({ ...plan, extras: { ...plan.extras, [type.id]: event.target.value } })} /></label>
+                </fieldset>
+              ))}
+            </div>
+          </div>
+        </section>
         {calculation.error ? <p className="clothes-error" role="alert">{calculation.error}</p> : (
           <>
-            <section className="clothes-summary" aria-labelledby="clothes-summary-heading">
-              <h3 id="clothes-summary-heading">Forslag til din taske</h3>
-              <p>Antal til hele rejsen, inklusive det tøj du eventuelt har på ved afrejse. Beregningen forudsætter ingen tøjvask.</p>
-              <div className="clothes-totals">
-                {clothingTypes.map(type => {
-                  const total = calculation.totals[type.id];
-                  return <div key={type.id}><strong>{total.base + total.extra}</strong><span>{type.label}</span><small>{total.base} til dagene + {total.extra} ekstra</small></div>;
-                })}
+            <section className="category-card clothes-panel" aria-labelledby="clothes-summary-heading">
+              <div className="category-heading">
+                <span className="category-icon" aria-hidden="true">✓</span>
+                <h2 id="clothes-summary-heading">Forslag til din taske</h2>
+              </div>
+              <div className="clothes-panel-body">
+                <p>Antal til hele rejsen, inklusive det tøj du eventuelt har på ved afrejse. Beregningen forudsætter ingen tøjvask.</p>
+                <div className="clothes-totals">
+                  {clothingTypes.map(type => {
+                    const total = calculation.totals[type.id];
+                    return <div key={type.id}><strong>{total.base + total.extra}</strong><span>{type.label}</span><small>{total.base} til dagene + {total.extra} ekstra</small></div>;
+                  })}
+                </div>
               </div>
             </section>
-            <section className="clothes-calendar-section" aria-labelledby="clothes-calendar-heading">
-              <h3 id="clothes-calendar-heading">Din rejse dag for dag</h3>
-              <p>Samme nummer betyder, at du bruger det samme stykke tøj igen.</p>
-              <div className="clothes-calendar">
-                {calculation.calendar.map((day, index) => {
-                  const date = new Date(`${day.date}T00:00:00Z`);
-                  const weekday = (date.getUTCDay() + 6) % 7;
-                  return <article key={day.date} className={`clothes-day${index === 0 ? ' clothes-day--first' : ''}`} style={index === 0 ? { '--weekday': weekday + 1 } : undefined}>
-                    <time dateTime={day.date}>{dateFormatter.format(date)}</time>
-                    <span className="clothes-day-number">Dag {day.day}</span>
-                    <ul>{day.items.map(item => <li key={item.id}><span>{item.label}</span><strong>#{item.number}</strong></li>)}</ul>
-                  </article>;
-                })}
+            <section className="category-card clothes-panel" aria-labelledby="clothes-calendar-heading">
+              <div className="category-heading">
+                <span className="category-icon" aria-hidden="true">▦</span>
+                <h2 id="clothes-calendar-heading">Din rejse dag for dag</h2>
+              </div>
+              <div className="clothes-panel-body">
+                <p>Samme nummer betyder, at du bruger det samme stykke tøj igen.</p>
+                <div className="clothes-calendar">
+                  {calculation.calendar.map((day, index) => {
+                    const date = new Date(`${day.date}T00:00:00Z`);
+                    const weekday = (date.getUTCDay() + 6) % 7;
+                    return <article key={day.date} className={`clothes-day${index === 0 ? ' clothes-day--first' : ''}`} style={index === 0 ? { '--weekday': weekday + 1 } : undefined}>
+                      <time dateTime={day.date}>{dateFormatter.format(date)}</time>
+                      <span className="clothes-day-number">Dag {day.day}</span>
+                      <ul>{day.items.map(item => <li key={item.id}><span>{item.label}</span><strong>#{item.number}</strong></li>)}</ul>
+                    </article>;
+                  })}
+                </div>
               </div>
             </section>
           </>

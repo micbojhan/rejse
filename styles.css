@@ -69,7 +69,7 @@ input::placeholder{color:#b4beb5}
 .category-card{background:#fff;border:1px solid #e6ebe3;border-radius:6px;overflow:hidden}
 .category-heading{display:flex;align-items:center;gap:10px;padding:15px 16px;border-bottom:1px solid #f0f2ed}
 .category-icon{width:29px;height:29px;border-radius:5px;background:#edf5ee;color:#80aa90;display:grid;place-items:center;font-size:16px;flex-shrink:0}
-.category-heading h4{font-size:12px;flex:1;margin:0;color:#344a3c}.category-count{font-size:10px;color:#a2afa4}
+.category-heading h2,.category-heading h4{font-family:inherit;font-weight:700;font-size:12px;letter-spacing:normal;line-height:normal;flex:1;margin:0;color:#344a3c}.category-count{font-size:10px;color:#a2afa4}
 .item-list{list-style:none;padding:7px 16px 12px;margin:0}
 .subitem-list{list-style:none;margin:0 0 5px 7px;padding:0 0 0 17px;border-left:1px solid #dfe9df}
 .subitem-context{color:#75877a;font-size:11px;font-weight:700;padding:8px 0 5px}
@@ -95,14 +95,13 @@ input::placeholder{color:#b4beb5}
 .custom-section{margin-top:43px;padding:26px;background:#f9eae1;border:1px solid #f4ded1;border-radius:6px}
 .custom-section .muted{margin:8px 0 16px}.custom-form{display:flex;gap:8px}.custom-form input{background:#fff;border-color:#eedbd0;min-width:0}.custom-form button{border:0;border-radius:4px;background:#d88766;color:#fff;padding:0 17px;font-size:11px;font-weight:700;white-space:nowrap}.custom-form button span{font-size:16px;margin-left:8px}
 .form-message{font-size:11px;color:#8e634e;margin:8px 0 0;min-height:1em}
-.clothes-workspace{min-height:calc(100vh - 160px)}
-.clothes-settings,.clothes-summary,.clothes-calendar-section{background:#fff;border:1px solid #dfe8de;border-radius:6px;padding:22px;margin-bottom:18px}
-.clothes-settings h3,.clothes-summary h3,.clothes-calendar-section h3{font-size:23px;margin:0 0 8px}
-.clothes-settings>p,.clothes-summary>p,.clothes-calendar-section>p{color:#718379;font-size:12px;line-height:1.6;margin:0 0 16px}
-.clothes-dates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:23px}
+.clothes-panel{margin-bottom:13px}
+.clothes-panel-body{padding:16px}
+.clothes-panel-body>p{color:#718379;font-size:12px;line-height:1.6;margin:0 0 16px}
+.clothes-dates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .clothes-dates label,.clothes-options label{display:flex;flex-direction:column;gap:6px;color:#435b4c;font-size:12px;font-weight:700}
 .clothes-dates input,.clothes-options input[type=number]{min-width:0;width:100%;border:1px solid #d5e1d6;border-radius:4px;background:#fbfcfa;color:#30463b;padding:9px;font-size:13px}
-.clothes-checkbox{display:flex;align-items:center;gap:8px;color:#435b4c;font-size:12px;margin-bottom:15px}
+.clothes-checkbox{align-items:center;color:#435b4c;font-size:12px;margin-bottom:12px}
 .clothes-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .clothes-options fieldset{min-width:0;border:1px solid #e1e9df;border-radius:5px;padding:10px}
 .clothes-options legend{color:#344a3c;font-size:12px;font-weight:700;padding:0 4px}
