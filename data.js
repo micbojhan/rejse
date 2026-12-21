@@ -191,7 +191,10 @@ export const subItems = {
     'Billetter og boardingkort', 'Bookingbekræftelser', 'Billetter til seværdigheder',
     'Liftkort og skileje', 'Lejebevis', 'Bro- eller færgebilletter'
   ],
-  'Betaling og valuta': ['Betalingskort', 'Ekstra betalingskort', 'Kontanter og lokal valuta'],
+  'Betaling og valuta': [
+    'Betalingskort', 'Ekstra betalingskort', 'Visakort', 'Mastercard', 'Kreditkort', 'Debetkort',
+    'Kontanter og lokal valuta', 'Dollar', 'Euro', 'Lokal valuta'
+  ],
   'Kontaktoplysninger': ['Telefonnummer til spærring af betalingskort', 'Vigtige telefonnumre', 'Adresse og kontakt til overnatning', 'Adressebog'],
   'Trøjer og fleece': ['Langærmet trøje', 'Varm trøje', 'Fleece', 'Rullekrave'],
   'Jakker': ['Jakke', 'Windbreaker', 'Softshelljakke', 'Skaljakke'],

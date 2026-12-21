@@ -169,7 +169,14 @@ export function restoreWithCsvPreset(value) {
 
 export function restoreWithPhotoPreset(value) {
   if (value === null) {
-    return { ...defaultState(), selected: [...defaultImportantItems], superImportant: [...defaultImportantItems], checked: ['Pas', 'Kørekort'], custom: ['sfd'] };
+    return {
+      ...defaultState(), selected: [...defaultImportantItems], superImportant: [...defaultImportantItems],
+      checked: [
+        'Pas', 'Kørekort', 'Dansk kørekort', 'Rejseforsikring', 'Gult og blåt sygesikringskort',
+        'Gult sygesikringskort', 'Blåt sygesikringskort', 'Betalingskort', 'Ekstra betalingskort'
+      ],
+      custom: ['sfd']
+    };
   }
   const state = restoreWithCsvPreset(value);
   if (value?.photoOnlyPresetApplied === true) return state;

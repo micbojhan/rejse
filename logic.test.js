@@ -49,6 +49,29 @@ test('søgning finder punkter, underpunkter, egne ting og kategorier uden at æn
   assert.deepEqual(groups, original);
 });
 
+test('korttyper og valutaer kan vælges hver for sig under betaling', () => {
+  const state = restoreState({
+    selected: ['Betalingskort', 'custom:visakort'],
+    superImportant: ['custom:visakort'],
+    checked: ['Betalingskort', 'custom:visakort'],
+    shopping: ['custom:visakort'],
+    custom: ['Visakort']
+  });
+  assert.deepEqual(state, {
+    selected: ['Betalingskort', 'Visakort'], superImportant: ['Visakort'],
+    checked: ['Betalingskort', 'Visakort'], shopping: ['Visakort'], custom: []
+  });
+  const groups = getGroups(state);
+  const payment = groups.find(group => group.id === 'documents').items.find(item => item.id === 'Betaling og valuta');
+  for (const id of ['Visakort', 'Mastercard', 'Kreditkort', 'Debetkort', 'Dollar', 'Euro', 'Lokal valuta']) {
+    assert.ok(payment.children.some(item => item.id === id), id);
+    assert.ok(!defaultImportantItems.includes(id), id);
+  }
+  const withoutVisa = setItemSelected(state, 'Visakort', false);
+  assert.ok(withoutVisa.selected.includes('Betalingskort'));
+  assert.deepEqual(restoreState(JSON.parse(serializeState(state))), state);
+});
+
 test('ferietyper fremhæver passende forslag uden at skjule eller vælge andre punkter', () => {
   const state = defaultState();
   const original = JSON.parse(JSON.stringify(state));
@@ -534,7 +557,10 @@ test('nye browsere starter med de opdaterede valg uden at ændre billedfilteret'
   const fresh = restoreWithPhotoPreset(null);
   assert.deepEqual(fresh.selected, defaultImportantItems);
   assert.deepEqual(fresh.superImportant, defaultImportantItems);
-  assert.deepEqual(fresh.checked, ['Pas', 'Kørekort']);
+  assert.deepEqual(fresh.checked, [
+    'Pas', 'Kørekort', 'Dansk kørekort', 'Rejseforsikring', 'Gult og blåt sygesikringskort',
+    'Gult sygesikringskort', 'Blåt sygesikringskort', 'Betalingskort', 'Ekstra betalingskort'
+  ]);
   assert.deepEqual(fresh.shopping, []);
   assert.equal(new Set(defaultImportantItems).size, defaultImportantItems.length);
   assert.deepEqual(defaultImportantItems.filter(id => !allItems.some(item => item.id === id)), []);
