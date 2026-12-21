@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { additionalCategoryItems, additionalSubItems, categories, csvPreset, defaultImportantItems, handwrittenPreset, importantItems, itemMarkers, personalPreset, personalSuperImportantPreset, subItems } from './data.js';
 import { categorySections } from './categorySections.js';
 import { csvColumnFilters } from './csvLists.js';
-import { allItems, defaultState, getGroupItems, getGroupSections, getGroups, getShoppingItems, normalizeName, progress, restoreState, restoreWithCsvPreset, restoreWithHandwrittenPreset, restoreWithPhotoPreset, restoreWithSuperImportantMigration, serializeState, setItemSelected, setItemSuperImportant } from './logic.js';
+import { allItems, defaultState, getGroupItems, getGroupSections, getGroups, getShoppingItems, normalizeName, progress, restoreState, restoreWithCsvPreset, restoreWithHandwrittenPreset, restoreWithPhotoPreset, restoreWithSuperImportantMigration, searchGroups, serializeState, setItemSelected, setItemSuperImportant } from './logic.js';
 import { exclusionFilters, focusFilters, getExcludedItems, getFilterCounts, getItemsForRelevance, getRelevantItems, isItemRelevant, personFilters, topicFilters, travelFilters } from './travelFilters.js';
 
 test('rejsefiltre kan kombineres og fremhæver kun kendte, relevante punkter', () => {
@@ -26,6 +26,27 @@ test('rejsefiltre kan kombineres og fremhæver kun kendte, relevante punkter', (
   assert.ok([...beach, ...hiking].every(id => combined.has(id)));
   assert.ok(getRelevantItems(['ski'], roots).has('Læbepomade med solfaktor'));
   assert.ok(getRelevantItems(['ski'], roots).has('Læbepomade'));
+});
+
+test('søgning finder punkter, underpunkter, egne ting og kategorier uden at ændre listen', () => {
+  const groups = getGroups({ ...defaultState(), custom: ['Mit håndklæde'] });
+  const original = JSON.parse(JSON.stringify(groups));
+  assert.equal(searchGroups(groups, '  '), groups);
+  const towels = searchGroups(groups, 'HÅNDKLÆDE');
+  const ids = towels.flatMap(getGroupItems).map(item => item.id);
+  for (const id of ['Håndklæder', 'Badehåndklæde', 'Turhåndklæde', 'custom:mit håndklæde']) {
+    assert.ok(ids.includes(id), id);
+  }
+  assert.ok(!ids.includes('Pas'));
+  const spray = searchGroups(groups, 'BALSAMSPRAY').find(group => group.id === 'toiletries');
+  assert.deepEqual(spray.items.map(item => item.id), ['Balsam']);
+  assert.equal(spray.items[0].searchContext, true);
+  assert.deepEqual(spray.items[0].children.map(item => item.id), ['Balsamspray']);
+  const hair = searchGroups(groups, 'harpleje').find(group => group.id === 'toiletries');
+  assert.ok(hair.items.some(item => item.id === 'Shampoo'));
+  assert.ok(!hair.items.some(item => item.id === 'Barbergrej'));
+  assert.ok(searchGroups(groups, 'ingen sådanne ting').every(group => group.items.length === 0));
+  assert.deepEqual(groups, original);
 });
 
 test('ferietyper fremhæver passende forslag uden at skjule eller vælge andre punkter', () => {
@@ -484,7 +505,7 @@ test('produkttyper fra billederne er grupperet og bevarer valg på tværs', () =
   assert.deepEqual(progress(state), { completed: 1, total: 3, percent: 33 });
   assert.equal(getShoppingItems(state).filter(item => item.id === 'Shampoo og badesæbe 2-i-1').length, 1);
   assert.deepEqual(restoreState(JSON.parse(serializeState(state))), state);
-  assert.ok(!defaultImportantItems.includes('Balsamspray'));
+  assert.ok(defaultImportantItems.includes('Balsamspray'));
 });
 
 test('det personlige forudvalg følger PDF-listen uden at overskrive gemte ændringer', () => {
@@ -532,6 +553,12 @@ test('nye browsere starter med de opdaterede valg uden at ændre billedfilteret'
   }
   for (const id of ['Tandtråd', 'Tandstikker', 'Neglesæt 3-i-1', 'Undertøj', 'Sko og sandaler']) {
     assert.ok(fresh.selected.includes(id) && fresh.superImportant.includes(id), id);
+  }
+  for (const id of ['Balsamspray', 'Bagagetracker', 'Skønlitterær bog', 'Shorts']) {
+    assert.ok(fresh.selected.includes(id) && fresh.superImportant.includes(id), id);
+  }
+  for (const id of ['Badesko', 'Ekstra sko', 'Lille skuldertaske (crossbody)']) {
+    assert.ok(!fresh.selected.includes(id), id);
   }
   assert.ok(!fresh.selected.includes('Solhat'));
   for (const id of ['Vabelplastre', 'Myggespray', 'Hårtørrer', 'Regnslag', 'Paraply', 'Nye sko', 'Visum og indrejsetilladelse']) {
@@ -779,7 +806,7 @@ test('bøger samles på tværs uden at ændre tidligere bogvalg', () => {
   assert.deepEqual(restoreState(JSON.parse(serializeState(state))), state);
   assert.deepEqual(progress(state), { completed: 1, total: 2, percent: 50 });
   assert.deepEqual(getShoppingItems(state).map(item => item.id), ['Guidebog']);
-  assert.ok(!defaultImportantItems.includes('Skønlitterær bog'));
+  assert.ok(defaultImportantItems.includes('Skønlitterær bog'));
 });
 
 test('gamle og nye markeringer bevares uafhængigt af hovedpunkter', () => {

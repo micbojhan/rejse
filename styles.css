@@ -26,7 +26,7 @@ h1{font-size:clamp(48px,5vw,72px);line-height:1.04;letter-spacing:-.035em;margin
 h2,.list-intro h1{font-size:30px;letter-spacing:-.025em;margin-bottom:9px;line-height:1.1}
 .accent{color:#e8916d}
 .muted{color:#85928a;font-size:12px;line-height:1.7}
-input[type=text],input:not([type]){width:100%;border:1px solid #e2e8df;border-radius:4px;background:#fbfcfa;color:#30463b;padding:12px;font-size:12px;outline:none}
+input[type=text],input[type=search],input:not([type]){width:100%;border:1px solid #e2e8df;border-radius:4px;background:#fbfcfa;color:#30463b;padding:12px;font-size:12px;outline:none}
 input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #d7805d;outline-offset:3px}
 input::placeholder{color:#b4beb5}
 .list-intro{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:21px}.list-intro .muted{margin:0}
@@ -41,6 +41,7 @@ input::placeholder{color:#b4beb5}
 .list-switcher button[aria-pressed=true]{background:#284b40;border-color:#284b40;color:#fff}
 .list-switcher button span{display:inline-block;margin-left:5px;border-radius:12px;padding:2px 6px;background:#e8f0e9;color:#547062;font-size:10px}
 .list-mode-description{color:#718379;font-size:12px;line-height:1.6;margin:0 0 20px}
+.list-search{margin:0 0 20px}.list-search label{display:block;color:#344a3c;font-size:12px;font-weight:700;margin-bottom:7px}.list-search>div{display:flex;gap:8px}.list-search input{min-width:0;background:#fff}.list-search button{flex:none;border:1px solid #d5e1d6;border-radius:4px;background:#fff;color:#547062;padding:0 12px;font-size:11px;font-weight:700}.list-search p{color:#718379;font-size:11px;margin:7px 0 0}
 .travel-filters{margin:0 0 24px;padding:15px 16px 16px;border:1px solid #dfe8de;border-radius:6px;background:#fff}
 .travel-filters legend{color:#344a3c;font-size:12px;font-weight:700;padding:0 5px}
 .travel-filters p{color:#718379;font-size:11px;line-height:1.5;margin:0 0 10px}

@@ -51,7 +51,7 @@ export const categorySections = {
   handbag: [
     { title: 'Vigtige ting på rejsen', items: ['Pas', 'Billetter og boardingkort', 'Personlig medicin'] },
     { title: 'Telefon og opladning', items: ['Mobiltelefon', 'Høretelefoner', 'Powerbank', 'Opladerkabler', 'Mobilholder til flysæde'] },
-    { title: 'Tasker og bagage', items: ['Kuffert eller rejsetaske', 'Lille rygsæk', 'Bagagetilbehør', 'Bæltetaske', 'Foldbar indkøbstaske', 'Genlukkelig pose til væsker', 'Køletaske'] },
+    { title: 'Tasker og bagage', items: ['Kuffert eller rejsetaske', 'Lille rygsæk', 'Bagagetilbehør', 'Bæltetaske', 'Lille skuldertaske (crossbody)', 'Foldbar indkøbstaske', 'Genlukkelig pose til væsker', 'Køletaske'] },
     { title: 'Mad og drikke', items: ['Drikkeflaske', 'Genanvendeligt krus', 'Vand til rejsen', 'Juice', 'Snacks'] },
     { title: 'Hvile og komfort', items: ['Nakkepude', 'Rejsepude', 'Tæppe', 'Ørepropper', 'Sovemaske', 'Rejsevifte eller rejseventilator', 'Varmeplaster'] },
     { title: 'Bøger og læsning', items: ['Bog eller magasin', 'E-bogslæser'] },

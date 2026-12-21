@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import ClothesCalculator from './ClothesCalculator.jsx';
 import { backupFilename, createBackup, readBackup, saveBackup } from './backup.js';
 import { importantItems, itemMarkers } from './data.js';
-import { allItems, defaultState, getGroupItems, getGroupSections, getGroups, getShoppingItems, normalizeName, progress, restoreState, restoreWithPhotoPreset, serializeState, setItemSelected, setItemSuperImportant, STORAGE_KEY } from './logic.js';
+import { allItems, defaultState, getGroupItems, getGroupSections, getGroups, getShoppingItems, normalizeName, progress, restoreState, restoreWithPhotoPreset, searchGroups, serializeState, setItemSelected, setItemSuperImportant, STORAGE_KEY } from './logic.js';
 import { exclusionFilters, focusFilters, getExcludedItems, getFilterCounts, getItemsForRelevance, getRelevantItems, isItemRelevant, personFilters, topicFilters, travelFilters } from './travelFilters.js';
 
 const storageErrorMessage = 'Listen kunne ikke gemmes i browseren. Kontrollér browserens lagerindstillinger, så dine valg ikke går tabt.';
@@ -65,12 +65,12 @@ function ItemRow({ item, group, mode, selected, superImportant, checked, shoppin
 
 function Category({ group, mode, selected, superImportant, checked, shopping, onSelect, onSuperImportant, onCheck, onShopping, onRemove, printing, relevant, showRelevant }) {
   const choosing = mode === 'all';
-  const items = getGroupItems(group);
+  const items = getGroupItems(group).filter(item => !item.searchContext);
   const selectedIds = new Set(selected);
   const matchesSection = item => showRelevant === undefined || isItemRelevant(group.id, item.id, relevant) === showRelevant;
-  const visibleItems = choosing ? (showRelevant === undefined ? group.items : getItemsForRelevance(group, relevant, showRelevant)) : group.items.filter(item =>
+  const visibleItems = (choosing ? (showRelevant === undefined ? group.items : getItemsForRelevance(group, relevant, showRelevant)) : group.items.filter(item =>
     selectedIds.has(item.id) || item.children?.some(child => selectedIds.has(child.id))
-  );
+  )).filter(item => !item.searchContext || item.children?.some(child => choosing || selectedIds.has(child.id)));
   const countedItems = choosing ? items.filter(matchesSection) : items.filter(item => selectedIds.has(item.id));
   const markedItems = choosing ? selectedIds : new Set(checked);
   const rowProps = { group, mode, selected, superImportant, checked, shopping, onSelect, onSuperImportant, onCheck, onShopping, onRemove, printing, relevant };
@@ -89,7 +89,7 @@ function Category({ group, mode, selected, superImportant, checked, shopping, on
             {section.items.map(item => {
               const children = choosing ? item.children : item.children?.filter(child => selectedIds.has(child.id));
               return <li key={item.id}>
-                {(choosing ? matchesSection(item) : selectedIds.has(item.id))
+                {(!item.searchContext && (choosing ? matchesSection(item) : selectedIds.has(item.id)))
                   ? <ItemRow item={item} {...rowProps} />
                   : <div className="subitem-context">{item.name}</div>}
                 {children?.length > 0 && (
@@ -113,6 +113,7 @@ export default function App() {
   const [page, setPage] = useState('packing');
   const [activeFilters, setActiveFilters] = useState([]);
   const [excludedFilters, setExcludedFilters] = useState([]);
+  const [search, setSearch] = useState('');
   const [storageError, setStorageError] = useState(initial.error);
   const [customName, setCustomName] = useState('');
   const [customMessage, setCustomMessage] = useState('');
@@ -203,6 +204,7 @@ export default function App() {
     setMode('all');
     setActiveFilters([]);
     setExcludedFilters([]);
+    setSearch('');
     setCustomName('');
     setCustomMessage('');
   }
@@ -245,11 +247,20 @@ export default function App() {
   }
 
   const groups = getGroups(list);
+  const filteredGroups = searchGroups(groups, search);
   const rootItems = groups.flatMap(group => group.items);
   const relevant = getRelevantItems(activeFilters, rootItems, excludedFilters);
   const filterCounts = getFilterCounts(groups, relevant);
   const shoppingItems = getShoppingItems(list);
   const result = progress(list);
+  const hasSearch = search.trim().length > 0;
+  const hasSearchResults = filteredGroups.some(group => group.items.some(item =>
+    (!item.searchContext && (mode === 'all' || list.selected.includes(item.id)))
+    || item.children?.some(child => mode === 'all' || list.selected.includes(child.id))
+  ));
+  const hasOtherResults = mode === 'all' && relevant && filteredGroups.some(group =>
+    getItemsForRelevance(group, relevant, false).some(item => !item.searchContext || item.children?.length)
+  );
 
   function filterButton(filter) {
     const counts = getFilterCounts(groups, getRelevantItems([filter.id], rootItems));
@@ -303,6 +314,17 @@ export default function App() {
                   ? 'Sæt kryds ved de ting, du vil have med på din personlige pakkeliste. Brug hjertet til ting, der er supervigtige for dig. Hoved- og underpunkter vælges hver for sig.'
                   : 'Her kan du markere dine valgte ting som pakket eller sætte dem på indkøbslisten. Fjernede ting beholder deres markeringer, hvis du vælger dem igen.'}
               </p>
+              <div className="list-search">
+                <label htmlFor="packing-search">Søg på pakkelisten</label>
+                <div><input id="packing-search" type="search" placeholder="F.eks. håndklæde eller hårpleje" value={search} onChange={event => {
+                  const value = event.target.value;
+                  if (!search.trim() && value.trim() && mode === 'personal') setMode('all');
+                  setSearch(value);
+                }} />
+                  {hasSearch && <button type="button" onClick={() => setSearch('')}>Ryd søgning</button>}
+                </div>
+                <p>Søg i punkter og kategorier. En ny søgning viser bruttolisten; du kan også skifte til Vigtigt for mig. Dine valg ændres ikke.</p>
+              </div>
               {mode === 'all' && <fieldset className="travel-filters">
                 <legend>Tilpas bruttolisten</legend>
                 <p>Vælg positive filtre for forslag, og negative filtre for emner, du vil flytte til listen nederst. Alle punkter kan stadig vælges. Antallet ved hver knap gælder valget alene. Egne punkter er altid fremhævet.</p>
@@ -361,14 +383,15 @@ export default function App() {
                 <p>Du har ikke valgt nogen ting endnu.</p>
                 <button type="button" onClick={() => setMode('all')}>Vælg ting fra bruttolisten</button>
               </div>}
+              {hasSearch && !hasSearchResults && <p className="empty-selection" role="status">Ingen resultater. Prøv et andet søgeord eller skift liste.</p>}
               <div id="packing-list" className="category-grid">
-                {groups.filter(group => group.items.length > 0).map(group => <Category key={group.id} group={group} mode={mode} selected={list.selected} superImportant={list.superImportant} checked={list.checked} shopping={list.shopping} onSelect={selectItem} onSuperImportant={markSuperImportant} onCheck={checkItem} onShopping={setShopping} onRemove={removeCustomItem} relevant={mode === 'all' ? relevant : null} showRelevant={mode === 'all' && relevant ? true : undefined} />)}
+                {filteredGroups.filter(group => group.items.length > 0).map(group => <Category key={group.id} group={group} mode={mode} selected={list.selected} superImportant={list.superImportant} checked={list.checked} shopping={list.shopping} onSelect={selectItem} onSuperImportant={markSuperImportant} onCheck={checkItem} onShopping={setShopping} onRemove={removeCustomItem} relevant={mode === 'all' ? relevant : null} showRelevant={mode === 'all' && relevant ? true : undefined} />)}
               </div>
-              {mode === 'all' && relevant && filterCounts.dimmed > 0 && <section className="other-items" aria-labelledby="other-items-heading">
-                <div className="list-section-heading"><div><p className="eyebrow small-eyebrow">STADIG TILGÆNGELIGE</p><h3 id="other-items-heading">Øvrige punkter</h3></div><span className="section-hint">{filterCounts.dimmed} PUNKTER</span></div>
+              {hasOtherResults && <section className="other-items" aria-labelledby="other-items-heading">
+                <div className="list-section-heading"><div><p className="eyebrow small-eyebrow">STADIG TILGÆNGELIGE</p><h3 id="other-items-heading">Øvrige punkter</h3></div>{!hasSearch && <span className="section-hint">{filterCounts.dimmed} PUNKTER</span>}</div>
                 <p className="muted">Disse punkter passer ikke til de valgte filtre, men du kan stadig vælge dem.</p>
                 <div id="other-packing-list" className="category-grid">
-                  {groups.filter(group => group.items.length > 0).map(group => <Category key={group.id} group={group} mode={mode} selected={list.selected} superImportant={list.superImportant} checked={list.checked} shopping={list.shopping} onSelect={selectItem} onSuperImportant={markSuperImportant} onCheck={checkItem} onShopping={setShopping} onRemove={removeCustomItem} relevant={relevant} showRelevant={false} />)}
+                  {filteredGroups.filter(group => group.items.length > 0).map(group => <Category key={group.id} group={group} mode={mode} selected={list.selected} superImportant={list.superImportant} checked={list.checked} shopping={list.shopping} onSelect={selectItem} onSuperImportant={markSuperImportant} onCheck={checkItem} onShopping={setShopping} onRemove={removeCustomItem} relevant={relevant} showRelevant={false} />)}
                 </div>
               </section>}
               <section className="custom-section" aria-labelledby="custom-heading">

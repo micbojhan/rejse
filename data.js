@@ -99,13 +99,13 @@ export const defaultImportantItems = [
   'Download billetter og offlinekort', 'Download Spotify-playlister', 'Download musik',
   'Download podcasts', 'Download lydbøger fra Audible', 'Download lydbøger fra Mofibo',
   'Høretelefoner', 'Badetøj', 'Bælte', 'Bæltetaske', 'Rejsetaske', 'Underbukser',
-  'Jakke', 'Strømper', 'Shorts', 'T-shirts', 'Skjorter', 'Bukser', 'Ekstra sko',
+  'Jakke', 'Strømper', 'T-shirts', 'Skjorter', 'Bukser',
   'Slips', 'Bluser', 'Løbetøj', 'Slik', 'Behagelige sko', 'Pas',
   'Løbe-t-shirt', 'Løbetights', 'Løbestrømper', 'Løbesko',
   'Solhat eller kasket', 'Løbepandebånd', 'Solcreme faktor 20', 'Solcreme til ansigtet',
   'Oplader til høretelefoner', 'Løbeur / sportsur', 'Oplader til løbeur / sportsur',
   'Løs strandskjorte', 'Skjorter og bluser', 'Stråhat', 'Badeshorts', 'Sandaler',
-  'Klipklapper', 'Badehåndklæde', 'Solstolhåndklæde', 'Badesko', 'Køletaske',
+  'Klipklapper', 'Badehåndklæde', 'Solstolhåndklæde', 'Køletaske',
   'Aftersun-lotion', 'Billetter og boardingkort', 'Rejseforsikring',
   'Gult og blåt sygesikringskort', 'Blåt sygesikringskort', 'Betalingskort',
   'Kontanter og lokal valuta', 'Pung', 'T-shirts og toppe', 'Mundpleje',
@@ -117,7 +117,14 @@ export const defaultImportantItems = [
   'Kuffert eller rejsetaske', 'Kuffert', 'Lille rygsæk', 'Tyggummi',
   'Solbriller og tilbehør', 'Strandtaske',
   'Badebukser', 'Computer', 'Computer eller tablet og oplader', 'Computeroplader', 'Computermus',
-  'Tandtråd', 'Tandstikker', 'Neglesæt 3-i-1', 'Undertøj', 'Sko og sandaler'
+  'Tandtråd', 'Tandstikker', 'Neglesæt 3-i-1', 'Undertøj', 'Sko og sandaler',
+  'Rutebeskrivelse og offlinekort', 'Kuglepen og notesbog', 'Pænt tøj',
+  'Svedtransporterende undertøj', 'Ankelstrømper', 'Lange strømper', 'Langærmet trøje',
+  'Fine bukser', 'Shorts', 'Pæne sko', 'Shampoo og badesæbe 2-i-1',
+  'Balsamspray', 'Krøllecreme', 'Vaskeklud', 'Pakkeposer', 'Skoposer',
+  'Bog', 'Bog eller magasin', 'Skønlitterær bog', 'Faglitteratur', 'Lydbog',
+  'Solbrilleetui', 'Bagagetracker', 'Download musik, podcasts og lydbøger',
+  'Download lydbøger', 'Download film og serier'
 ];
 
 export const csvPreset = [
@@ -522,7 +529,7 @@ export const categories = [
   ]},
   { id: 'handbag', title: 'På rejsen', icon: '▣', items: [
     'Kuffert eller rejsetaske', 'Lille rygsæk', 'Bagagetilbehør',
-    'Bæltetaske', 'Foldbar indkøbstaske', 'Genlukkelig pose til væsker', 'Køletaske', 'Tøjvask på rejsen',
+    'Bæltetaske', 'Lille skuldertaske (crossbody)', 'Foldbar indkøbstaske', 'Genlukkelig pose til væsker', 'Køletaske', 'Tøjvask på rejsen',
     'Drikkeflaske', 'Genanvendeligt krus', 'Vand til rejsen', 'Juice', 'Snacks',
     'Nakkepude', 'Rejsepude', 'Tæppe', 'Ørepropper', 'Sovemaske',
     'Bog eller magasin', 'Spillekort eller rejsespil', 'Krydsord', 'Sudoku', 'Strikketøj',

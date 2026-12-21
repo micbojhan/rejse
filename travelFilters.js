@@ -88,7 +88,7 @@ export const travelFilters = [
   ] },
   { id: 'city', label: 'Storbyferie', items: [
     'Behagelige sko', 'Pæne sko', 'Jakke', 'Paraply', 'Regntøj',
-    'Kort og rejseguide', 'Billetter til seværdigheder', 'Bæltetaske',
+    'Kort og rejseguide', 'Billetter til seværdigheder', 'Bæltetaske', 'Lille skuldertaske (crossbody)',
     'Kamera og oplader', 'Pakkeposer', 'Vabelplastre', 'Pænt tøj',
     'Rejseflasker og beholdere', 'Genlukkelig pose til væsker'
   ] },

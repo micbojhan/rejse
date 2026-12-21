@@ -64,6 +64,30 @@ export function getGroupSections(group, visibleItems = group.items) {
   return sections;
 }
 
+function normalizeSearch(value) {
+  return value.toLocaleLowerCase('da-DK').replace(/æ/g, 'ae').replace(/ø/g, 'o')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
+export function searchGroups(groups, query) {
+  const terms = normalizeSearch(query).trim().split(/\s+/).filter(Boolean);
+  if (!terms.length) return groups;
+  const matches = text => terms.every(term => normalizeSearch(text).includes(term));
+  return groups.map(group => {
+    const matchingSectionItems = new Set(getGroupSections(group)
+      .filter(section => matches(section.title))
+      .flatMap(section => section.items.map(item => item.id)));
+    const categoryMatches = matches(group.title);
+    const items = group.items.flatMap(item => {
+      const parentMatches = categoryMatches || matchingSectionItems.has(item.id) || matches(item.name);
+      const children = parentMatches ? item.children : item.children?.filter(child => matches(child.name));
+      if (!parentMatches && !children?.length) return [];
+      return [{ ...item, children, searchContext: !parentMatches }];
+    });
+    return { ...group, items };
+  });
+}
+
 const itemPlacements = categories.flatMap(category => getGroupItems({
   items: category.items.map(makeItem)
 }));
