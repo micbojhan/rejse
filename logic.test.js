@@ -327,6 +327,21 @@ test('sommerskjorter kan vælges separat og findes i relevante solfiltre', () =>
   assert.ok(!state.selected.includes(shirts[2]));
 });
 
+test('solhatte kan vælges separat og findes i solfiltre', () => {
+  const hats = ['Bøllehat', 'Stråhat', 'Solskærm', 'Solhat med nakkebeskyttelse'];
+  const roots = getGroups(defaultState()).flatMap(group => group.items);
+  const parent = roots.find(item => item.id === 'Solhat eller kasket');
+  for (const hat of hats) {
+    assert.ok(parent.children.some(item => item.id === hat), hat);
+    for (const filter of ['sun', 'beach', 'charter', 'sun-items']) {
+      assert.ok(getRelevantItems([filter], roots).has(hat), `${filter}: ${hat}`);
+    }
+  }
+  const state = setItemSelected(defaultState(), 'Bøllehat', true);
+  assert.deepEqual(restoreState(JSON.parse(serializeState(state))), state);
+  assert.ok(!state.selected.includes('Stråhat'));
+});
+
 test('det personlige forudvalg følger PDF-listen uden at overskrive gemte ændringer', () => {
   const ids = new Set(allItems.map(item => item.id));
   assert.equal(personalPreset.length, 184);
@@ -359,7 +374,7 @@ test('nye browsere starter med de opdaterede valg uden at ændre billedfilteret'
     assert.ok(!fresh.selected.includes(id), id);
     assert.ok(handwrittenPreset.includes(id), id);
   }
-  assert.deepEqual(fresh.custom, []);
+  assert.deepEqual(fresh.custom, ['sfd']);
 });
 
 test('billedpunkterne erstatter tidligere valg én gang og efterfølgende ændringer bevares', () => {

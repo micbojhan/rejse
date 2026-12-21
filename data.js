@@ -100,7 +100,10 @@ export const defaultImportantItems = [
   'Download podcasts', 'Download lydbøger fra Audible', 'Download lydbøger fra Mofibo',
   'Høretelefoner', 'Badetøj', 'Bælte', 'Bæltetaske', 'Rejsetaske', 'Underbukser',
   'Jakke', 'Strømper', 'Shorts', 'T-shirts', 'Skjorter', 'Bukser', 'Ekstra sko',
-  'Slips', 'Bluser', 'Løbetøj', 'Slik', 'Behagelige sko', 'Pas'
+  'Slips', 'Bluser', 'Løbetøj', 'Slik', 'Behagelige sko', 'Pas',
+  'Løbe-t-shirt', 'Løbetights', 'Løbestrømper', 'Løbesko', 'Solhat',
+  'Solhat eller kasket', 'Løbepandebånd', 'Solcreme faktor 20', 'Solcreme til ansigtet',
+  'Oplader til høretelefoner', 'Løbeur / sportsur', 'Oplader til løbeur / sportsur'
 ];
 
 export const csvPreset = [
@@ -248,7 +251,7 @@ export const subItems = {
   'Hue og handsker': ['Hue', 'Handsker'],
   'Skijakke og skibukser': ['Skijakke', 'Skibukser'],
   'Skiundertøj': ['Skiundertrøje', 'Skiunderbukser'],
-  'Solhat eller kasket': ['Solhat', 'Kasket'],
+  'Solhat eller kasket': ['Solhat', 'Kasket', 'Bøllehat', 'Stråhat', 'Solskærm', 'Solhat med nakkebeskyttelse'],
   'Pung eller pengebælte': ['Pung', 'Pengebælte', 'Vandtæt pengebælte', 'Halspung'],
   'Kort og rejseguide': ['Landkort', 'Guidebog', 'Parlør eller lommeordbog'],
   'Gult og blåt sygesikringskort': ['Gult sygesikringskort', 'Blåt sygesikringskort'],

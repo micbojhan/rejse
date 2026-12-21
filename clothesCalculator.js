@@ -37,12 +37,10 @@ export function daysBetween(start, end) {
 }
 
 export function createClothesPlan() {
-  const now = new Date();
-  const start = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   return {
-    start,
-    end: addDays(start, 6),
-    days: '7',
+    start: '2026-12-28',
+    end: '2027-01-11',
+    days: '15',
     noSocks: false,
     intervals: Object.fromEntries(clothingTypes.map(type => [type.id, type.defaultInterval])),
     extras: Object.fromEntries(clothingTypes.map(type => [type.id, '0']))

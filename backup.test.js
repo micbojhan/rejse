@@ -36,7 +36,7 @@ test('JSON-sikkerhedskopi bevarer alle valg, egne punkter og tøjberegneren', ()
 
 test('eksport med uændret tøjberegner indeholder dens standardindstillinger', () => {
   const backup = readBackup(createBackup(defaultState(), storage()));
-  assert.equal(backup.clothesCalculator.days, '7');
+  assert.equal(backup.clothesCalculator.days, '15');
   assert.equal(backup.clothesCalculator.noSocks, false);
 });
 
