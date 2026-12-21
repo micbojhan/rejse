@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { importantItems, itemMarkers } from './data.js';
 import { allItems, defaultState, getGroupItems, getGroups, normalizeName, progress, restoreState, restoreWithCsvPreset, serializeState, setItemSelected, setItemSuperImportant, STORAGE_KEY } from './logic.js';
-import { getFilterCounts, getRelevantItems, isItemRelevant, prioritizeItems, travelFilters } from './travelFilters.js';
+import { exclusionFilters, focusFilters, getExcludedItems, getFilterCounts, getItemsForRelevance, getRelevantItems, isItemRelevant, personFilters, topicFilters, travelFilters } from './travelFilters.js';
 
 const storageErrorMessage = 'Listen kunne ikke gemmes i browseren. Kontrollér browserens lagerindstillinger, så dine valg ikke går tabt.';
 
@@ -61,14 +61,15 @@ function ItemRow({ item, group, mode, selected, superImportant, checked, shoppin
   );
 }
 
-function Category({ group, mode, selected, superImportant, checked, shopping, onSelect, onSuperImportant, onCheck, onShopping, onRemove, printing, relevant }) {
+function Category({ group, mode, selected, superImportant, checked, shopping, onSelect, onSuperImportant, onCheck, onShopping, onRemove, printing, relevant, showRelevant }) {
   const choosing = mode === 'all';
   const items = getGroupItems(group);
   const selectedIds = new Set(selected);
-  const visibleItems = choosing ? prioritizeItems(group.items, relevant) : group.items.filter(item =>
+  const matchesSection = item => showRelevant === undefined || isItemRelevant(group.id, item.id, relevant) === showRelevant;
+  const visibleItems = choosing ? (showRelevant === undefined ? group.items : getItemsForRelevance(group, relevant, showRelevant)) : group.items.filter(item =>
     selectedIds.has(item.id) || item.children?.some(child => selectedIds.has(child.id))
   );
-  const countedItems = choosing ? items : items.filter(item => selectedIds.has(item.id));
+  const countedItems = choosing ? items.filter(matchesSection) : items.filter(item => selectedIds.has(item.id));
   const markedItems = choosing ? selectedIds : new Set(checked);
   const rowProps = { group, mode, selected, superImportant, checked, shopping, onSelect, onSuperImportant, onCheck, onShopping, onRemove, printing, relevant };
   if (!visibleItems.length) return null;
@@ -83,7 +84,7 @@ function Category({ group, mode, selected, superImportant, checked, shopping, on
         {visibleItems.map(item => {
           const children = choosing ? item.children : item.children?.filter(child => selectedIds.has(child.id));
           return <li key={item.id}>
-            {choosing || selectedIds.has(item.id)
+            {(choosing ? matchesSection(item) : selectedIds.has(item.id))
               ? <ItemRow item={item} {...rowProps} />
               : <div className="subitem-context">{item.name}</div>}
             {children?.length > 0 && (
@@ -103,6 +104,7 @@ export default function App() {
   const [list, setList] = useState(initial.list);
   const [mode, setMode] = useState(initial.list.selected.length ? 'personal' : 'all');
   const [activeFilters, setActiveFilters] = useState([]);
+  const [excludedFilters, setExcludedFilters] = useState([]);
   const [storageError, setStorageError] = useState(initial.error);
   const [customName, setCustomName] = useState('');
   const [customMessage, setCustomMessage] = useState('');
@@ -190,19 +192,30 @@ export default function App() {
     updateList(defaultState());
     setMode('all');
     setActiveFilters([]);
+    setExcludedFilters([]);
     setCustomName('');
     setCustomMessage('');
   }
 
   const groups = getGroups(list);
   const rootItems = groups.flatMap(group => group.items);
-  const relevant = getRelevantItems(activeFilters, rootItems);
+  const relevant = getRelevantItems(activeFilters, rootItems, excludedFilters);
   const filterCounts = getFilterCounts(groups, relevant);
   const selectedIds = new Set(list.selected);
   const shoppingItems = groups.flatMap(group => getGroupItems(group)
     .filter(item => selectedIds.has(item.id) && list.shopping.includes(item.id))
     .map(item => ({ ...item, category: group.title })));
   const result = progress(list);
+
+  function filterButton(filter) {
+    const counts = getFilterCounts(groups, getRelevantItems([filter.id], rootItems));
+    return <button key={filter.id} type="button" aria-pressed={activeFilters.includes(filter.id)} onClick={() => setActiveFilters(activeFilters.includes(filter.id) ? activeFilters.filter(id => id !== filter.id) : [...activeFilters, filter.id])}><span>{filter.label}</span><span className="filter-count">{counts.highlighted} fremhævet · {counts.dimmed} nedtonet</span></button>;
+  }
+
+  function exclusionButton(filter) {
+    const count = getExcludedItems([filter.id], rootItems).size;
+    return <button key={filter.id} type="button" aria-pressed={excludedFilters.includes(filter.id)} onClick={() => setExcludedFilters(excludedFilters.includes(filter.id) ? excludedFilters.filter(id => id !== filter.id) : [...excludedFilters, filter.id])}><span>− {filter.label}</span><span className="filter-count">{count} punkter til øvrige</span></button>;
+  }
 
   return (
     <>
@@ -255,16 +268,34 @@ export default function App() {
                   : 'Her kan du markere dine valgte ting som pakket eller sætte dem på indkøbslisten. Fjernede ting beholder deres markeringer, hvis du vælger dem igen.'}
               </p>
               {mode === 'all' && <fieldset className="travel-filters">
-                <legend>Hvilken type ferie?</legend>
-                <p>Vælg en eller flere typer. Forslag vises øverst i hver kategori; resten er nedtonet, men kan stadig vælges. Antallet ved hver knap gælder typen alene. Egne punkter er altid fremhævet.</p>
+                <legend>Tilpas bruttolisten</legend>
+                <p>Vælg positive filtre for forslag, og negative filtre for emner, du vil flytte til listen nederst. Alle punkter kan stadig vælges. Antallet ved hver knap gælder valget alene. Egne punkter er altid fremhævet.</p>
+                <h4>Positive filtre: vis forslag</h4>
+                <h4>Rejsetype og aktiviteter</h4>
                 <div className="travel-filter-buttons">
-                  <button type="button" aria-pressed={activeFilters.length === 0} onClick={() => setActiveFilters([])}><span>Alle</span><span className="filter-count">{allItems.length + list.custom.length} fremhævet · 0 nedtonet</span></button>
-                  {travelFilters.map(filter => {
-                    const counts = getFilterCounts(groups, getRelevantItems([filter.id], rootItems));
-                    return <button key={filter.id} type="button" aria-pressed={activeFilters.includes(filter.id)} onClick={() => setActiveFilters(activeFilters.includes(filter.id) ? activeFilters.filter(id => id !== filter.id) : [...activeFilters, filter.id])}><span>{filter.label}</span><span className="filter-count">{counts.highlighted} fremhævet · {counts.dimmed} nedtonet</span></button>;
-                  })}
+                  <button type="button" aria-pressed={activeFilters.length === 0 && excludedFilters.length === 0} onClick={() => { setActiveFilters([]); setExcludedFilters([]); }}><span>Alle</span><span className="filter-count">{allItems.length + list.custom.length} fremhævet · 0 nedtonet</span></button>
+                  {travelFilters.map(filterButton)}
                 </div>
-                {activeFilters.length > 0 && <p className="filter-total" role="status">Samlet for dit valg: {filterCounts.highlighted} fremhævet · {filterCounts.dimmed} nedtonet</p>}
+                <h4>Særlige lister</h4>
+                <div className="travel-filter-buttons">
+                  {focusFilters.map(filterButton)}
+                </div>
+                <p className="filter-note">Billed- og CSV-filtrene fremhæver deres punkter, medmindre et negativt filter flytter dem ned.</p>
+                <h4>Hvem skal med?</h4>
+                <div className="travel-filter-buttons">
+                  {personFilters.map(filterButton)}
+                </div>
+                <h4>Emner: fremhæv kun disse ting</h4>
+                <p>Vælg et eller flere emner for at fremhæve deres punkter. De øvrige punkter ligger stadig nederst og kan vælges.</p>
+                <div className="travel-filter-buttons">
+                  {topicFilters.map(filterButton)}
+                </div>
+                <h4>Negative filtre: flyt emner til øvrige</h4>
+                <p>Fravalg overstyrer positive filtre. Nogle ting kan også bruges til andre rejser; tjek derfor listen nederst. Dine valg og hjerter ændres ikke.</p>
+                <div className="travel-filter-buttons exclusion-filter-buttons">
+                  {exclusionFilters.map(exclusionButton)}
+                </div>
+                {(activeFilters.length > 0 || excludedFilters.length > 0) && <p className="filter-total" role="status">Samlet for dit valg: {filterCounts.highlighted} fremhævet · {filterCounts.dimmed} nedtonet</p>}
               </fieldset>}
               {mode === 'personal' && <div className="progress-card">
                 <div className="progress-icon" aria-hidden="true">✓</div>
@@ -288,15 +319,22 @@ export default function App() {
                   </ul>
                 )}
               </section>}
-              <div className="list-section-heading"><div><p className="eyebrow small-eyebrow">{mode === 'all' ? 'VÆLG TIL DIN REJSE' : 'PAKKET MED OMTANKE'}</p><h3>{mode === 'all' ? 'Alle ting' : 'Vigtigt for mig'}</h3></div><span className="section-hint">KLIK OG KRYDS AF ↓</span></div>
+              <div className="list-section-heading"><div><p className="eyebrow small-eyebrow">{mode === 'all' ? 'VÆLG TIL DIN REJSE' : 'PAKKET MED OMTANKE'}</p><h3>{mode === 'all' ? (relevant ? 'Forslag til dine filtre' : 'Alle ting') : 'Vigtigt for mig'}</h3></div><span className="section-hint">KLIK OG KRYDS AF ↓</span></div>
               <p className="marker-legend">👶 Børn og baby &nbsp; 🕺 Typisk til mænd &nbsp; 💃 Typisk til kvinder. Symbolerne er vejledende; alle kan bruge punkterne.</p>
               {mode === 'personal' && list.selected.length === 0 && <div className="empty-selection">
                 <p>Du har ikke valgt nogen ting endnu.</p>
                 <button type="button" onClick={() => setMode('all')}>Vælg ting fra bruttolisten</button>
               </div>}
               <div id="packing-list" className="category-grid">
-                {groups.filter(group => group.items.length > 0).map(group => <Category key={group.id} group={group} mode={mode} selected={list.selected} superImportant={list.superImportant} checked={list.checked} shopping={list.shopping} onSelect={selectItem} onSuperImportant={markSuperImportant} onCheck={checkItem} onShopping={setShopping} onRemove={removeCustomItem} relevant={mode === 'all' ? relevant : null} />)}
+                {groups.filter(group => group.items.length > 0).map(group => <Category key={group.id} group={group} mode={mode} selected={list.selected} superImportant={list.superImportant} checked={list.checked} shopping={list.shopping} onSelect={selectItem} onSuperImportant={markSuperImportant} onCheck={checkItem} onShopping={setShopping} onRemove={removeCustomItem} relevant={mode === 'all' ? relevant : null} showRelevant={mode === 'all' && relevant ? true : undefined} />)}
               </div>
+              {mode === 'all' && relevant && filterCounts.dimmed > 0 && <section className="other-items" aria-labelledby="other-items-heading">
+                <div className="list-section-heading"><div><p className="eyebrow small-eyebrow">STADIG TILGÆNGELIGE</p><h3 id="other-items-heading">Øvrige punkter</h3></div><span className="section-hint">{filterCounts.dimmed} PUNKTER</span></div>
+                <p className="muted">Disse punkter passer ikke til de valgte filtre, men du kan stadig vælge dem.</p>
+                <div id="other-packing-list" className="category-grid">
+                  {groups.filter(group => group.items.length > 0).map(group => <Category key={group.id} group={group} mode={mode} selected={list.selected} superImportant={list.superImportant} checked={list.checked} shopping={list.shopping} onSelect={selectItem} onSuperImportant={markSuperImportant} onCheck={checkItem} onShopping={setShopping} onRemove={removeCustomItem} relevant={relevant} showRelevant={false} />)}
+                </div>
+              </section>}
               <section className="custom-section" aria-labelledby="custom-heading">
                 <div><p className="eyebrow small-eyebrow">DET PERSONLIGE TOUCH</p><h3 id="custom-heading">Mangler der noget?</h3><p className="muted">Tilføj dine egne ting direkte til Vigtigt for mig.</p></div>
                 <form id="custom-form" className="custom-form" onSubmit={addCustomItem}><label className="sr-only" htmlFor="custom-item">Tilføj en ting</label><input ref={customInput} id="custom-item" maxLength="100" placeholder="F.eks. min yndlingsbog" required value={customName} onChange={event => setCustomName(event.target.value)} /><button type="submit">Tilføj <span aria-hidden="true">+</span></button></form>

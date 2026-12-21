@@ -1,4 +1,5 @@
-import { categories, itemMarkers, subItems } from './data.js';
+import { categories, handwrittenPreset, itemMarkers, subItems } from './data.js';
+import { csvColumnFilters } from './csvLists.js';
 
 const commonItems = [
   'Pas', 'ID-kort', 'Visum og indrejsetilladelse', 'Billetter og boardingkort',
@@ -34,7 +35,8 @@ const beachItems = [
   'Køletaske', 'Rejsevifte eller rejseventilator', 'Væskeerstatning',
   'Børnesolcreme', 'UV-tøj til børn', 'Solhat til børn', 'Solbriller til børn',
   'Badetøj til børn', 'Badebleer', 'Blebadebukser', 'Badevinger eller svømmevest',
-  'Strandlegetøj', 'Strandkjole', 'Solbrilleetui', 'Strop til solbriller',
+  'Strandlegetøj', 'Strandkjole', 'Løs strandskjorte', 'Hawaiiskjorte', 'Hørskjorte',
+  'Solbrilleetui', 'Strop til solbriller',
   'Håndklædekort til hotellet', 'Svømmebøje til åbent vand',
   'Tjek om hotellet udleverer badehåndklæder'
 ];
@@ -45,6 +47,16 @@ const hikingItems = [
   'Vandrerygsæk', 'Vandrestave', 'Rutebeskrivelse og offlinekort', 'Kompas',
   'Pandelampe eller lommelygte', 'Drikkesystem', 'Vabelplastre', 'Flåtfjerner',
   'Turhåndklæde', 'Knæstøtte', 'Sikkerhedsfløjte'
+];
+
+const workItems = [
+  'Visitkort', 'Adgangskort til arbejde', 'Firmabetalingskort',
+  'Præsentationsmateriale', 'Sæt autosvar på arbejdsmail'
+];
+
+const workEquipment = [
+  'Computer', 'Computeroplader', 'Computerstativ', 'Computermus',
+  'Tastatur', 'USB-hub', 'HDMI-adapter', 'USB-stik'
 ];
 
 export const travelFilters = [
@@ -62,12 +74,32 @@ export const travelFilters = [
     'Kort og rejseguide', 'Billetter til seværdigheder', 'Bæltetaske',
     'Kamera og oplader', 'Pakkeposer'
   ] },
-  { id: 'hiking', label: 'Vandreferie', items: hikingItems },
-  { id: 'running', label: 'Løb', items: [
-    'Løbetøj', 'Løbeudstyr', 'Løbeur / sportsur', 'Sports-BH', 'Høretelefoner',
-    'Pandelampe eller lommelygte', 'Drikkesystem', 'Vabelplastre', 'Sportstape',
-    'Sikkerhedsnåle', 'Proteinbar', 'Solhat eller kasket', 'Solbriller'
+  { id: 'business', label: 'Forretningsrejse', items: [
+    ...workItems, ...workEquipment, 'Pænt tøj', 'Jakkesæt', 'Slips', 'Pæne sko',
+    'Bælte', 'Kuglepen og notesbog', 'Kvitteringsmappe', 'Rejsestrygejern',
+    'Fnugrulle', 'Rejsedamper', 'Mobilt hotspot'
   ] },
+  { id: 'remote-work', label: 'Fjernarbejde på rejsen', items: [
+    ...workEquipment, 'Computer eller tablet og oplader', 'Mobilt hotspot',
+    'Ekstern SSD', 'Kabeletui', 'Stikdåse', 'Kuglepen og notesbog',
+    'Pakkeposer', 'Vaskemiddel til tøj'
+  ] },
+  { id: 'hand-luggage', label: 'Rejse med håndbagage', items: [
+    'Genlukkelig pose til væsker', 'Rejseflasker og beholdere', 'Ekstra tøj i håndbagagen',
+    'Lille rygsæk', 'Pakkeposer', 'Bagagevægt', 'Nakkepude', 'Ørepropper',
+    'Sovemaske', 'Bog eller magasin', 'Tjek afrejsetid og bagageregler'
+  ] },
+  { id: 'family-holiday', label: 'Familieferie', items: [
+    ...categories.find(category => category.id === 'family').items,
+    'Tjek transfer til hotellet', 'Snacks', 'Vand til rejsen'
+  ] },
+  { id: 'camping-holiday', label: 'Campingferie', items: [
+    'Telt', 'Sovepose', 'Liggeunderlag', 'Lagenpose', 'Teltlygte',
+    'Turkøkken og brændstof', 'Spisegrej til turen', 'Foldestol', 'Siddeunderlag',
+    'Pandelampe eller lommelygte', 'Drikkesystem', 'Vandrensning', 'Tørresnor og klemmer',
+    'Vaskemiddel til tøj', 'Insektmiddel', 'Regntøj'
+  ] },
+  { id: 'hiking', label: 'Vandreferie', items: hikingItems },
   { id: 'holidayhome', label: 'Sommerhus', items: [
     'Lejebevis', 'Sengetøj', 'Håndklæder', 'Toiletpapir', 'Viskestykker og karklude',
     'Opvaskemiddel og opvasketabs', 'Køkkenrulle og servietter', 'Affaldsposer',
@@ -98,14 +130,115 @@ export const personFilters = [
   { id: 'children', label: 'Børn', marker: 'baby' }
 ];
 
+export const focusFilters = [
+  { id: 'running', label: 'Løb', items: [
+    'Løbetøj', 'Løbeudstyr', 'Løbeur / sportsur', 'Sports-BH', 'Høretelefoner',
+    'Pandelampe eller lommelygte', 'Drikkesystem', 'Drikkeflaske', 'Vabelplastre', 'Sportstape',
+    'Sikkerhedsnåle', 'Proteinbar', 'Solhat eller kasket', 'Solbriller', 'Solcreme'
+  ], includeChildren: true },
+  { id: 'sun-items', label: 'Solting', items: [
+    ...beachItems, 'Solcreme', 'Solbriller', 'Læbepomade med solfaktor',
+    'Ansigtscreme med solfaktor'
+  ], includeChildren: true },
+  { id: 'handwritten', label: 'Fra mine billeder', items: handwrittenPreset, includeChildren: false },
+  ...csvColumnFilters
+];
+
+export const exclusionFilters = [
+  { id: 'children', label: 'Børn og baby', categories: ['family'] },
+  { id: 'women', label: 'Typisk til kvinder', marker: 'woman' },
+  { id: 'men', label: 'Typisk til mænd', marker: 'man' },
+  { id: 'hiking', label: 'Vandring', items: [
+    'Vandrebukser', 'Vandrestrømper', 'Gaiters', 'Vandresko', 'Vandresandaler',
+    'Vandrerygsæk', 'Vandrestave', 'Rutebeskrivelse og offlinekort', 'Kortlomme'
+  ] },
+  { id: 'ski', label: 'Ski og snowboard', items: [
+    'Liftkort og skileje', 'Skijakke og skibukser', 'Skiundertøj', 'Skistrømper',
+    'Skihandsker', 'Skihue', 'Skihjelm', 'Skibriller', 'Skiudstyr',
+    'Skiudstyr til børn', 'Skisele til børn'
+  ] },
+  { id: 'running', label: 'Løb', items: ['Løbetøj', 'Løbeudstyr', 'Løbeur / sportsur'] },
+  { id: 'pets', label: 'Kæledyr', categories: ['pet'], items: [
+    'Tjek regler for rejse med kæledyr', 'Lav pasningsvejledning og sørg for foder til kæledyr'
+  ] },
+  { id: 'car', label: 'Bil og kør selv', categories: ['car'] },
+  { id: 'holidayhome', label: 'Feriebolig', categories: ['holidayhome'], items: ['Lejebevis'] },
+  { id: 'camping', label: 'Camping', items: [
+    'Telt', 'Sovepose', 'Liggeunderlag', 'Lagenpose', 'Teltlygte', 'Turkøkken og brændstof',
+    'Spisegrej til turen', 'Ildstål', 'Optændingsblokke', 'Hængekøje'
+  ] },
+  { id: 'beach', label: 'Strand og badning', categories: ['beach'], items: ['Badetøj', 'Strandkjole', 'Løs strandskjorte'] },
+  { id: 'makeup', label: 'Makeup', items: ['Makeup og makeupfjerner'] },
+  { id: 'work', label: 'Arbejde', items: workItems },
+  { id: 'photography', label: 'Foto og kamera', items: [
+    'Kamera og oplader', 'Fotoudstyr', 'Hukommelseskort', 'Hukommelseskortlæser',
+    'Drone', 'Selfiestang'
+  ] },
+  { id: 'electronics', label: 'Elektronik', categories: ['electronics'] },
+  { id: 'health', label: 'Medicin og førstehjælp', categories: ['health'] },
+  { id: 'toiletries', label: 'Toiletartikler', categories: ['toiletries'] },
+  { id: 'entertainment', label: 'Underholdning og spil', items: [
+    'Bog eller magasin', 'E-bogslæser', 'Oplader til e-bogslæser',
+    'Spillekort eller rejsespil', 'Krydsord', 'Sudoku', 'Strikketøj',
+    'Håndholdt spillekonsol', 'Download musik, podcasts og lydbøger'
+  ] },
+  { id: 'food', label: 'Mad og drikke', items: [
+    'Snacks', 'Vand til rejsen', 'Juice', 'Drikkeflaske', 'Genanvendeligt krus',
+    'Køletaske', 'Termokande', 'Madbeholder', 'Turmad', 'Müsli', 'Peanutbutter',
+    'Mad til første måltid'
+  ] },
+  { id: 'water-sports', label: 'Snorkling og dykning', items: [
+    'Snorkel og dykkermaske', 'Dykkerudstyr og logbog', 'Vandtæt kamera'
+  ] },
+  { id: 'sports', label: 'Sport og træning', items: [
+    'Sportstøj', 'Træningssko', 'Sportsudstyr', 'Yogamåtte'
+  ] },
+  { id: 'home-preparation', label: 'Inden afrejse', categories: ['home'] },
+  { id: 'winter', label: 'Vinter og kulde', items: [
+    'Varmt undertøj', 'Varm trøje', 'Fleece', 'Rullekrave', 'Hue og handsker',
+    'Tørklæde eller sjal', 'Halsedisse', 'Vinterstøvler', 'Flyverdragt til børn'
+  ] }
+];
+
+export const topicFilters = exclusionFilters.map(filter => ({
+  id: `topic-${filter.id}`,
+  label: filter.id === 'work' ? 'Arbejde og arbejdsrejse' : filter.label,
+  exclusionId: filter.id,
+  items: filter.id === 'work' ? workEquipment : []
+}));
+
 const familyItems = new Set(categories
   .filter(category => category.id === 'family')
   .flatMap(category => category.items.flatMap(id => [id, ...(subItems[id] || [])])));
 
-export function getRelevantItems(filterIds, items) {
-  if (!filterIds.length) return null;
-  const relevant = new Set(commonItems);
+export function getExcludedItems(filterIds, items) {
+  const selected = exclusionFilters.filter(filter => filterIds.includes(filter.id));
+  const names = new Set(selected.flatMap(filter => [
+    ...(filter.items || []),
+    ...categories.filter(category => (filter.categories || []).includes(category.id)).flatMap(category => category.items)
+  ]));
+  const markers = new Set(selected.map(filter => filter.marker).filter(Boolean));
+  const excluded = new Set();
+  for (const item of items) {
+    const excludeParent = names.has(item.id) || markers.has(itemMarkers[item.id]);
+    if (excludeParent) excluded.add(item.id);
+    for (const child of item.children || []) {
+      if (excludeParent || names.has(child.id) || markers.has(itemMarkers[child.id])) excluded.add(child.id);
+    }
+  }
+  return excluded;
+}
+
+export function getRelevantItems(filterIds, items, excludedFilterIds = []) {
+  if (!filterIds.length && !excludedFilterIds.length) return null;
+  if (!filterIds.length) {
+    const relevant = new Set(items.flatMap(item => [item.id, ...(item.children || []).map(child => child.id)]));
+    for (const id of getExcludedItems(excludedFilterIds, items)) relevant.delete(id);
+    return relevant;
+  }
+  const hasTravelFilter = travelFilters.some(filter => filterIds.includes(filter.id));
   const personMarkers = new Set(personFilters.filter(filter => filterIds.includes(filter.id)).map(filter => filter.marker));
+  const relevant = new Set(hasTravelFilter || personMarkers.size ? commonItems : []);
   for (const filter of travelFilters) {
     if (filterIds.includes(filter.id)) {
       for (const id of filter.items) relevant.add(id);
@@ -119,36 +252,55 @@ export function getRelevantItems(filterIds, items) {
       }
     }
   }
+  const expandable = new Set(relevant);
+  for (const filter of focusFilters) {
+    if (filterIds.includes(filter.id)) {
+      for (const id of filter.items) {
+        relevant.add(id);
+        if (filter.includeChildren) expandable.add(id);
+      }
+    }
+  }
+  const selectedTopics = topicFilters.filter(filter => filterIds.includes(filter.id));
+  const topicItems = getExcludedItems(selectedTopics.map(filter => filter.exclusionId), items);
+  for (const filter of selectedTopics) {
+    for (const id of filter.items) topicItems.add(id);
+  }
+  for (const id of topicItems) relevant.add(id);
   for (const item of items) {
-    if (relevant.has(item.id)) {
+    if (expandable.has(item.id)) {
       for (const child of item.children || []) relevant.add(child.id);
     }
   }
+  const fixedItems = new Set(focusFilters
+    .filter(filter => !filter.includeChildren && filterIds.includes(filter.id))
+    .flatMap(filter => filter.items));
+  for (const id of topicItems) fixedItems.add(id);
   if (personMarkers.size) {
     for (const item of items) {
       for (const entry of [item, ...(item.children || [])]) {
         const marker = itemMarkers[entry.id] || (familyItems.has(entry.id) ? 'baby' : null);
-        if (marker && !personMarkers.has(marker)) relevant.delete(entry.id);
+        if (marker && !personMarkers.has(marker) && !fixedItems.has(entry.id)) relevant.delete(entry.id);
       }
     }
   }
   for (const item of items) {
     if (item.children?.some(child => relevant.has(child.id))) relevant.add(item.id);
   }
+  for (const id of getExcludedItems(excludedFilterIds, items)) relevant.delete(id);
   return relevant;
-}
-
-export function prioritizeItems(items, relevant) {
-  if (!relevant) return items;
-  const matches = item => relevant.has(item.id) || item.children?.some(child => relevant.has(child.id));
-  const sortByMatch = list => [...list.filter(matches), ...list.filter(item => !matches(item))];
-  return sortByMatch(items).map(item => item.children
-    ? { ...item, children: sortByMatch(item.children) }
-    : item);
 }
 
 export function isItemRelevant(groupId, itemId, relevant) {
   return !relevant || groupId === 'custom' || relevant.has(itemId);
+}
+
+export function getItemsForRelevance(group, relevant, showRelevant) {
+  const matches = item => isItemRelevant(group.id, item.id, relevant) === showRelevant;
+  return group.items.flatMap(item => {
+    const children = (item.children || []).filter(matches);
+    return matches(item) || children.length ? [{ ...item, children }] : [];
+  });
 }
 
 export function getFilterCounts(groups, relevant) {

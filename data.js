@@ -225,7 +225,7 @@ export const subItems = {
   'Badetøj': ['Badebukser', 'Badeshorts', 'Badedragt', 'Bikini', 'Bikinitop', 'Bikinitrusser', 'Tankini', 'UV-badedragt til voksne'],
   'Undertøj': ['Underbukser', 'Trusser', 'BH', 'Sports-BH'],
   'Bukser': ['Jeans'],
-  'Skjorter og bluser': ['Skjorter', 'Bluser'],
+  'Skjorter og bluser': ['Skjorter', 'Bluser', 'Løs strandskjorte', 'Hawaiiskjorte', 'Hørskjorte'],
   'Kjole eller nederdel': ['Kjole', 'Nederdel'],
   'Regntøj': ['Regnjakke', 'Regnslag', 'Regnbukser'],
   'Hue og handsker': ['Hue', 'Handsker'],
