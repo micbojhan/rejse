@@ -43,7 +43,7 @@ export function createClothesPlan() {
     days: '15',
     noSocks: false,
     intervals: Object.fromEntries(clothingTypes.map(type => [type.id, type.defaultInterval])),
-    extras: Object.fromEntries(clothingTypes.map(type => [type.id, '0']))
+    extras: { underwear: '5', socks: '0', shirts: '0', trousers: '0' }
   };
 }
 

@@ -173,8 +173,10 @@ export function restoreWithPhotoPreset(value) {
       ...defaultState(), selected: [...defaultImportantItems], superImportant: [...defaultImportantItems],
       checked: [
         'Pas', 'Kørekort', 'Dansk kørekort', 'Rejseforsikring', 'Gult og blåt sygesikringskort',
-        'Gult sygesikringskort', 'Blåt sygesikringskort', 'Betalingskort', 'Ekstra betalingskort'
+        'Gult sygesikringskort', 'Blåt sygesikringskort', 'Betalingskort', 'Ekstra betalingskort',
+        'Pung', 'Guidebog'
       ],
+      shopping: ['Rutebeskrivelse og offlinekort'],
       custom: ['sfd']
     };
   }

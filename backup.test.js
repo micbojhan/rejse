@@ -38,6 +38,7 @@ test('eksport med uændret tøjberegner indeholder dens standardindstillinger', 
   const backup = readBackup(createBackup(defaultState(), storage()));
   assert.equal(backup.clothesCalculator.days, '15');
   assert.equal(backup.clothesCalculator.noSocks, false);
+  assert.equal(backup.clothesCalculator.extras.underwear, '5');
 });
 
 test('ældre sikkerhedskopier bevarer egne bogvalg, som nu findes på bruttolisten', () => {

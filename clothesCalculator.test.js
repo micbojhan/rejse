@@ -13,7 +13,7 @@ test('kalender og totaler følger skifteintervaller og viser genbrug', () => {
   const plan = { ...createClothesPlan(), start: '2026-12-21', end: '2026-12-27', days: '7' };
   const { totals, calendar } = calculateClothes(plan);
   assert.deepEqual(totals, {
-    underwear: { base: 7, extra: 0 },
+    underwear: { base: 7, extra: 5 },
     socks: { base: 7, extra: 0 },
     shirts: { base: 4, extra: 0 },
     trousers: { base: 3, extra: 0 }

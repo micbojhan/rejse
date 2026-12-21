@@ -559,9 +559,10 @@ test('nye browsere starter med de opdaterede valg uden at ændre billedfilteret'
   assert.deepEqual(fresh.superImportant, defaultImportantItems);
   assert.deepEqual(fresh.checked, [
     'Pas', 'Kørekort', 'Dansk kørekort', 'Rejseforsikring', 'Gult og blåt sygesikringskort',
-    'Gult sygesikringskort', 'Blåt sygesikringskort', 'Betalingskort', 'Ekstra betalingskort'
+    'Gult sygesikringskort', 'Blåt sygesikringskort', 'Betalingskort', 'Ekstra betalingskort',
+    'Pung', 'Guidebog'
   ]);
-  assert.deepEqual(fresh.shopping, []);
+  assert.deepEqual(fresh.shopping, ['Rutebeskrivelse og offlinekort']);
   assert.equal(new Set(defaultImportantItems).size, defaultImportantItems.length);
   assert.deepEqual(defaultImportantItems.filter(id => !allItems.some(item => item.id === id)), []);
   for (const id of ['Løs strandskjorte', 'Stråhat', 'Badeshorts', 'Badehåndklæde', 'Aftersun-lotion']) {
