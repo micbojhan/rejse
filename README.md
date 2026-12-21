@@ -14,6 +14,8 @@ Tryk på hjertet i bruttolisten for at gøre et punkt supervigtigt. Det tilføje
 
 “Tøjberegner” har sin egen side i navigationen. Vælg første og sidste rejsedag eller angiv antal dage; begge datoer tæller med, og perioden kan være op til 366 dage. Justér skifteinterval og ekstra antal for underbukser, sokker, T-shirts og bukser, eller slå sokker fra. Kalenderens numre viser, hvornår et stykke genbruges; ekstra tøj er reserve og vises kun i totalsummen. Beregningen antager ingen tøjvask og inkluderer eventuelt tøj, man har på ved afrejse. Indstillingerne gemmes separat i browseren og ændrer ikke pakkelisten.
 
+“Eksportér JSON” på pakkelisten downloader en sikkerhedskopi med vigtige og supervigtige valg, pakkede ting, indkøbsmarkeringer, egne punkter og tøjberegnerens indstillinger. “Importér JSON” indlæser en sådan fil og erstatter efter bekræftelse de nuværende data i browseren. Kontrollér filen før deling: den indeholder dine personlige valg. Ugyldige eller inkompatible filer afvises; aktive visningsfiltre gemmes ikke.
+
 Ved første indlæsning efter denne ændring erstattes valgene i “Vigtigt for mig” én gang af punkterne fra de håndskrevne billeder, markeret som supervigtige. Pakkemarkeringer, indkøbsmarkeringer og egne punkter bevares; fravalgte ting vises igen med deres tidligere markeringer, hvis de vælges på ny. Nye browsere starter med det samme billedforudvalg. Efterfølgende ændringer gemmes løbende, og “Nulstil alt” rydder listen i stedet for at gendanne forudvalget.
 
 “Print Vigtigt for mig” åbner browserens udskriftsdialog med de valgte punkter, deres pakkemarkeringer og eventuelle “Skal skaffes”-markeringer, uanset hvilken liste der vises.

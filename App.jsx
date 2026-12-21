@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import ClothesCalculator from './ClothesCalculator.jsx';
+import { createBackup, readBackup, saveBackup } from './backup.js';
 import { importantItems, itemMarkers } from './data.js';
 import { allItems, defaultState, getGroupItems, getGroups, normalizeName, progress, restoreState, restoreWithPhotoPreset, serializeState, setItemSelected, setItemSuperImportant, STORAGE_KEY } from './logic.js';
 import { exclusionFilters, focusFilters, getExcludedItems, getFilterCounts, getItemsForRelevance, getRelevantItems, isItemRelevant, personFilters, topicFilters, travelFilters } from './travelFilters.js';
@@ -110,7 +111,9 @@ export default function App() {
   const [storageError, setStorageError] = useState(initial.error);
   const [customName, setCustomName] = useState('');
   const [customMessage, setCustomMessage] = useState('');
+  const [backupMessage, setBackupMessage] = useState('');
   const customInput = useRef(null);
+  const importInput = useRef(null);
 
   function updateList(next) {
     setList(next);
@@ -199,6 +202,43 @@ export default function App() {
     setCustomMessage('');
   }
 
+  function exportBackup() {
+    try {
+      const text = createBackup(list, localStorage);
+      const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'pak-og-afsted-sikkerhedskopi.json';
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setBackupMessage('Sikkerhedskopien er klar til download.');
+    } catch (error) {
+      console.error('Kunne ikke eksportere sikkerhedskopien:', error);
+      setBackupMessage(`Eksport mislykkedes: ${error.message}`);
+    }
+  }
+
+  async function importBackup(event) {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    try {
+      if (file.size > 5 * 1024 * 1024) throw new Error('Filen er større end 5 MB.');
+      const text = await file.text();
+      const backup = readBackup(text);
+      if (!window.confirm('Import erstatter dine nuværende valg, pakkemarkeringer, egne punkter og tøjberegnerens indstillinger. Vil du fortsætte?')) return;
+      saveBackup(backup, localStorage);
+      setList(backup.packingList);
+      setStorageError(false);
+      setMode(backup.packingList.selected.length ? 'personal' : 'all');
+      setBackupMessage('Sikkerhedskopien er importeret.');
+    } catch (error) {
+      console.error('Kunne ikke importere sikkerhedskopien:', error);
+      setBackupMessage(`Import mislykkedes: ${error.message}`);
+    }
+  }
+
   const groups = getGroups(list);
   const rootItems = groups.flatMap(group => group.items);
   const relevant = getRelevantItems(activeFilters, rootItems, excludedFilters);
@@ -243,11 +283,15 @@ export default function App() {
                   <p className="muted" id="list-subtitle">Vælg først dine ting, og pak derefter ud fra din egen liste.</p>
                 </div>
                 <div className="list-actions">
+                  <button type="button" className="backup-button" onClick={exportBackup}>Eksportér JSON</button>
+                  <button type="button" className="backup-button" onClick={() => importInput.current.click()}>Importér JSON</button>
+                  <input ref={importInput} type="file" accept=".json,application/json" hidden onChange={importBackup} />
                   <button type="button" className="print-button" onClick={() => window.print()}>Print Vigtigt for mig</button>
                   <button type="button" className="reset-button" id="reset-button" onClick={reset}><span aria-hidden="true">↺</span> Nulstil alt</button>
                 </div>
               </div>
               <div id="storage-message" className="storage-message" role="status" hidden={!storageError}>{storageError && storageErrorMessage}</div>
+              {backupMessage && <p className="backup-message" role="status">{backupMessage}</p>}
               <div className="list-switcher" aria-label="Vælg liste">
                 <button type="button" aria-pressed={mode === 'all'} onClick={() => setMode('all')}>Bruttoliste <span>{allItems.length + list.custom.length}</span></button>
                 <button type="button" aria-pressed={mode === 'personal'} onClick={() => setMode('personal')}>Vigtigt for mig <span>{list.selected.length}</span></button>

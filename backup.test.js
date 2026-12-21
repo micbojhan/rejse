@@ -1,0 +1,66 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createBackup, readBackup, saveBackup } from './backup.js';
+import { CLOTHES_STORAGE_KEY, createClothesPlan } from './clothesCalculator.js';
+import { STORAGE_KEY, defaultState, restoreWithPhotoPreset } from './logic.js';
+
+function storage(initial = {}) {
+  const values = new Map(Object.entries(initial));
+  return {
+    getItem: key => values.has(key) ? values.get(key) : null,
+    setItem: (key, value) => values.set(key, value),
+    removeItem: key => values.delete(key)
+  };
+}
+
+test('JSON-sikkerhedskopi bevarer alle valg, egne punkter og tøjberegneren', () => {
+  const list = {
+    selected: ['Pas', 'custom:min ting'], superImportant: ['custom:min ting'],
+    checked: ['Pas', 'Balsam'], shopping: ['Balsam'], custom: ['Min ting']
+  };
+  const clothes = { ...createClothesPlan(), noSocks: true, days: '', end: '' };
+  clothes.extras.underwear = '3';
+  const source = storage({ [CLOTHES_STORAGE_KEY]: JSON.stringify(clothes) });
+  const backup = readBackup(createBackup(list, source));
+  assert.deepEqual(backup, { packingList: list, clothesCalculator: clothes });
+  const destination = storage();
+  saveBackup(backup, destination);
+  assert.deepEqual(restoreWithPhotoPreset(JSON.parse(destination.getItem(STORAGE_KEY))), list);
+  assert.deepEqual(JSON.parse(destination.getItem(CLOTHES_STORAGE_KEY)), clothes);
+});
+
+test('eksport med uændret tøjberegner indeholder dens standardindstillinger', () => {
+  const backup = readBackup(createBackup(defaultState(), storage()));
+  assert.equal(backup.clothesCalculator.days, '7');
+  assert.equal(backup.clothesCalculator.noSocks, false);
+});
+
+test('ugyldige eller inkompatible sikkerhedskopier afvises uden datatab', () => {
+  const valid = JSON.parse(createBackup(defaultState(), storage()));
+  assert.throws(() => readBackup('{'), /gyldig JSON/);
+  assert.throws(() => readBackup(JSON.stringify({ ...valid, version: 2 })), /understøttet/);
+  assert.throws(() => readBackup(JSON.stringify({ ...valid, clothesCalculator: {} })), /understøttet/);
+  assert.throws(() => readBackup(JSON.stringify({ ...valid, packingList: { ...valid.packingList, selected: ['ukendt'] } })), /ukendte/);
+  assert.throws(() => readBackup(JSON.stringify({ ...valid, packingList: { ...valid.packingList, superImportant: ['Pas'] } })), /ukendte/);
+  assert.throws(() => createBackup(defaultState(), storage({ [CLOTHES_STORAGE_KEY]: 'ikke json' })), /ikke læses/);
+});
+
+test('tidligere tøjberegnerdata gendannes hvis pakkelisten ikke kan gemmes', () => {
+  const previous = JSON.stringify(createClothesPlan());
+  const target = storage({ [CLOTHES_STORAGE_KEY]: previous, [STORAGE_KEY]: 'tidligere' });
+  const originalSet = target.setItem;
+  target.setItem = (key, value) => {
+    if (key === STORAGE_KEY) throw new Error('lager fuldt');
+    originalSet(key, value);
+  };
+  const backup = readBackup(createBackup(defaultState(), storage()));
+  const originalError = console.error;
+  console.error = () => {};
+  try {
+    assert.throws(() => saveBackup(backup, target), /tidligere data er bevaret/);
+  } finally {
+    console.error = originalError;
+  }
+  assert.equal(target.getItem(CLOTHES_STORAGE_KEY), previous);
+  assert.equal(target.getItem(STORAGE_KEY), 'tidligere');
+});
