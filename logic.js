@@ -1,14 +1,34 @@
-import { categories, subItems } from './data.js';
+import { categories, csvPreset, handwrittenPreset, personalPreset, personalSuperImportantPreset, subItems } from './data.js';
 
 export const STORAGE_KEY = 'pak-og-afsted-v1';
 
 const renamedItems = new Map([
   ['Hårprodukter', 'Hårprodukter (hårvoks, saltvandsspray og hårlak)'],
-  ['Hårprodukter (f.eks. hårvoks)', 'Hårprodukter (hårvoks, saltvandsspray og hårlak)']
+  ['Hårprodukter (f.eks. hårvoks)', 'Hårprodukter (hårvoks, saltvandsspray og hårlak)'],
+  ['Sportsur', 'Løbeur / sportsur'],
+  ['Oplader til sportsur', 'Oplader til løbeur / sportsur']
 ]);
 
 export function defaultState() {
-  return { selected: [], checked: [], shopping: [], custom: [] };
+  return { selected: [], superImportant: [], checked: [], shopping: [], custom: [] };
+}
+
+export function setItemSelected(state, id, selected) {
+  return {
+    ...state,
+    selected: selected ? [...new Set([...state.selected, id])] : state.selected.filter(value => value !== id),
+    superImportant: selected ? state.superImportant : state.superImportant.filter(value => value !== id)
+  };
+}
+
+export function setItemSuperImportant(state, id, important) {
+  return {
+    ...state,
+    selected: important ? [...new Set([...state.selected, id])] : state.selected,
+    superImportant: important
+      ? [...new Set([...state.superImportant, id])]
+      : state.superImportant.filter(value => value !== id)
+  };
 }
 
 export function normalizeName(value) {
@@ -68,12 +88,45 @@ export function restoreState(value) {
   const selected = Array.isArray(value.selected)
     ? savedItems(value.selected)
     : [...new Set([...checked, ...shopping, ...previousCustomIds])];
+  const selectedIds = new Set(selected);
+  const superImportant = savedItems(value.superImportant).filter(id => selectedIds.has(id));
   return {
     selected,
+    superImportant,
     checked,
     shopping,
     custom
   };
+}
+
+export function restoreWithHandwrittenPreset(value) {
+  const state = restoreState(value);
+  if (value?.handwrittenPresetApplied === true) return state;
+  return { ...state, selected: [...new Set([...state.selected, ...handwrittenPreset])] };
+}
+
+export function restoreWithSuperImportantMigration(value) {
+  const state = restoreWithHandwrittenPreset(value);
+  if (value?.superImportantMigrationApplied === true) return state;
+  return { ...state, superImportant: [...state.selected] };
+}
+
+export function restoreWithCsvPreset(value) {
+  if (value === null) {
+    return { ...defaultState(), selected: [...personalPreset], superImportant: [...personalSuperImportantPreset] };
+  }
+  const state = restoreWithSuperImportantMigration(value);
+  if (value?.csvPresetApplied === true) return state;
+  const csvIds = new Set(csvPreset);
+  return {
+    ...state,
+    selected: [...new Set([...state.selected, ...handwrittenPreset, ...csvPreset])],
+    superImportant: [...new Set([...state.superImportant.filter(id => !csvIds.has(id)), ...handwrittenPreset])]
+  };
+}
+
+export function serializeState(state) {
+  return JSON.stringify({ ...state, handwrittenPresetApplied: true, superImportantMigrationApplied: true, csvPresetApplied: true });
 }
 
 export function getGroups(state) {

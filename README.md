@@ -6,6 +6,14 @@ Installér med `npm install`, start med `npm run dev`, og åbn `http://localhost
 
 Vælg de relevante ting i bruttolisten. De vises derefter på “Vigtigt for mig”, hvor de kan markeres som pakket eller “Skal skaffes”. Fremgangen tæller kun valgte ting. Knappen “Skaffet” fjerner et punkt fra indkøbslisten uden at ændre, om det er pakket. Et fravalgt punkts pakke- og indkøbsmarkering gemmes og kommer frem igen, hvis punktet vælges på ny.
 
+I bruttolisten kan en eller flere rejsetyper eller løb fremhæve vejledende forslag. Ved hver knap vises antal fremhævede og nedtonede punkter for den type alene; ved flere valg vises også det samlede antal. Hovedpunkter, underpunkter og egne punkter tæller hver især med, og egne punkter nedtones ikke. Forslagene vises øverst i deres kategorier og undergrupper; øvrige punkter er nedtonede, men stadig synlige og valgbare. Filtrene ændrer ikke dine valg og nulstilles ved genindlæsning.
+
+Tryk på hjertet i bruttolisten for at gøre et punkt supervigtigt. Det tilføjes samtidig til “Vigtigt for mig”, hvor hjertet også vises og kommer med på print. Fjernes hjertet, er punktet stadig valgt; fravælges punktet helt, fjernes hjertet. Hjerter gemmes i browseren og ryddes ved nulstilling.
+
+Når der endnu ikke findes en gemt liste i browseren, forudfyldes “Vigtigt for mig” med punkterne og hjerterne fra den personlige PDF. Eksisterende gemte valg bevares. Ændringer gemmes løbende, og “Nulstil alt” rydder listen i stedet for at gendanne forudvalget.
+
+“Print Vigtigt for mig” åbner browserens udskriftsdialog med de valgte punkter, deres pakkemarkeringer og eventuelle “Skal skaffes”-markeringer, uanset hvilken liste der vises.
+
 Ved opgradering kommer tidligere pakkede punkter, indkøbspunkter og egne ting automatisk med på den personlige liste. Alle punkter vises i deres kategori. Tjek altid aktuelle regler for bagage, indrejse og medicin hos de relevante myndigheder og rejseselskaber.
 
 Beslægtede ting er samlet i undergrupper, f.eks. barbergrej, mundpleje og puslegrej. Hovedpunktet og underpunkterne kan pakkes og sættes på indkøbslisten hver for sig; de tæller hver især med i fremgangen og ændrer ikke hinandens markeringer. Symbolerne 👶, 🕺 og 💃 er vejledende og begrænser ikke, hvem der kan bruge punkterne.
