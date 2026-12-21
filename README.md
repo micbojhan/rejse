@@ -16,7 +16,7 @@ Tryk på hjertet i bruttolisten for at gøre et punkt supervigtigt. Det tilføje
 
 “Eksportér JSON” på pakkelisten downloader en sikkerhedskopi med vigtige og supervigtige valg, pakkede ting, indkøbsmarkeringer, egne punkter og tøjberegnerens indstillinger. Filnavnet indeholder den lokale dato og det lokale klokkeslæt for eksporten. “Importér JSON” indlæser en sådan fil og erstatter efter bekræftelse de nuværende data i browseren. Kontrollér filen før deling: den indeholder dine personlige valg. Ugyldige eller inkompatible filer afvises; aktive visningsfiltre gemmes ikke.
 
-Ved første indlæsning efter denne ændring erstattes valgene i “Vigtigt for mig” én gang af punkterne fra de håndskrevne billeder, markeret som supervigtige. Pakkemarkeringer, indkøbsmarkeringer og egne punkter bevares; fravalgte ting vises igen med deres tidligere markeringer, hvis de vælges på ny. Nye browsere starter med det samme billedforudvalg. Efterfølgende ændringer gemmes løbende, og “Nulstil alt” rydder listen i stedet for at gendanne forudvalget.
+Nye browsere starter med valgene fra den opdaterede sikkerhedskopi markeret som vigtige og supervigtige. Billedfilteret indeholder stadig alle punkterne fra billederne. Eksisterende gemte valg ændres ikke af det nye standardvalg; importér sikkerhedskopien, hvis dens valg skal bruges i en eksisterende browser. Efterfølgende ændringer gemmes løbende, og “Nulstil alt” rydder listen i stedet for at gendanne forudvalget. Ældre gemte lister, som endnu ikke har gennemgået den tidligere billedmigrering, migreres fortsat én gang.
 
 “Print Vigtigt for mig” åbner browserens udskriftsdialog med de valgte punkter, deres pakkemarkeringer og eventuelle “Skal skaffes”-markeringer, uanset hvilken liste der vises.
 

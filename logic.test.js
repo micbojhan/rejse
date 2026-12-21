@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { categories, csvPreset, handwrittenPreset, importantItems, itemMarkers, personalPreset, personalSuperImportantPreset, subItems } from './data.js';
+import { categories, csvPreset, defaultImportantItems, handwrittenPreset, importantItems, itemMarkers, personalPreset, personalSuperImportantPreset, subItems } from './data.js';
 import { csvColumnFilters } from './csvLists.js';
 import { allItems, defaultState, getGroupItems, getGroups, normalizeName, progress, restoreState, restoreWithCsvPreset, restoreWithHandwrittenPreset, restoreWithPhotoPreset, restoreWithSuperImportantMigration, serializeState, setItemSelected, setItemSuperImportant } from './logic.js';
 import { exclusionFilters, focusFilters, getExcludedItems, getFilterCounts, getItemsForRelevance, getRelevantItems, isItemRelevant, personFilters, topicFilters, travelFilters } from './travelFilters.js';
@@ -349,10 +349,20 @@ test('det personlige forudvalg følger PDF-listen uden at overskrive gemte ændr
   assert.deepEqual(restoreWithCsvPreset(JSON.parse(serializeState(defaultState()))), defaultState());
 });
 
-test('billedpunkterne erstatter tidligere valg én gang og efterfølgende ændringer bevares', () => {
+test('nye browsere starter med de opdaterede valg uden at ændre billedfilteret', () => {
   const fresh = restoreWithPhotoPreset(null);
-  assert.deepEqual(fresh.selected, handwrittenPreset);
-  assert.deepEqual(fresh.superImportant, handwrittenPreset);
+  assert.deepEqual(fresh.selected, defaultImportantItems);
+  assert.deepEqual(fresh.superImportant, defaultImportantItems);
+  assert.equal(new Set(defaultImportantItems).size, defaultImportantItems.length);
+  assert.deepEqual(defaultImportantItems.filter(id => !allItems.some(item => item.id === id)), []);
+  for (const id of ['Vabelplastre', 'Myggespray', 'Hårtørrer', 'Regnslag', 'Paraply', 'Nye sko', 'Visum og indrejsetilladelse']) {
+    assert.ok(!fresh.selected.includes(id), id);
+    assert.ok(handwrittenPreset.includes(id), id);
+  }
+  assert.deepEqual(fresh.custom, []);
+});
+
+test('billedpunkterne erstatter tidligere valg én gang og efterfølgende ændringer bevares', () => {
   const previous = {
     selected: ['Pas', 'Babyalarm', 'custom:min ting'], superImportant: ['Pas', 'Babyalarm'],
     checked: ['Pas', 'Babyalarm'], shopping: ['Babyalarm'], custom: ['Min ting'],

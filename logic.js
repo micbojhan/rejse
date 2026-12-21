@@ -1,4 +1,4 @@
-import { categories, csvPreset, handwrittenPreset, personalPreset, personalSuperImportantPreset, subItems } from './data.js';
+import { categories, csvPreset, defaultImportantItems, handwrittenPreset, personalPreset, personalSuperImportantPreset, subItems } from './data.js';
 
 export const STORAGE_KEY = 'pak-og-afsted-v1';
 
@@ -126,6 +126,9 @@ export function restoreWithCsvPreset(value) {
 }
 
 export function restoreWithPhotoPreset(value) {
+  if (value === null) {
+    return { ...defaultState(), selected: [...defaultImportantItems], superImportant: [...defaultImportantItems] };
+  }
   const state = restoreWithCsvPreset(value);
   if (value?.photoOnlyPresetApplied === true) return state;
   return { ...state, selected: [...handwrittenPreset], superImportant: [...handwrittenPreset] };

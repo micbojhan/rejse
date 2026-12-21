@@ -86,6 +86,23 @@ export const handwrittenPreset = [
   'Slik', 'Nye sko', 'Behagelige sko', 'Pas', 'Visum og indrejsetilladelse'
 ];
 
+export const defaultImportantItems = [
+  'Plastre', 'Kasket', 'Panodil (paracetamol)', 'Ipren (ibuprofen)',
+  'Personlig medicin', 'Medicin mod diarré', 'Mobiloplader', 'Powerbank',
+  'Opladerkabler', 'Forlængerledning', 'Rejseadapter', 'Spændingsomformer', 'Stikdåse',
+  'Guidebog', 'Solbriller', 'Barbermaskine', 'Barberskraber', 'Tandbørste',
+  'Tandpasta', 'Deostick', 'Deodorant', 'Shampoo', 'Balsam', 'Solcreme',
+  'Aftersun', 'Negleklipper', 'Neglefil', 'Neglesaks', 'Pincet', 'Håndklæder',
+  'Ørepropper', 'Nakkepude', 'Sovemaske', 'Bagagevægt', 'Kondomer',
+  'Saltvandsspray', 'Hårolie', 'Hårvoks', 'Vatpinde', 'Vasketøjspose', 'Håndsprit',
+  'Notesbog', 'Kuglepen', 'Frigør plads til billeder på telefonen',
+  'Download billetter og offlinekort', 'Download Spotify-playlister', 'Download musik',
+  'Download podcasts', 'Download lydbøger fra Audible', 'Download lydbøger fra Mofibo',
+  'Høretelefoner', 'Badetøj', 'Bælte', 'Bæltetaske', 'Rejsetaske', 'Underbukser',
+  'Jakke', 'Strømper', 'Shorts', 'T-shirts', 'Skjorter', 'Bukser', 'Ekstra sko',
+  'Slips', 'Bluser', 'Løbetøj', 'Slik', 'Behagelige sko', 'Pas'
+];
+
 export const csvPreset = [
   'Pas', 'Billetter og boardingkort', 'Rejseforsikring', 'Blåt sygesikringskort',
   'Gult sygesikringskort', 'Visum og indrejsetilladelse', 'Vaccinationskort',
