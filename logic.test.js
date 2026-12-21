@@ -1,10 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { importantItems } from './data.js';
 import { allItems, defaultState, getGroups, isRecommended, normalizeName, parseItem, progress, restoreState } from './logic.js';
 
 test('alle faste punkter er entydige', () => {
   const names = allItems.map(item => normalizeName(item.name));
   assert.equal(new Set(names).size, names.length);
+});
+
+test('vigtigmarkeringer henviser til punkter på listen', () => {
+  const ids = new Set(allItems.map(item => item.id));
+  assert.deepEqual([...importantItems].filter(id => !ids.has(id)), []);
 });
 
 test('rejsevalg fremhæver relevante punkter uden at skjule resten', () => {
@@ -65,4 +71,29 @@ test('gendannelse validerer gemte værdier og fjerner dubletter', () => {
 test('standardtilstand returneres ved ugyldige data', () => {
   assert.deepEqual(restoreState(null), defaultState());
   assert.deepEqual(restoreState([]), defaultState());
+});
+
+test('indkøbsliste gendannes sikkert og ældre gemte lister bevares', () => {
+  const old = restoreState({ checked: ['Pas'], custom: ['Min ting'] });
+  assert.deepEqual(old.checked, ['Pas']);
+  assert.deepEqual(old.shopping, []);
+  const state = restoreState({ shopping: ['Balsam', 'Balsam', 'custom:min ting', 'unknown'], custom: ['Min ting'] });
+  assert.deepEqual(state.shopping, ['Balsam', 'custom:min ting']);
+});
+
+test('et eget punkt, der tilføjes til standardlisten, bevarer begge markeringer', () => {
+  const state = restoreState({
+    custom: ['  Balsam  '], checked: ['custom:balsam'],
+    shopping: ['custom:balsam', 'Balsam']
+  });
+
+  assert.deepEqual(state.custom, []);
+  assert.deepEqual(state.checked, ['Balsam']);
+  assert.deepEqual(state.shopping, ['Balsam']);
+});
+
+test('omdøbte standardpunkter bevarer gemte markeringer', () => {
+  const state = restoreState({ checked: ['Hårprodukter'], shopping: ['Hårprodukter'] });
+  assert.deepEqual(state.checked, ['Hårprodukter (hårvoks, saltvandsspray og hårlak)']);
+  assert.deepEqual(state.shopping, ['Hårprodukter (hårvoks, saltvandsspray og hårlak)']);
 });

@@ -1,61 +1,54 @@
-import { categories, plans, travelers } from './data.js';
+import { categories } from './data.js';
 
 export const STORAGE_KEY = 'pak-og-afsted-v1';
 
+const renamedItems = new Map([
+  ['Hårprodukter', 'Hårprodukter (hårvoks, saltvandsspray og hårlak)'],
+  ['Hårprodukter (f.eks. hårvoks)', 'Hårprodukter (hårvoks, saltvandsspray og hårlak)']
+]);
+
 export function defaultState() {
-  return { destination: '', duration: 'week', travelers: ['adult'], plans: [], checked: [], custom: [] };
+  return { checked: [], shopping: [], custom: [] };
 }
 
 export function normalizeName(value) {
   return value.trim().replace(/\s+/g, ' ').toLocaleLowerCase('da-DK');
 }
 
-export function parseItem(entry) {
-  const [name, tagString = ''] = entry.split('|');
-  return { id: name, name, tags: tagString ? tagString.split(',') : [] };
-}
-
-export const allItems = categories.flatMap(category => category.items.map(parseItem));
-
-const overnightItems = new Set([
-  'Nattøj', 'Tandbørste', 'Tandpasta', 'Shampoo', 'Balsam', 'Sæbe',
-  'Sengetøj', 'Sovepose', 'Liggeunderlag', 'Telt', 'Lagenpose',
-  'Babydyne og sengetøj', 'Rejseseng', 'Babyalarm'
-]);
-
-export function isRecommended(item, state) {
-  if (state.duration === 'day' && overnightItems.has(item.name)) return false;
-  return item.tags.length === 0 || item.tags.some(tag => state.travelers.includes(tag) || state.plans.includes(tag) || state.duration === tag);
-}
+export const allItems = categories.flatMap(category => category.items.map(name => ({ id: name, name })));
 
 export function restoreState(value) {
   const defaults = defaultState();
   if (!value || typeof value !== 'object' || Array.isArray(value)) return defaults;
-  const allowedTravelers = new Set(travelers.map(([id]) => id));
-  const allowedPlans = new Set(plans.map(([id]) => id));
   const asAllowed = (input, allowed, fallback) => Array.isArray(input)
     ? [...new Set(input.filter(item => typeof item === 'string' && allowed.has(item)))]
     : fallback;
-  const names = new Set(allItems.map(item => normalizeName(item.name)));
+  const builtInNames = new Map(allItems.map(item => [normalizeName(item.name), item.id]));
+  const names = new Set(builtInNames.keys());
+  const aliases = new Map(renamedItems);
   const custom = [];
   if (Array.isArray(value.custom)) {
     for (const raw of value.custom) {
       if (typeof raw !== 'string') continue;
       const name = raw.trim().replace(/\s+/g, ' ').slice(0, 100);
       const key = normalizeName(name);
-      if (key && !names.has(key)) {
+      if (builtInNames.has(key)) {
+        aliases.set(`custom:${key}`, builtInNames.get(key));
+      } else if (key && !names.has(key)) {
         names.add(key);
         custom.push(name);
       }
     }
   }
   const validIds = new Set([...allItems.map(item => item.id), ...custom.map(name => `custom:${normalizeName(name)}`)]);
+  const savedItems = input => asAllowed(
+    Array.isArray(input) ? input.map(id => aliases.get(id) || id) : input,
+    validIds,
+    []
+  );
   return {
-    destination: typeof value.destination === 'string' ? value.destination.slice(0, 100) : '',
-    duration: ['day', 'short', 'week', 'long'].includes(value.duration) ? value.duration : defaults.duration,
-    travelers: asAllowed(value.travelers, allowedTravelers, defaults.travelers),
-    plans: asAllowed(value.plans, allowedPlans, defaults.plans),
-    checked: asAllowed(value.checked, validIds, []),
+    checked: savedItems(value.checked),
+    shopping: savedItems(value.shopping),
     custom
   };
 }
@@ -63,24 +56,19 @@ export function restoreState(value) {
 export function getGroups(state) {
   return categories.map(category => {
     const items = category.id === 'custom'
-      ? state.custom.map(name => ({ id: `custom:${normalizeName(name)}`, name, tags: [] }))
-      : category.items.map(parseItem);
-    return {
-      ...category,
-      recommended: items.filter(item => isRecommended(item, state)),
-      other: items.filter(item => !isRecommended(item, state))
-    };
+      ? state.custom.map(name => ({ id: `custom:${normalizeName(name)}`, name }))
+      : category.items.map(name => ({ id: name, name }));
+    return { ...category, items };
   });
 }
 
 export function progress(state) {
-  const recommended = getGroups(state).flatMap(group => group.recommended);
+  const items = getGroups(state).flatMap(group => group.items);
   const checked = new Set(state.checked);
-  const completed = recommended.filter(item => checked.has(item.id)).length;
+  const completed = items.filter(item => checked.has(item.id)).length;
   return {
     completed,
-    total: recommended.length,
-    percent: recommended.length ? Math.round(completed / recommended.length * 100) : 0,
-    allChecked: checked.size
+    total: items.length,
+    percent: items.length ? Math.round(completed / items.length * 100) : 0
   };
 }
