@@ -9,7 +9,7 @@ const commonItems = [
   'Kopier af rejsedokumenter', 'MitID', 'Nøgler', 'Undertøj', 'Strømper', 'Nattøj',
   'T-shirts og toppe', 'Skjorter og bluser', 'Langærmet trøje', 'Bukser', 'Behagelige sko',
   'Toilettaske', 'Mundpleje', 'Shampoo', 'Balsam', 'Hårbørste eller kam',
-  'Barbergrej', 'Deodorant', 'Sæbe', 'Håndsprit', 'Solcreme', 'Ansigtspleje',
+  'Barbergrej', 'Deodorant', 'Deostick', 'Sæbe', 'Håndsprit', 'Solcreme', 'Ansigtspleje',
   'Bodylotion', 'Læbepomade', 'Menstruationsprodukter', 'Negleklipper og neglefil',
   'Kontaktlinser og rensevæske', 'Briller', 'Vådservietter', 'Lommetørklæder',
   'Personlig medicin', 'Recepter og medicindokumentation', 'Smertestillende',
@@ -193,7 +193,7 @@ export const exclusionFilters = [
   { id: 'sports', label: 'Sport og træning', items: [
     'Sportstøj', 'Træningssko', 'Sportsudstyr', 'Yogamåtte'
   ] },
-  { id: 'home-preparation', label: 'Inden afrejse', categories: ['home'] },
+  { id: 'home-preparation', label: 'Inden afrejse', categories: ['home'], items: ['Sæt autosvar på arbejdsmail'] },
   { id: 'winter', label: 'Vinter og kulde', items: [
     'Varmt undertøj', 'Varm trøje', 'Fleece', 'Rullekrave', 'Hue og handsker',
     'Tørklæde eller sjal', 'Halsedisse', 'Vinterstøvler', 'Flyverdragt til børn'
