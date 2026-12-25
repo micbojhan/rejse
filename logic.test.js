@@ -251,6 +251,26 @@ test('underkategorier fordeler alle kategoripunkter uden at ændre deres identit
   assert.deepEqual(getGroupSections(custom), [{ title: '', items: custom.items }]);
 });
 
+test('vinterkategorien samler eksisterende punkter uden at ændre valg eller tælle dem dobbelt', () => {
+  let state = setItemSuperImportant(defaultState(), 'Vinterjakke', true);
+  state = { ...state, checked: ['Vinterjakke'], shopping: ['Vinterjakke'] };
+  const restored = restoreState(JSON.parse(serializeState(state)));
+  assert.deepEqual(restored, state);
+  const groups = getGroups(restored);
+  const winter = groups.find(group => group.id === 'winter');
+  for (const id of ['Varmt undertøj', 'Varm trøje', 'Fleece', 'Vinterjakke', 'Dunjakke', 'Vinterstøvler', 'Hue', 'Handsker']) {
+    assert.ok(getGroupItems(winter).some(item => item.id === id), id);
+    assert.ok(getGroupItems(groups.find(group => group.id === 'clothes')).some(item => item.id === id), id);
+  }
+  assert.deepEqual(progress(restored), { completed: 1, total: 1, percent: 100 });
+  assert.deepEqual(getShoppingItems(restored).map(item => item.id), ['Vinterjakke']);
+  assert.ok(searchGroups(groups, 'vinterjakke').find(group => group.id === 'winter').items.some(item => item.id === 'Vinterjakke'));
+  const roots = groups.flatMap(group => group.items);
+  const relevant = getRelevantItems(['ski'], roots, ['winter']);
+  assert.ok(!relevant.has('Vinterjakke'));
+  assert.ok(relevant.has('Skiudstyr'));
+});
+
 test('underkategorier viser kun punkterne i den valgte filterdel og gemmer ingen ændringer', () => {
   const state = { ...defaultState(), selected: ['Løbesko'], checked: ['Løbesko'], shopping: ['Løbesko'], superImportant: ['Løbesko'] };
   const group = getGroups(state).find(entry => entry.id === 'clothes');

@@ -69,6 +69,11 @@ export const categorySections = {
     { title: 'Vandtæt og badeleg', items: ['Vandtæt pose', 'Vandtæt mobilcover', 'Vandtæt pung', 'Strandbold', 'Oppusteligt badeudstyr'] },
     { title: 'Bøger og læsning', items: ['Bog eller magasin', 'E-bogslæser'] }
   ],
+  winter: [
+    { title: 'Varmt tøj', items: ['Varmt undertøj', 'Varm trøje', 'Fleece', 'Rullekrave'] },
+    { title: 'Jakker og fodtøj', items: ['Vinterjakke', 'Dunjakke', 'Vinterstøvler'] },
+    { title: 'Hue, handsker og halstøj', items: ['Hue og handsker', 'Tørklæde eller sjal', 'Halsedisse'] }
+  ],
   family: [
     { title: 'Pusling og pleje', items: ['Puslegrej', 'Babybadekar', 'Babyolie', 'Lusekam', 'Næsesuger', 'Børnemundpleje', 'Børnenes medicin', 'Babyshampoo', 'Babysæbe'] },
     { title: 'Mad og amning', items: ['Sut', 'Sutteflasker', 'Drikkekop til børn', 'Babymad', 'Hagesmække', 'Børnebestik', 'Barnestol', 'Brystpumpe', 'Ammeslag'] },

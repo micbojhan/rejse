@@ -415,6 +415,10 @@ export const additionalCategoryItems = {
     'Strandkjole', 'Løs strandskjorte', 'Hawaiiskjorte', 'Hørskjorte', 'Shorts', 'Sandaler', 'Klipklapper',
     'Bog eller magasin', 'E-bogslæser'
   ],
+  winter: [
+    'Varmt undertøj', 'Varm trøje', 'Fleece', 'Rullekrave', 'Vinterjakke', 'Dunjakke',
+    'Vinterstøvler', 'Hue og handsker', 'Tørklæde eller sjal', 'Halsedisse'
+  ],
   outdoor: [
     'Løbetøj', 'Løbeur / sportsur', 'Regntøj', 'Solhat eller kasket', 'Førstehjælpssæt', 'Insektmiddel',
     'Vandresko', 'Vandresandaler', 'Vandrebukser', 'Vandrestrømper', 'Solcreme',
@@ -552,6 +556,7 @@ export const categories = [
     'Strandbold', 'Oppusteligt badeudstyr', 'UV-trøje til voksne',
     'Håndklædekort til hotellet', 'Vandtæt pung'
   ]},
+  { id: 'winter', title: 'Vinter & kulde', icon: '❄', items: [] },
   { id: 'family', title: 'Børn & baby', icon: '☻', items: [
     'Puslegrej', 'Babybadekar', 'Babyolie', 'Lusekam', 'Næsesuger',
     'Børnemundpleje', 'Børnenes medicin',
