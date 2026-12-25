@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { additionalCategoryItems, additionalSubItems, categories, csvPreset, defaultImportantItems, handwrittenPreset, importantItems, itemMarkers, personalPreset, personalSuperImportantPreset, subItems } from './data.js';
 import { categorySections } from './categorySections.js';
 import { csvColumnFilters } from './csvLists.js';
-import { allItems, defaultState, getGroupItems, getGroupSections, getGroups, getShoppingItems, normalizeName, progress, restoreState, restoreWithCsvPreset, restoreWithHandwrittenPreset, restoreWithPhotoPreset, restoreWithSuperImportantMigration, searchGroups, serializeState, setItemSelected, setItemSuperImportant } from './logic.js';
+import { allItems, defaultState, getGroupItems, getGroupSections, getGroups, getShoppingItems, normalizeName, progress, restoreState, restoreWithCsvPreset, restoreWithHandwrittenPreset, restoreWithPhotoPreset, restoreWithSuperImportantMigration, searchGroups, serializeState, setItemBag, setItemQuantity, setItemSelected, setItemSuperImportant } from './logic.js';
 import { exclusionFilters, focusFilters, getExcludedItems, getFilterCounts, getItemsForRelevance, getRelevantItems, isItemRelevant, personFilters, topicFilters, travelFilters } from './travelFilters.js';
 
 test('rejsefiltre kan kombineres og fremhæver kun kendte, relevante punkter', () => {
@@ -154,6 +154,7 @@ test('korttyper og valutaer kan vælges hver for sig under betaling', () => {
     custom: ['Visakort']
   });
   assert.deepEqual(state, {
+    ...defaultState(),
     selected: ['Betalingskort', 'Visakort'], superImportant: ['Visakort'],
     checked: ['Betalingskort', 'Visakort'], shopping: ['Visakort'], custom: []
   });
@@ -619,6 +620,7 @@ test('produkttyper fra billederne er grupperet og bevarer valg på tværs', () =
   };
   const state = restoreState(previous);
   assert.deepEqual(state, {
+    ...defaultState(),
     selected: ['Balsam', 'Balsamspray', 'Shampoo og badesæbe 2-i-1'],
     superImportant: ['Balsamspray'], checked: ['Balsamspray'],
     shopping: ['Balsamspray', 'Shampoo og badesæbe 2-i-1'], custom: []
@@ -1009,7 +1011,7 @@ test('duftprodukter grupperes uden at ændre eksisterende markeringer', () => {
     superImportant: ['Parfume'], checked: ['Deodorant'], shopping: ['Aftershave'], custom: []
   };
   const state = restoreState(JSON.parse(serializeState(previous)));
-  assert.deepEqual(state, previous);
+  assert.deepEqual(state, { ...defaultState(), ...previous });
   const groups = getGroups(state);
   const roots = groups.flatMap(group => group.items);
   const fragrance = roots.find(item => item.id === 'Duft og deodorant');
@@ -1027,7 +1029,7 @@ test('beslægtede ting og arbejdspunkter samles uden at ændre gemte valg', () =
     shopping: ['Internationalt kørekort', 'Mobiloplader'], custom: []
   };
   const state = restoreState(JSON.parse(serializeState(previous)));
-  assert.deepEqual(state, previous);
+  assert.deepEqual(state, { ...defaultState(), ...previous });
   const groups = getGroups(state);
   const roots = groups.flatMap(group => group.items);
   for (const [parent, children] of [
@@ -1062,7 +1064,7 @@ test('undertøj og relateret udstyr ligger i relevante grupper og bevarer marker
     shopping: ['Oplader til babyalarm', 'Vaskemiddel til tøj'], custom: []
   };
   const state = restoreState(JSON.parse(serializeState(previous)));
-  assert.deepEqual(state, previous);
+  assert.deepEqual(state, { ...defaultState(), ...previous });
   const groups = getGroups(state);
   for (const [category, parent, children] of [
     ['clothes', 'Undertøj', ['Undertrøjer', 'Indershorts', 'Varmt undertøj', 'Svedtransporterende undertøj']],
@@ -1175,6 +1177,7 @@ test('gamle rejsevalg fjernes uden at miste gemte punkter', () => {
     custom: ['  Egen  ting ', 'egen ting', 'Pas', '', 42]
   });
   assert.deepEqual(state, {
+    ...defaultState(),
     selected: ['Pas', 'custom:egen ting', 'Bleer'],
     superImportant: [],
     checked: ['Pas', 'custom:egen ting'],
@@ -1237,4 +1240,132 @@ test('omdøbte standardpunkter bevarer gemte markeringer', () => {
   const state = restoreState({ checked: ['Hårprodukter'], shopping: ['Hårprodukter'] });
   assert.deepEqual(state.checked, ['Hårprodukter (hårvoks, saltvandsspray og hårlak)']);
   assert.deepEqual(state.shopping, ['Hårprodukter (hårvoks, saltvandsspray og hårlak)']);
+});
+
+test('antal og tasker gemmes for hovedpunkter, underpunkter og egne ting', () => {
+  let state = { ...defaultState(), custom: ['Min ting'] };
+  for (const [id, quantity, bag] of [
+    ['Pas', 2, 'hand-luggage'],
+    ['Barbermaskine', 999, 'suitcase'],
+    ['custom:min ting', 3, 'shoulder-bag']
+  ]) {
+    state = setItemQuantity(state, id, quantity);
+    state = setItemBag(state, id, bag);
+  }
+  assert.deepEqual(state.quantities, { Pas: 2, Barbermaskine: 999, 'custom:min ting': 3 });
+  assert.deepEqual(state.bags, { Pas: 'hand-luggage', Barbermaskine: 'suitcase', 'custom:min ting': 'shoulder-bag' });
+  assert.deepEqual(restoreState(JSON.parse(serializeState(state))), state);
+  assert.deepEqual(restoreWithPhotoPreset(JSON.parse(serializeState(state))), state);
+});
+
+test('standardantal og ingen taske fjerner kun punktets egen mapværdi', () => {
+  const state = {
+    ...defaultState(), quantities: { Pas: 2, Balsam: 4 }, bags: { Pas: 'hand-luggage', Balsam: 'suitcase' }
+  };
+  const original = structuredClone(state);
+  const resetQuantity = setItemQuantity(state, 'Pas', 1);
+  assert.deepEqual(resetQuantity.quantities, { Balsam: 4 });
+  assert.equal(resetQuantity.bags, state.bags);
+  for (const noBag of [null, undefined, '']) {
+    const resetBag = setItemBag(resetQuantity, 'Pas', noBag);
+    assert.deepEqual(resetBag.bags, { Balsam: 'suitcase' });
+    assert.equal(resetBag.quantities, resetQuantity.quantities);
+    assert.deepEqual(restoreState(JSON.parse(serializeState(resetBag))), resetBag);
+  }
+  assert.deepEqual(state, original);
+});
+
+test('helpers afviser ugyldige værdier og IDer uden at ændre eksisterende metadata', () => {
+  const state = { ...defaultState(), quantities: { Pas: 2 }, bags: { Pas: 'suitcase' } };
+  const original = structuredClone(state);
+  for (const invalid of [0, -1, 1000, 1.5, NaN, Infinity, '2', true, null, undefined, {}, []]) {
+    assert.throws(() => setItemQuantity(state, 'Pas', invalid), {
+      name: 'RangeError', message: 'Antal skal være et heltal mellem 1 og 999.'
+    });
+  }
+  for (const invalid of ['backpack', 'Suitcase', 1, false, {}, []]) {
+    assert.throws(() => setItemBag(state, 'Pas', invalid), {
+      name: 'TypeError', message: 'Ugyldig taske.'
+    });
+  }
+  for (const id of ['unknown', 'custom:ukendt', '', null, 42, '__proto__']) {
+    assert.throws(() => setItemQuantity(state, id, 2), {
+      name: 'TypeError', message: 'Ukendt pakkepunkt.'
+    });
+    assert.throws(() => setItemBag(state, id, 'suitcase'), {
+      name: 'TypeError', message: 'Ukendt pakkepunkt.'
+    });
+  }
+  assert.deepEqual(state, original);
+  const legacy = { selected: [], superImportant: [], checked: [], shopping: [], custom: [] };
+  assert.deepEqual(setItemQuantity(legacy, 'Pas', 2).quantities, { Pas: 2 });
+  assert.deepEqual(setItemBag(legacy, 'Pas', 'suitcase').bags, { Pas: 'suitcase' });
+});
+
+test('gendannelse validerer mapform, IDer og værdier uden konvertering', () => {
+  for (const input of [null, undefined, [], [['Pas', 2]], 'Pas', 2, true]) {
+    const state = restoreState({ quantities: input, bags: input });
+    assert.deepEqual(state.quantities, {});
+    assert.deepEqual(state.bags, {});
+  }
+  for (const quantity of [0, -2, 1000, 2.5, NaN, Infinity, '2', true, null, {}, []]) {
+    assert.deepEqual(restoreState({ quantities: { Pas: quantity } }).quantities, {});
+  }
+  for (const bag of ['backpack', '', null, undefined, true, 2, {}, []]) {
+    assert.deepEqual(restoreState({ bags: { Pas: bag } }).bags, {});
+  }
+  const state = restoreState({
+    selected: [],
+    quantities: { Pas: 1, Balsam: 999, Bleer: 2, unknown: 2, 'custom:ukendt': 3 },
+    bags: { Pas: 'hand-luggage', Balsam: 'suitcase', Bleer: 'shoulder-bag', unknown: 'suitcase' }
+  });
+  assert.deepEqual(state.quantities, { Balsam: 999, Bleer: 2 });
+  assert.deepEqual(state.bags, { Pas: 'hand-luggage', Balsam: 'suitcase', Bleer: 'shoulder-bag' });
+  assert.deepEqual(state.selected, []);
+  assert.deepEqual(restoreState({ checked: ['Pas'] }).quantities, {});
+  assert.deepEqual(restoreWithPhotoPreset(null).bags, {});
+});
+
+test('antal og tasker migrerer egne og omdøbte IDer med kanoniske værdier som prioritet', () => {
+  const saved = {
+    custom: ['  Balsam  ', 'Min ting'],
+    quantities: { 'custom:balsam': 3, 'custom:min ting': 4, Sportsur: 2 },
+    bags: { 'custom:balsam': 'suitcase', 'custom:min ting': 'shoulder-bag', Sportsur: 'hand-luggage' }
+  };
+  const original = structuredClone(saved);
+  const state = restoreState(saved);
+  assert.deepEqual(state.custom, ['Min ting']);
+  assert.deepEqual(state.quantities, { Balsam: 3, 'custom:min ting': 4, 'Løbeur / sportsur': 2 });
+  assert.deepEqual(state.bags, { Balsam: 'suitcase', 'custom:min ting': 'shoulder-bag', 'Løbeur / sportsur': 'hand-luggage' });
+  assert.deepEqual(restoreState(JSON.parse(serializeState(state))), state);
+  for (const quantities of [
+    { Balsam: 1, 'custom:balsam': 3 },
+    { 'custom:balsam': 3, Balsam: 1 }
+  ]) {
+    const restored = restoreState({ ...saved, quantities, bags: { Balsam: 'hand-luggage', 'custom:balsam': 'suitcase' } });
+    assert.deepEqual(restored.quantities, {});
+    assert.deepEqual(restored.bags.Balsam, 'hand-luggage');
+  }
+  assert.deepEqual(saved, original);
+});
+
+test('antal og tasker er uafhængige af valg, pakning, indkøb og fremgang', () => {
+  const state = {
+    ...defaultState(), selected: ['Pas'], superImportant: ['Pas'],
+    checked: ['Pas'], shopping: ['Pas']
+  };
+  const original = structuredClone(state);
+  const updated = setItemBag(setItemQuantity(state, 'Pas', 999), 'Pas', 'suitcase');
+  for (const field of ['selected', 'superImportant', 'checked', 'shopping', 'custom']) {
+    assert.equal(updated[field], state[field]);
+  }
+  assert.deepEqual(progress(updated), progress(state));
+  assert.deepEqual(getShoppingItems(updated), getShoppingItems(state));
+  assert.deepEqual(getGroups(updated), getGroups(state));
+  const deselected = setItemSelected(updated, 'Pas', false);
+  const important = setItemSuperImportant(deselected, 'Balsam', true);
+  assert.equal(important.quantities, updated.quantities);
+  assert.equal(important.bags, updated.bags);
+  assert.deepEqual(restoreState(JSON.parse(serializeState(deselected))), deselected);
+  assert.deepEqual(state, original);
 });

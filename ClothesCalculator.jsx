@@ -1,66 +1,25 @@
-import { useEffect, useState } from 'react';
-import { CLOTHES_STORAGE_KEY, MAX_TRIP_DAYS, addDays, calculateClothes, clothingTypes, createClothesPlan, daysBetween, isClothesPlan } from './clothesCalculator.js';
+import { MAX_TRIP_DAYS, addDays, calculateClothes, clothingTypes, daysBetween } from './clothesCalculator.js';
 
 const dateFormatter = new Intl.DateTimeFormat('da-DK', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
 
-function loadPlan() {
-  try {
-    const saved = localStorage.getItem(CLOTHES_STORAGE_KEY);
-    if (!saved) return { plan: createClothesPlan(), error: false };
-    const plan = JSON.parse(saved);
-    if (!isClothesPlan(plan)) {
-      throw new Error('Ugyldige indstillinger til tøjberegneren');
-    }
-    return { plan, error: false };
-  } catch (error) {
-    console.error('Kunne ikke indlæse tøjberegneren:', error);
-    return { plan: createClothesPlan(), error: true };
-  }
-}
-
-export default function ClothesCalculator() {
-  const [initial] = useState(loadPlan);
-  const [plan, setPlan] = useState(initial.plan);
-  const [storageError, setStorageError] = useState(initial.error);
+export default function ClothesCalculator({ plan, onChange, onApplyToPacking }) {
   const calculation = calculateClothes(plan);
-
-  useEffect(() => {
-    function handleStorage(event) {
-      if (event.key !== CLOTHES_STORAGE_KEY) return;
-      const next = loadPlan();
-      setPlan(next.plan);
-      setStorageError(next.error);
-    }
-    window.addEventListener('storage', handleStorage);
-    return () => window.removeEventListener('storage', handleStorage);
-  }, []);
-
-  function updatePlan(next) {
-    setPlan(next);
-    try {
-      localStorage.setItem(CLOTHES_STORAGE_KEY, JSON.stringify(next));
-      setStorageError(false);
-    } catch (error) {
-      console.error('Kunne ikke gemme tøjberegneren:', error);
-      setStorageError(true);
-    }
-  }
 
   function setStart(start) {
     const days = Number(plan.days);
     const end = plan.days && Number.isInteger(days) && days >= 1 && days <= MAX_TRIP_DAYS ? addDays(start, days - 1) : '';
-    updatePlan({ ...plan, start, end });
+    onChange({ ...plan, start, end });
   }
 
   function setEnd(end) {
     const days = daysBetween(plan.start, end);
-    updatePlan({ ...plan, end, days: days === null ? '' : String(days) });
+    onChange({ ...plan, end, days: days === null ? '' : String(days) });
   }
 
   function setDays(value) {
     const days = Number(value);
     const end = value && Number.isInteger(days) && days >= 1 && days <= MAX_TRIP_DAYS ? addDays(plan.start, days - 1) : '';
-    updatePlan({ ...plan, days: value, end });
+    onChange({ ...plan, days: value, end });
   }
 
   return (
@@ -72,7 +31,6 @@ export default function ClothesCalculator() {
             <p className="muted">Se, hvor meget almindeligt tøj du skal bruge, og hvornår du skifter.</p>
           </div>
         </div>
-        {storageError && <p className="storage-message" role="alert">Tøjberegnerens indstillinger kunne ikke indlæses eller gemmes i browseren.</p>}
         <section className="category-card clothes-panel" aria-labelledby="clothes-trip-heading">
           <div className="category-heading">
             <span className="category-icon" aria-hidden="true">▤</span>
@@ -95,7 +53,7 @@ export default function ClothesCalculator() {
           <div className="clothes-panel-body">
             <p>Tilføj ekstra tøj til f.eks. løbeture eller uheld. Ekstra tøj er reserve og fordeles ikke på bestemte dage.</p>
             <label className="item-label clothes-checkbox">
-              <input type="checkbox" checked={plan.noSocks} onChange={event => updatePlan({ ...plan, noSocks: event.target.checked })} />
+              <input type="checkbox" checked={plan.noSocks} onChange={event => onChange({ ...plan, noSocks: event.target.checked })} />
               <span className="checkmark" aria-hidden="true"></span>
               <span>Jeg bruger ikke sokker på rejsen</span>
             </label>
@@ -103,8 +61,8 @@ export default function ClothesCalculator() {
               {clothingTypes.map(type => (
                 <fieldset key={type.id} disabled={type.id === 'socks' && plan.noSocks}>
                   <legend>{type.label}</legend>
-                  <label>Skift hver <span><input aria-label={`${type.label}: skift hver antal dage`} type="number" min="1" max={MAX_TRIP_DAYS} step="1" value={plan.intervals[type.id]} onChange={event => updatePlan({ ...plan, intervals: { ...plan.intervals, [type.id]: event.target.value } })} /> dag(e)</span></label>
-                  <label>Ekstra <input aria-label={`${type.label}: ekstra antal`} type="number" min="0" max={MAX_TRIP_DAYS} step="1" value={plan.extras[type.id]} onChange={event => updatePlan({ ...plan, extras: { ...plan.extras, [type.id]: event.target.value } })} /></label>
+                  <label>Skift hver <span><input aria-label={`${type.label}: skift hver antal dage`} type="number" min="1" max={MAX_TRIP_DAYS} step="1" value={plan.intervals[type.id]} onChange={event => onChange({ ...plan, intervals: { ...plan.intervals, [type.id]: event.target.value } })} /> dag(e)</span></label>
+                  <label>Ekstra <input aria-label={`${type.label}: ekstra antal`} type="number" min="0" max={MAX_TRIP_DAYS} step="1" value={plan.extras[type.id]} onChange={event => onChange({ ...plan, extras: { ...plan.extras, [type.id]: event.target.value } })} /></label>
                 </fieldset>
               ))}
             </div>
@@ -125,6 +83,8 @@ export default function ClothesCalculator() {
                     return <div key={type.id}><strong>{total.base + total.extra}</strong><span>{type.label}</span><small>{total.base} til dagene + {total.extra} ekstra</small></div>;
                   })}
                 </div>
+                <p className="clothes-transfer-note">Overfør antallene til underbukser, strømper, T-shirts og bukser på denne rejses pakkeliste. Punkterne tilføjes, og deres eksisterende antal erstattes. Antal på 0 overføres ikke.</p>
+                <button type="button" className="print-button" onClick={() => onApplyToPacking(calculation.totals)}>Overfør antal til pakkelisten</button>
               </div>
             </section>
             <section className="category-card clothes-panel" aria-labelledby="clothes-calendar-heading">

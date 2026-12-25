@@ -20,6 +20,7 @@ test('eksportfilens navn indeholder lokal dato og klokkeslæt', () => {
 
 test('JSON-sikkerhedskopi bevarer alle valg, egne punkter og tøjberegneren', () => {
   const list = {
+    ...defaultState(),
     selected: ['Pas', 'custom:min ting'], superImportant: ['custom:min ting'],
     checked: ['Pas', 'Balsam'], shopping: ['Balsam'], custom: ['Min ting']
   };
@@ -53,12 +54,14 @@ test('ældre sikkerhedskopier bevarer egne bogvalg, som nu findes på bruttolist
   };
   const restored = readBackup(JSON.stringify(backup));
   assert.deepEqual(restored.packingList, {
+    ...defaultState(),
     selected: ['Guidebog', 'Skønlitterær bog', 'custom:egen ting'],
     superImportant: ['Skønlitterær bog'],
     checked: ['Skønlitterær bog'],
     shopping: ['Skønlitterær bog'],
     custom: ['Egen ting']
   });
+
   assert.equal(restored.clothesCalculator.noSocks, true);
   for (const changes of [
     { checked: ['custom:skønlitterær bog', 'ukendt'] },
@@ -69,6 +72,18 @@ test('ældre sikkerhedskopier bevarer egne bogvalg, som nu findes på bruttolist
   ]) {
     const invalid = { ...backup, packingList: { ...backup.packingList, ...changes } };
     assert.throws(() => readBackup(JSON.stringify(invalid)), /ukendte/);
+  }
+});
+
+test('antal og taske bevares i sikkerhedskopien, og ugyldige værdier afvises', () => {
+  const list = { ...defaultState(), selected: ['Pas'], quantities: { Pas: 2 }, bags: { Pas: 'hand-luggage' } };
+  const backup = JSON.parse(createBackup(list, storage()));
+  assert.deepEqual(readBackup(JSON.stringify(backup)).packingList, list);
+  for (const change of [
+    { quantities: { Pas: 0 } }, { quantities: { Pas: 1000 } },
+    { quantities: { Ukendt: 2 } }, { bags: { Pas: 'ukendt' } }, { bags: [] }
+  ]) {
+    assert.throws(() => readBackup(JSON.stringify({ ...backup, packingList: { ...list, ...change } })), /ukendte/);
   }
 });
 

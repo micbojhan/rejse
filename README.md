@@ -2,9 +2,17 @@
 
 En selvstændig pakkeliste bygget med React og Vite. Den eksisterende `pakke-vue`-mappe bruges ikke.
 
-Installér med `npm install`, start med `npm run dev`, og åbn `http://localhost:8000`. Siden gemmer automatisk valgte og pakkede ting, indkøb og egne punkter i browserens localStorage. Nulstil alt rydder også egne punkter og indkøbslisten. Data bliver i den pågældende browser og deles ikke mellem enheder. Brug samme adresse og port som tidligere for at beholde eksisterende valg: browserens localStorage er knyttet til adressen.
+Installér med `npm install`, start med `npm run dev`, og åbn `http://localhost:8000`. Siden gemmer automatisk rejser, valgte og pakkede ting, antal, tasker, indkøb og egne punkter i browserens localStorage. “Nulstil alt” rydder pakkelisten for den aktive rejse, inklusive egne punkter og indkøbslisten, men ikke andre rejser eller tøjberegneren. Data bliver i den pågældende browser og deles ikke mellem enheder. Brug samme adresse og port som tidligere for at beholde eksisterende valg: browserens localStorage er knyttet til adressen.
+
+Under “Mine rejser” kan du oprette, vælge, omdøbe og slette rejser. Hver rejse har sin egen pakkeliste, sine egne antal og tasker samt egne indstillinger til tøjberegneren. Nye rejser starter med en tom pakkeliste. Ved opgradering flyttes den tidligere pakkeliste og tøjberegner til “Min rejse”; de oprindelige data slettes ikke.
+
+Ændringer fra andre faner indlæses automatisk. Hvis en fane forsøger at gemme ud fra en forældet version, afvises ændringen med en besked i stedet for at overskrive de nyere data.
+
+Den byggede side kan åbnes uden internet, når den først er besøgt online, og offline-filerne er installeret i browseren. Det kræver HTTPS eller localhost. Opdateringer bliver aktive, når de gamle faner med siden er lukket; browseren kan fjerne offline-data, hvis dens lager ryddes. Udviklingsserveren tilbyder ikke offline-adgang.
 
 Vælg de relevante ting i bruttolisten. De vises derefter på “Vigtigt for mig”, hvor de kan markeres som pakket eller “Skal skaffes”. Fremgangen tæller kun valgte ting. Knappen “Skaffet” fjerner et punkt fra indkøbslisten uden at ændre, om det er pakket. Et fravalgt punkts pakke- og indkøbsmarkering gemmes og kommer frem igen, hvis punktet vælges på ny.
+
+For hvert valgt punkt kan du angive et antal fra 1 til 999 og vælge håndbagage, kuffert eller skuldertaske. Antal og taske følger punktet, også når det vises flere steder, og medtages på print. Pakkemarkeringen gælder hele punktet, ikke enkelte dele af antallet.
 
 På “Vigtigt for mig” kan du rydde alle pakkemarkeringer, rydde skaffelisten eller fjerne alle valgte ting efter bekræftelse. De to første rydder også markeringer på ting, der ikke er valgt lige nu. Fjernes alle valgte ting, fjernes deres hjerter også, mens pakkemarkeringer, skaffemarkeringer og egne ting bevares. Handlingerne gælder hele listen, også ved søgning.
 
@@ -16,9 +24,9 @@ Under “Emner” kan de samme emner som i de negative filtre også vælges posi
 
 Tryk på hjertet i bruttolisten for at gøre et punkt supervigtigt. Det tilføjes samtidig til “Vigtigt for mig”, hvor hjertet også vises og kommer med på print. Fjernes hjertet, er punktet stadig valgt; fravælges punktet helt, fjernes hjertet. Hjerter gemmes i browseren og ryddes ved nulstilling.
 
-“Tøjberegner” har sin egen side i navigationen. Vælg første og sidste rejsedag eller angiv antal dage; begge datoer tæller med, og perioden kan være op til 366 dage. Justér skifteinterval og ekstra antal for underbukser, sokker, T-shirts og bukser, eller slå sokker fra. Kalenderens numre viser, hvornår et stykke genbruges; ekstra tøj er reserve og vises kun i totalsummen. Beregningen antager ingen tøjvask og inkluderer eventuelt tøj, man har på ved afrejse. Indstillingerne gemmes separat i browseren og ændrer ikke pakkelisten.
+“Tøjberegner” har sin egen side i navigationen. Vælg første og sidste rejsedag eller angiv antal dage; begge datoer tæller med, og perioden kan være op til 366 dage. Justér skifteinterval og ekstra antal for underbukser, sokker, T-shirts og bukser, eller slå sokker fra. Kalenderens numre viser, hvornår et stykke genbruges; ekstra tøj er reserve og vises kun i totalsummen. Beregningen antager ingen tøjvask og inkluderer eventuelt tøj, man har på ved afrejse. Indstillingerne gemmes for den aktive rejse. Knappen “Overfør antal til pakkelisten” tilføjer de relevante punkter og erstatter deres antal med beregningens forslag; nul overføres ikke.
 
-“Eksportér JSON” på pakkelisten downloader en sikkerhedskopi med vigtige og supervigtige valg, pakkede ting, indkøbsmarkeringer, egne punkter og tøjberegnerens indstillinger. Filnavnet indeholder den lokale dato og det lokale klokkeslæt for eksporten. “Importér JSON” indlæser en sådan fil og erstatter efter bekræftelse de nuværende data i browseren. Kontrollér filen før deling: den indeholder dine personlige valg. Ugyldige eller inkompatible filer afvises; aktive visningsfiltre gemmes ikke.
+“Eksportér JSON” downloader en sikkerhedskopi af alle rejser, herunder vigtige og supervigtige valg, pakkede ting, antal, tasker, indkøbsmarkeringer, egne punkter og tøjberegnere. Filnavnet indeholder den lokale dato og det lokale klokkeslæt for eksporten. “Importér JSON” erstatter efter bekræftelse alle rejser med dem i filen. En ældre sikkerhedskopi med én pakkeliste erstatter kun den aktive rejses pakkeliste og tøjberegner. Kontrollér filen før deling: den indeholder dine personlige valg. Ugyldige eller inkompatible filer afvises; aktive visningsfiltre gemmes ikke.
 
 Hvis et tidligere eget punkt senere er blevet et fast punkt med samme navn, bevares dets markeringer ved import og flyttes til det faste punkt.
 

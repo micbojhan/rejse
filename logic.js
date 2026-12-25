@@ -11,7 +11,35 @@ const renamedItems = new Map([
 ]);
 
 export function defaultState() {
-  return { selected: [], superImportant: [], checked: [], shopping: [], custom: [] };
+  return { selected: [], superImportant: [], checked: [], shopping: [], custom: [], quantities: {}, bags: {} };
+}
+
+const isQuantity = value => Number.isInteger(value) && value >= 1 && value <= 999;
+const isBag = value => ['hand-luggage', 'suitcase', 'shoulder-bag'].includes(value);
+
+function isKnownItem(state, id) {
+  return typeof id === 'string' && (allItems.some(item => item.id === id)
+    || (state.custom || []).some(name => id === `custom:${normalizeName(name)}`));
+}
+
+// Quantity 1 and no bag are implicit; setters reject invalid inputs explicitly.
+export function setItemQuantity(state, id, quantity) {
+  if (!isKnownItem(state, id)) throw new TypeError('Ukendt pakkepunkt.');
+  if (!isQuantity(quantity)) throw new RangeError('Antal skal være et heltal mellem 1 og 999.');
+  const quantities = { ...state.quantities };
+  if (quantity === 1) delete quantities[id];
+  else quantities[id] = quantity;
+  return { ...state, quantities };
+}
+
+export function setItemBag(state, id, bag) {
+  const clear = bag === null || bag === undefined || bag === '';
+  if (!isKnownItem(state, id)) throw new TypeError('Ukendt pakkepunkt.');
+  if (!clear && !isBag(bag)) throw new TypeError('Ugyldig taske.');
+  const bags = { ...state.bags };
+  if (clear) delete bags[id];
+  else bags[id] = bag;
+  return { ...state, bags };
 }
 
 export function setItemSelected(state, id, selected) {
@@ -132,12 +160,24 @@ export function restoreState(value) {
     : [...new Set([...checked, ...shopping, ...previousCustomIds])];
   const selectedIds = new Set(selected);
   const superImportant = savedItems(value.superImportant).filter(id => selectedIds.has(id));
+  const savedMap = (input, isValid, isDefault = () => false) => {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) return {};
+    const entries = Object.entries(input).filter(([id, entry]) =>
+      validIds.has(aliases.get(id) || id) && isValid(entry));
+    // An explicit canonical ID takes precedence over its migrated aliases.
+    const migrated = new Map(entries.filter(([id]) => aliases.has(id))
+      .map(([id, entry]) => [aliases.get(id), entry]));
+    for (const [id, entry] of entries.filter(([id]) => !aliases.has(id))) migrated.set(id, entry);
+    return Object.fromEntries([...migrated].filter(([, entry]) => !isDefault(entry)));
+  };
   return {
     selected,
     superImportant,
     checked,
     shopping,
-    custom
+    custom,
+    quantities: savedMap(value.quantities, isQuantity, quantity => quantity === 1),
+    bags: savedMap(value.bags, isBag)
   };
 }
 
