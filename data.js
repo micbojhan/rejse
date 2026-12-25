@@ -482,7 +482,7 @@ export const itemMarkers = {
 };
 
 export const categories = [
-  { id: 'documents', title: 'Dokumenter & penge', icon: '▤', items: [
+  { id: 'documents', title: 'Dokumenter & penge', icon: '🛂', items: [
     'Pas', 'ID-kort', 'Visum og indrejsetilladelse', 'Kørekort',
     'Studiekort', 'MitID', 'Kopier af rejsedokumenter', 'Pasfotos',
     'Billetter og reservationer', 'Rejseplan',
@@ -490,11 +490,11 @@ export const categories = [
     'Betaling og valuta', 'Pung eller pengebælte', 'Kontaktoplysninger',
     'Kort og rejseguide', 'Nøgler'
   ]},
-  { id: 'work', title: 'Arbejde & forretning', icon: '▤', items: [
+  { id: 'work', title: 'Arbejde & forretning', icon: '💼', items: [
     'Visitkort', 'Adgangskort til arbejde', 'Firmabetalingskort',
     'Præsentationsmateriale', 'Sæt autosvar på arbejdsmail'
   ]},
-  { id: 'clothes', title: 'Tøj & sko', icon: '♧', items: [
+  { id: 'clothes', title: 'Tøj & sko', icon: '👕', items: [
     'Undertøj', 'Strømper', 'Nattøj',
     'T-shirts og toppe', 'Skjorter og bluser', 'Trøjer og fleece', 'Bukser', 'Shorts', 'Kjole eller nederdel',
     'Pænt tøj', 'Jakkesæt', 'Slips', 'Bælte', 'Tøj der dækker skuldre og knæ',
@@ -505,7 +505,7 @@ export const categories = [
     'Skihandsker', 'Skihue', 'Skihjelm', 'Skibriller',
     'Badetøj', 'Strandkjole', 'Sko og sandaler'
   ]},
-  { id: 'toiletries', title: 'Toilettaske', icon: '✳', items: [
+  { id: 'toiletries', title: 'Toilettaske', icon: '🧴', items: [
     'Toilettaske', 'Mundpleje',
     'Shampoo', 'Balsam', 'Hårbørste eller kam', 'Hårtilbehør',
     'Hårprodukter (hårvoks, saltvandsspray og hårlak)',     'Hårtørrer eller glattejern',
@@ -517,7 +517,7 @@ export const categories = [
     'Håndsprit', 'Vådservietter', 'Lommetørklæder', 'Solcreme', 'Aftersun',
     'Rejseflasker og beholdere', 'Sæbeetui'
   ]},
-  { id: 'health', title: 'Medicin & førstehjælp', icon: '✚', items: [
+  { id: 'health', title: 'Medicin & førstehjælp', icon: '🩹', items: [
     'Personlig medicin', 'Medicinliste', 'Medicinæske', 'Recepter og medicindokumentation', 'Håndkøbsmedicin', 'Smertestillende',
     'Førstehjælpssæt', 'Lokalbedøvende middel', 'Allergimedicin', 'Næsespray',
     'Medicin mod diarré', 'Håndkøbsmedicin til maven', 'Væskeerstatning',
@@ -527,7 +527,7 @@ export const categories = [
     'Nikotinerstatning', 'Prævention', 'Mundbind', 'Medicin mod højdesyge',
     'Personlig sovemedicin', 'Øjenskyllevæske'
   ]},
-  { id: 'electronics', title: 'Elektronik', icon: 'ϟ', items: [
+  { id: 'electronics', title: 'Elektronik', icon: '🔌', items: [
     'Mobiltelefon', 'Computer eller tablet og oplader', 'E-bogslæser',
     'Høretelefoner', 'Små højttalere', 'MP3-afspiller',
     'Kamera og oplader', 'Fotoudstyr', 'Hukommelseskort', 'USB-stik',
@@ -536,7 +536,7 @@ export const categories = [
     'Hukommelseskortlæser',
     'Ekstern SSD', 'Mobilt hotspot', 'Drone', 'Selfiestang'
   ]},
-  { id: 'handbag', title: 'På rejsen', icon: '▣', items: [
+  { id: 'handbag', title: 'På rejsen', icon: '🧳', items: [
     'Kuffert eller rejsetaske', 'Lille rygsæk', 'Bagagetilbehør',
     'Bæltetaske', 'Håndtaske', 'Lille skuldertaske (crossbody)', 'Computertaske', 'Foldbar indkøbstaske', 'Genlukkelig pose til væsker', 'Køletaske', 'Tøjvask på rejsen',
     'Drikkeflaske', 'Genanvendeligt krus', 'Vand til rejsen', 'Juice', 'Snacks',
@@ -549,15 +549,15 @@ export const categories = [
     'Rejselås til dør', 'Døralarm', 'Sikkerhedsnåle', 'Rejsedamper',
     'Mobilholder til flysæde', 'Varmeplaster'
   ]},
-  { id: 'beach', title: 'Strand & vand', icon: '☼', items: [
+  { id: 'beach', title: 'Strand & vand', icon: '🏖️', items: [
     'Badehåndklæde', 'Solstol og strandplads', 'Strandtaske', 'Svømmeudstyr',
     'Snorkel og dykkermaske', 'Badesko',
     'Vandtæt pose', 'Dykkerudstyr og logbog', 'Sarong', 'Vandtæt mobilcover',
     'Strandbold', 'Oppusteligt badeudstyr', 'UV-trøje til voksne',
     'Håndklædekort til hotellet', 'Vandtæt pung'
   ]},
-  { id: 'winter', title: 'Vinter & kulde', icon: '❄', items: [] },
-  { id: 'family', title: 'Børn & baby', icon: '☻', items: [
+  { id: 'winter', title: 'Vinter & kulde', icon: '❄️', items: [] },
+  { id: 'family', title: 'Børn & baby', icon: '👶', items: [
     'Puslegrej', 'Babybadekar', 'Babyolie', 'Lusekam', 'Næsesuger',
     'Børnemundpleje', 'Børnenes medicin',
     'Sut', 'Sutteflasker', 'Drikkekop til børn', 'Babymad', 'Hagesmække',
@@ -571,13 +571,13 @@ export const categories = [
     'Legetøj og krammedyr', 'Tegnegrej', 'Underholdning til børn',
     'Håndholdt spillekonsol', 'Rejsedagbog til børn'
   ]},
-  { id: 'pet', title: 'Kæledyr', icon: '♧', items: [
+  { id: 'pet', title: 'Kæledyr', icon: '🐾', items: [
     'Kæledyrspas og vaccinationspapirer', 'Transportbur', 'Snor og sele',
     'Foder og godbidder', 'Mad- og vandskål', 'Hømhømposer',
     'Medicin til kæledyr', 'Tæppe til kæledyr', 'Hundetegn',
     'Forsikringsoplysninger til kæledyr', 'Hundelegetøj', 'Hundekurv'
   ]},
-  { id: 'outdoor', title: 'Friluft & aktiviteter', icon: '⌁', items: [
+  { id: 'outdoor', title: 'Friluft & aktiviteter', icon: '🏕️', items: [
     'Vandrerygsæk', 'Drybag', 'Vandrestave', 'Rutebeskrivelse og offlinekort',
     'Kompas', 'Kikkert', 'Sikkerhedsfløjte', 'Kortlomme',
     'Telt', 'Sovepose', 'Liggeunderlag', 'Lagenpose', 'Myggenet',
@@ -589,7 +589,7 @@ export const categories = [
     'Turmad', 'Müsli', 'Peanutbutter',
     'Skiudstyr', 'Sportsudstyr', 'Yogamåtte', 'Fodbold', 'Havespil'
   ]},
-  { id: 'holidayhome', title: 'Feriebolig', icon: '⌂', items: [
+  { id: 'holidayhome', title: 'Feriebolig', icon: '🏡', items: [
     'Sengetøj', 'Gæsteseng', 'Håndklæder', 'Toiletpapir',
     'Viskestykker og karklude', 'Opvaskemiddel og opvasketabs',
     'Køkkenrulle og servietter', 'Affaldsposer', 'Fryseposer og stanniol',
@@ -606,7 +606,7 @@ export const categories = [
     'GPS eller kørselsvejledning', 'Startkabler', 'Starthjælpsbatteri', 'Dækpumpe',
     'Isskraber', 'Mobilholder til bilen', 'Billader', 'Affaldspose til bilen'
   ]},
-  { id: 'home', title: 'Inden du tager afsted', icon: '⌂', items: [
+  { id: 'home', title: 'Inden du tager afsted', icon: '✅', items: [
     'Tjek afrejsetid og bagageregler', 'Tjek pas og indrejsekrav',
     'Tjek vaccinationsbehov', 'Oversæt oplysninger om allergier',
     'Tjek transfer til hotellet', 'Tjek om hotellet udleverer badehåndklæder',
@@ -624,5 +624,5 @@ export const categories = [
     'Sluk unødvendige apparater', 'Sæt lys på timer', 'Tjek risiko for vandspild og vandskader',
     'Tjek alarmsystemet', 'Lås døre og vinduer'
   ]},
-  { id: 'custom', title: 'Mine egne ting', icon: '✎', items: [] }
+  { id: 'custom', title: 'Mine egne ting', icon: '📝', items: [] }
 ];
