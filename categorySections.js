@@ -6,7 +6,7 @@ export const categorySections = {
     { title: 'Kort og vejvisning', items: ['Kort og rejseguide'] }
   ],
   work: [
-    { title: 'Computer og udstyr', items: ['Computer eller tablet og oplader', 'Mobilt hotspot'] },
+    { title: 'Computer og udstyr', items: ['Computer eller tablet og oplader', 'Computertaske', 'Mobilt hotspot'] },
     { title: 'Arbejdskort og materialer', items: ['Visitkort', 'Adgangskort til arbejde', 'Firmabetalingskort', 'Præsentationsmateriale', 'Kuglepen og notesbog', 'Sæt autosvar på arbejdsmail'] },
     { title: 'Arbejdstøj', items: ['Pænt tøj', 'Jakkesæt', 'Slips'] }
   ],
@@ -33,7 +33,7 @@ export const categorySections = {
     { title: 'Solpleje', items: ['Solcreme', 'Aftersun'] }
   ],
   health: [
-    { title: 'Personlig medicin', items: ['Personlig medicin', 'Medicinliste', 'Recepter og medicindokumentation', 'Håndkøbsmedicin', 'Vitaminer', 'Nikotinerstatning', 'Personlig sovemedicin'] },
+    { title: 'Personlig medicin', items: ['Personlig medicin', 'Medicinliste', 'Medicinæske', 'Recepter og medicindokumentation', 'Håndkøbsmedicin', 'Vitaminer', 'Nikotinerstatning', 'Personlig sovemedicin'] },
     { title: 'Smerter og førstehjælp', items: ['Smertestillende', 'Førstehjælpssæt', 'Lokalbedøvende middel', 'Øjenskyllevæske'] },
     { title: 'Allergi og forkølelse', items: ['Allergimedicin', 'Næsespray', 'Forkølelsesmedicin', 'Halstabletter', 'Middel mod forkølelsessår', 'Middel mod ørevokspropper'] },
     { title: 'Insekter og stik', items: ['Insektmiddel', 'Kløestillende middel', 'Flåtfjerner', 'Giftsuger'] },
@@ -51,7 +51,7 @@ export const categorySections = {
   handbag: [
     { title: 'Vigtige ting på rejsen', items: ['Pas', 'Billetter og boardingkort', 'Personlig medicin'] },
     { title: 'Telefon og opladning', items: ['Mobiltelefon', 'Høretelefoner', 'Powerbank', 'Opladerkabler', 'Mobilholder til flysæde'] },
-    { title: 'Tasker og bagage', items: ['Kuffert eller rejsetaske', 'Lille rygsæk', 'Bagagetilbehør', 'Bæltetaske', 'Håndtaske', 'Lille skuldertaske (crossbody)', 'Foldbar indkøbstaske', 'Genlukkelig pose til væsker', 'Køletaske'] },
+    { title: 'Tasker og bagage', items: ['Kuffert eller rejsetaske', 'Lille rygsæk', 'Bagagetilbehør', 'Bæltetaske', 'Håndtaske', 'Lille skuldertaske (crossbody)', 'Computertaske', 'Foldbar indkøbstaske', 'Genlukkelig pose til væsker', 'Køletaske'] },
     { title: 'Mad og drikke', items: ['Drikkeflaske', 'Genanvendeligt krus', 'Vand til rejsen', 'Juice', 'Snacks'] },
     { title: 'Hvile og komfort', items: ['Nakkepude', 'Rejsepude', 'Tæppe', 'Ørepropper', 'Sovemaske', 'Rejsevifte eller rejseventilator', 'Varmeplaster'] },
     { title: 'Bøger og læsning', items: ['Bog eller magasin', 'E-bogslæser'] },
@@ -113,6 +113,6 @@ export const categorySections = {
     { title: 'Telefon og digitale ting', items: ['Tjek mobilabonnement og roaming', 'Oplad elektroniske enheder', 'Frigør plads til billeder på telefonen', 'Gem vigtige dokumenter digitalt', 'Download billetter og offlinekort', 'Download musik, podcasts og lydbøger'] },
     { title: 'Aftaler og post', items: ['Betal regninger', 'Aflys faste aftaler', 'Sæt leveringer på pause', 'Aftal tømning af postkasse'] },
     { title: 'Pasning og kontakt', items: ['Aftal pasning af planter og kæledyr', 'Aftal at nogen holder øje med boligen', 'Giv en ekstranøgle til en du stoler på', 'Giv rejseplan og kontaktoplysninger til en betroet person', 'Lav pasningsvejledning og sørg for foder til kæledyr'] },
-    { title: 'Hjemmet før afrejse', items: ['Tøm køleskabet', 'Tag skraldet ud', 'Skru ned for varmen', 'Sluk unødvendige apparater', 'Sæt lys på timer', 'Tjek risiko for vandspild og vandskader', 'Tjek alarmsystemet', 'Lås døre og vinduer'] }
+    { title: 'Hjemmet før afrejse', items: ['Tøm køleskabet', 'Tag skraldet ud', 'Opbevar værdigenstande sikkert derhjemme', 'Skru ned for varmen', 'Sluk unødvendige apparater', 'Sæt lys på timer', 'Tjek risiko for vandspild og vandskader', 'Tjek alarmsystemet', 'Lås døre og vinduer'] }
   ]
 };

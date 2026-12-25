@@ -88,6 +88,42 @@ test('Ultimate packing list dækker kildens punkter uden at vælge eller udvide 
   assert.ok(restoreState(JSON.parse(serializeState(selected))).selected.includes('Telt'));
 });
 
+test('nye punkter fra pakkelisterne kan findes og gemmes uden at ændre eksisterende valg', () => {
+  const placements = [
+    ['documents', 'Betaling og valuta', 'Rejsechecks'],
+    ['documents', 'Pung eller pengebælte', 'Skjult pung til benet'],
+    ['documents', 'Pung eller pengebælte', 'Skjult pung til BH'],
+    ['clothes', 'Jakker', 'Vinterjakke'],
+    ['clothes', 'Jakker', 'Dunjakke'],
+    ['toiletries', 'Cremer til kroppen', 'Anti-gnavesårsstift'],
+    ['electronics', 'Kamera og oplader', 'Actionkamera'],
+    ['electronics', 'Mobiltelefon', 'Mobilcover'],
+    ['handbag', 'Bagagetilbehør', 'Tøjpose til jakkesæt'],
+    ['handbag', 'Bagagetilbehør', 'Refleks til bagage']
+  ];
+  const groups = getGroups(defaultState());
+  for (const [category, parent, child] of placements) {
+    const item = groups.find(group => group.id === category).items.find(entry => entry.id === parent);
+    assert.ok(item.children.some(entry => entry.id === child), child);
+  }
+  for (const [category, id] of [
+    ['health', 'Medicinæske'], ['handbag', 'Computertaske'], ['work', 'Computertaske'],
+    ['home', 'Opbevar værdigenstande sikkert derhjemme']
+  ]) {
+    assert.ok(groups.find(group => group.id === category).items.some(item => item.id === id), id);
+  }
+  assert.ok(searchGroups(groups, 'actionkamera').flatMap(getGroupItems).some(item => item.id === 'Actionkamera'));
+  const roots = groups.flatMap(group => group.items);
+  assert.ok(getRelevantItems(['business'], roots).has('Tøjpose til jakkesæt'));
+  assert.ok(getRelevantItems(['ski'], roots).has('Vinterjakke'));
+  assert.ok(!getRelevantItems([], roots, ['winter']).has('Vinterjakke'));
+
+  const original = { ...defaultState(), selected: ['Pas'], checked: ['Pas'] };
+  assert.deepEqual(restoreState(JSON.parse(serializeState(original))), original);
+  const updated = setItemSelected(original, 'Actionkamera', true);
+  assert.deepEqual(restoreState(JSON.parse(serializeState(updated))), updated);
+});
+
 test('søgning finder punkter, underpunkter, egne ting og kategorier uden at ændre listen', () => {
   const groups = getGroups({ ...defaultState(), custom: ['Mit håndklæde'] });
   const original = JSON.parse(JSON.stringify(groups));

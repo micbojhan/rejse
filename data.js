@@ -193,11 +193,11 @@ export const subItems = {
   ],
   'Betaling og valuta': [
     'Betalingskort', 'Ekstra betalingskort', 'Visakort', 'Mastercard', 'Kreditkort', 'Debetkort',
-    'Kontanter og lokal valuta', 'Dollar', 'Euro', 'Lokal valuta'
+    'Kontanter og lokal valuta', 'Dollar', 'Euro', 'Lokal valuta', 'Rejsechecks'
   ],
   'Kontaktoplysninger': ['Telefonnummer til spærring af betalingskort', 'Bankens kontaktoplysninger', 'Vigtige telefonnumre', 'Adresse og kontakt til overnatning', 'Adressebog'],
   'Trøjer og fleece': ['Langærmet trøje', 'Varm trøje', 'Sweatshirt', 'Fleece', 'Rullekrave'],
-  'Jakker': ['Jakke', 'Frakke', 'Windbreaker', 'Softshelljakke', 'Skaljakke'],
+  'Jakker': ['Jakke', 'Frakke', 'Vinterjakke', 'Dunjakke', 'Windbreaker', 'Softshelljakke', 'Skaljakke'],
   'Sko og sandaler': [
     'Træningssko', 'Sneakers', 'Vandresko', 'Vandrestøvler', 'Vandresandaler', 'Behagelige sko', 'Pæne sko',
     'Vinterstøvler', 'Sandaler', 'Klipklapper', 'Hjemmesko', 'Gummistøvler', 'Ekstra sko', 'Nye sko'
@@ -208,7 +208,7 @@ export const subItems = {
     'Mobiloplader', 'Powerbank', 'Batterier', 'Opladerkabler', 'Rejseadapter',
     'Spændingsomformer', 'Stikdåse', 'Forlængerledning', 'Kabeletui', 'Solcelleoplader'
   ],
-  'Bagagetilbehør': ['Bagagemærke', 'Hængelås til bagage', 'Bagagevægt', 'Pakkeposer', 'Skoposer', 'Vasketøjspose'],
+  'Bagagetilbehør': ['Bagagemærke', 'Hængelås til bagage', 'Bagagevægt', 'Pakkeposer', 'Skoposer', 'Vasketøjspose', 'Tøjpose til jakkesæt', 'Refleks til bagage'],
   'Solbriller og tilbehør': ['Solbriller', 'Solbrilleetui', 'Strop til solbriller'],
   'Solstol og strandplads': [
     'Solstolhåndklæde', 'Håndklædeklemmer til solstol', 'Overtræk til solstol',
@@ -272,7 +272,7 @@ export const subItems = {
   'Læbepomade': ['Læbepomade med solfaktor'],
   'Vådservietter': ['Desinficerende vådservietter'],
   'Kamera og oplader': [
-    'Kamera', 'Kameraoplader', 'Fotofilm', 'Vandtæt kamera', 'Kamerataske', 'Kamerastativ',
+    'Kamera', 'Kameraoplader', 'Fotofilm', 'Vandtæt kamera', 'Actionkamera', 'Kamerataske', 'Kamerastativ',
     'Kamerabatterier', 'Batterioplader til kamera', 'Kameraobjektiver', 'Polfilter',
     'Kamerastabilisator'
   ],
@@ -280,7 +280,7 @@ export const subItems = {
     'Computer', 'Computeroplader', 'Tablet', 'Tabletoplader', 'Computerstativ',
     'Computermus', 'Tastatur', 'USB-hub', 'HDMI-adapter'
   ],
-  'Mobiltelefon': ['Mobilstativ', 'SIM-kortværktøj'],
+  'Mobiltelefon': ['Mobilstativ', 'Mobilcover', 'SIM-kortværktøj'],
   'Høretelefoner': ['Oplader til høretelefoner', 'Høretelefonfordeler'],
   'E-bogslæser': ['Oplader til e-bogslæser'],
   'Løbeur / sportsur': ['Oplader til løbeur / sportsur', 'Pulsbælte', 'Batteri til pulsbælte', 'Løbesensor'],
@@ -312,7 +312,7 @@ export const subItems = {
   'Skijakke og skibukser': ['Skijakke', 'Skibukser'],
   'Skiundertøj': ['Skiundertrøje', 'Skiunderbukser'],
   'Solhat eller kasket': ['Solhat', 'Kasket', 'Bøllehat', 'Stråhat', 'Solskærm', 'Solhat med nakkebeskyttelse'],
-  'Pung eller pengebælte': ['Pung', 'Pengebælte', 'Vandtæt pengebælte', 'Halspung'],
+  'Pung eller pengebælte': ['Pung', 'Pengebælte', 'Vandtæt pengebælte', 'Halspung', 'Skjult pung til benet', 'Skjult pung til BH'],
   'Kort og rejseguide': ['Landkort', 'Guidebog', 'Parlør eller lommeordbog'],
   'Gult og blåt sygesikringskort': ['Gult sygesikringskort', 'Blåt sygesikringskort'],
   'Snorkel og dykkermaske': ['Snorkel', 'Dykkermaske', 'Svømmefødder'],
@@ -384,6 +384,7 @@ export const additionalSubItems = {
   'Solhat eller kasket': ['Løbekasket eller løbevisir'],
   'Skjorter og bluser': ['UV-trøje til voksne'],
   'Barbergrej': ['Aftershave'],
+  'Cremer til kroppen': ['Anti-gnavesårsstift'],
   'Sæbe': ['Shampoo og badesæbe 2-i-1'],
   'Bog eller magasin': ['Guidebog'],
   'Håndklæder': ['Badehåndklæde', 'Solstolhåndklæde', 'Turhåndklæde'],
@@ -419,7 +420,7 @@ export const additionalCategoryItems = {
     'Vandresko', 'Vandresandaler', 'Vandrebukser', 'Vandrestrømper', 'Solcreme',
     'Pandelampe eller lommelygte', 'Drikkeflaske', 'Snacks'
   ],
-  work: ['Computer eller tablet og oplader', 'Kuglepen og notesbog', 'Mobilt hotspot', 'Pænt tøj', 'Jakkesæt', 'Slips'],
+  work: ['Computer eller tablet og oplader', 'Computertaske', 'Kuglepen og notesbog', 'Mobilt hotspot', 'Pænt tøj', 'Jakkesæt', 'Slips'],
   handbag: ['Pas', 'Billetter og boardingkort', 'Personlig medicin', 'Mobiltelefon', 'Høretelefoner', 'Powerbank', 'Opladerkabler', 'E-bogslæser'],
   family: ['Børnebog'],
   holidayhome: ['Tøjvask på rejsen', 'Brætspil', 'Bog eller magasin', 'E-bogslæser'],
@@ -513,7 +514,7 @@ export const categories = [
     'Rejseflasker og beholdere', 'Sæbeetui'
   ]},
   { id: 'health', title: 'Medicin & førstehjælp', icon: '✚', items: [
-    'Personlig medicin', 'Medicinliste', 'Recepter og medicindokumentation', 'Håndkøbsmedicin', 'Smertestillende',
+    'Personlig medicin', 'Medicinliste', 'Medicinæske', 'Recepter og medicindokumentation', 'Håndkøbsmedicin', 'Smertestillende',
     'Førstehjælpssæt', 'Lokalbedøvende middel', 'Allergimedicin', 'Næsespray',
     'Medicin mod diarré', 'Håndkøbsmedicin til maven', 'Væskeerstatning',
     'Medicin mod transportsyge', 'Insektmiddel', 'Kløestillende middel',
@@ -533,7 +534,7 @@ export const categories = [
   ]},
   { id: 'handbag', title: 'På rejsen', icon: '▣', items: [
     'Kuffert eller rejsetaske', 'Lille rygsæk', 'Bagagetilbehør',
-    'Bæltetaske', 'Håndtaske', 'Lille skuldertaske (crossbody)', 'Foldbar indkøbstaske', 'Genlukkelig pose til væsker', 'Køletaske', 'Tøjvask på rejsen',
+    'Bæltetaske', 'Håndtaske', 'Lille skuldertaske (crossbody)', 'Computertaske', 'Foldbar indkøbstaske', 'Genlukkelig pose til væsker', 'Køletaske', 'Tøjvask på rejsen',
     'Drikkeflaske', 'Genanvendeligt krus', 'Vand til rejsen', 'Juice', 'Snacks',
     'Nakkepude', 'Rejsepude', 'Tæppe', 'Ørepropper', 'Sovemaske',
     'Bog eller magasin', 'Spillekort eller rejsespil', 'Krydsord', 'Sudoku', 'Strikketøj',
@@ -614,7 +615,7 @@ export const categories = [
     'Giv rejseplan og kontaktoplysninger til en betroet person',
     'Lav pasningsvejledning og sørg for foder til kæledyr',
     'Tjek betingelser og dokumentér skader på lejebil',
-    'Tøm køleskabet', 'Tag skraldet ud', 'Skru ned for varmen',
+    'Tøm køleskabet', 'Tag skraldet ud', 'Opbevar værdigenstande sikkert derhjemme', 'Skru ned for varmen',
     'Sluk unødvendige apparater', 'Sæt lys på timer', 'Tjek risiko for vandspild og vandskader',
     'Tjek alarmsystemet', 'Lås døre og vinduer'
   ]},

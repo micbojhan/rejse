@@ -73,7 +73,7 @@ const workItems = [
 
 const workEquipment = [
   'Computer', 'Computeroplader', 'Computerstativ', 'Computermus',
-  'Tastatur', 'USB-hub', 'HDMI-adapter', 'USB-stik'
+  'Tastatur', 'USB-hub', 'HDMI-adapter', 'USB-stik', 'Computertaske'
 ];
 
 export const travelFilters = [
@@ -106,7 +106,7 @@ export const travelFilters = [
   { id: 'business', label: 'Forretningsrejse', items: [
     ...workItems, ...workEquipment, 'Pænt tøj', 'Jakkesæt', 'Slips', 'Pæne sko',
     'Bælte', 'Kuglepen og notesbog', 'Kvitteringsmappe', 'Rejsestrygejern',
-    'Fnugrulle', 'Rejsedamper', 'Mobilt hotspot'
+    'Fnugrulle', 'Rejsedamper', 'Tøjpose til jakkesæt', 'Mobilt hotspot'
   ] },
   { id: 'remote-work', label: 'Fjernarbejde på rejsen', items: [
     ...workEquipment, 'Computer eller tablet og oplader', 'Mobilt hotspot',
@@ -146,7 +146,7 @@ export const travelFilters = [
   { id: 'ski', label: 'Skiferie', items: [
     'Liftkort og skileje', 'Varmt undertøj', 'Fleece', 'Hue og handsker',
     'Skijakke og skibukser', 'Skiundertøj', 'Skistrømper', 'Skihandsker',
-    'Skihue', 'Skihjelm', 'Skibriller', 'Vinterstøvler', 'Skiudstyr', 'Solcreme',
+    'Skihue', 'Skihjelm', 'Skibriller', 'Vinterstøvler', 'Vinterjakke', 'Dunjakke', 'Skiudstyr', 'Solcreme',
     'Læbepomade med solfaktor'
   ] },
   { id: 'backpacking', label: 'Backpacking', items: [
@@ -259,7 +259,7 @@ export const exclusionFilters = [
   { id: 'home-preparation', label: 'Inden afrejse', categories: ['home'], items: ['Sæt autosvar på arbejdsmail'] },
   { id: 'winter', label: 'Vinter og kulde', items: [
     'Varmt undertøj', 'Varm trøje', 'Fleece', 'Rullekrave', 'Hue og handsker',
-    'Tørklæde eller sjal', 'Halsedisse', 'Vinterstøvler', 'Flyverdragt til børn'
+    'Tørklæde eller sjal', 'Halsedisse', 'Vinterstøvler', 'Vinterjakke', 'Dunjakke', 'Flyverdragt til børn'
   ] }
 ];
 
