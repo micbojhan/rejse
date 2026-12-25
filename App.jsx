@@ -168,6 +168,21 @@ export default function App() {
     });
   }
 
+  function clearPacked() {
+    if (!window.confirm('Vil du rydde alle pakkemarkeringer, også for ting der ikke er valgt lige nu? Dine valg og skaffelisten bevares.')) return;
+    updateList({ ...list, checked: [] });
+  }
+
+  function clearShopping() {
+    if (!window.confirm('Vil du rydde hele skaffelisten, også markeringer på ting der ikke er valgt lige nu? Dine valg og pakkemarkeringer bevares.')) return;
+    updateList({ ...list, shopping: [] });
+  }
+
+  function clearSelected() {
+    if (!window.confirm('Vil du fjerne alle ting fra Vigtigt for mig? Deres hjerter fjernes også, men pakkemarkeringer, skaffelisten og egne ting bevares.')) return;
+    updateList({ ...list, selected: [], superImportant: [] });
+  }
+
   function addCustomItem(event) {
     event.preventDefault();
     const name = customName.trim().replace(/\s+/g, ' ');
@@ -360,12 +375,17 @@ export default function App() {
                 <div className="progress-info"><div className="progress-heading"><strong>Du er godt på vej</strong><span id="progress-count">{result.completed} af {result.total}</span></div><div className="progress-track"><div id="progress-bar" className="progress-fill" style={{ width: `${result.percent}%` }}></div></div><p id="progress-detail">{result.completed} {result.completed === 1 ? 'punkt pakket' : 'punkter pakket'} · Fremgang for Vigtigt for mig</p></div>
                 <div id="progress-percent" className="progress-percent">{result.percent}%</div>
               </div>}
+              {mode === 'personal' && <div className="personal-actions">
+                <button type="button" className="reset-button" disabled={!list.checked.length} onClick={clearPacked}>Ryd pakkemarkeringer</button>
+                <button type="button" className="reset-button" disabled={!list.selected.length} onClick={clearSelected}>Fjern alle fra Vigtigt for mig</button>
+              </div>}
               {mode === 'personal' && <section className="shopping-section" aria-labelledby="shopping-heading">
                 <div className="shopping-heading">
                   <div><p className="eyebrow small-eyebrow">INDEN DU PAKKER</p><h3 id="shopping-heading">Skal skaffes <span>{shoppingItems.length}</span></h3></div>
                   <span className="shopping-icon" aria-hidden="true">✳</span>
                 </div>
                 <p className="muted shopping-description">Brug “Skal skaffes” ved en ting på pakkelisten. Når du har skaffet den, kan du fjerne den her. Den markeres ikke automatisk som pakket.</p>
+                <button type="button" className="reset-button clear-shopping" disabled={!list.shopping.length} onClick={clearShopping}>Ryd skaffelisten</button>
                 {shoppingItems.length === 0 ? <p className="shopping-empty">Din indkøbsliste er tom.</p> : (
                   <ul className="shopping-list">
                     {shoppingItems.map(item => (
