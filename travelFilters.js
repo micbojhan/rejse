@@ -167,6 +167,31 @@ export const personFilters = [
   { id: 'children', label: 'Børn', marker: 'baby' }
 ];
 
+const ultimatePackingList = [
+  'Undertøj', 'Strømper', 'BH', 'Nattøj', 'T-shirts', 'Pæn skjorte', 'Hverdagsskjorte',
+  'Jeans', 'Bukser', 'Shorts', 'Kjole', 'Nederdel', 'Varm trøje', 'Sweatshirt',
+  'Jakkesæt', 'Badetøj', 'Strandkjole', 'Sarong', 'Frakke', 'Solhat eller kasket',
+  'Hue', 'Handsker', 'Tørklæde eller sjal', 'Paraply', 'Tøjvask på rejsen', 'Vasketøjspose',
+  'Behagelige sko', 'Vandrestøvler', 'Sneakers', 'Vinterstøvler', 'Pæne sko',
+  'Sandaler', 'Bælte', 'Slips', 'Smykker', 'Håndtaske', 'Foldbar indkøbstaske', 'Pengebælte',
+  'Tandbørste', 'Tandpasta', 'Tandtråd', 'Sæbe', 'Deodorant', 'Shampoo', 'Balsam',
+  'Hårbørste', 'Hårtørrer eller glattejern', 'Ansigtsrens', 'Ansigtscreme', 'Solcreme',
+  'Bodylotion', 'Kontaktlinser', 'Kontaktlinsevæske', 'Kontaktlinseetui', 'Briller',
+  'Brilleetui', 'Barbergrej', 'Makeup', 'Makeupfjerner', 'Læbepomade',
+  'Menstruationsprodukter', 'Personlig medicin', 'Negleklipper', 'Pincet', 'Håndsprit',
+  'Plastre', 'Sårforbinding og gaze', 'Førstehjælpssalve', 'Insektmiddel',
+  'Håndkøbsmedicin', 'Vitaminer',
+  'Mobiltelefon', 'Computer', 'Tablet', 'Fotofilm', 'Hukommelseskort', 'Medicinliste',
+  'Bankens kontaktoplysninger', 'Opladerkabler', 'Vigtige telefonnumre',
+  'Kopier af rejsedokumenter', 'Rejseadapter',
+  'Bog', 'E-bog', 'Høretelefoner', 'Tæppe', 'Rejsepude', 'Sovemaske', 'Ørepropper',
+  'Lommetørklæder', 'Desinficerende vådservietter', 'Ekstra tøj i håndbagagen',
+  'Snacks', 'Drikkeflaske', 'Værdigenstande', 'Kamera', 'Pas', 'Visum og indrejsetilladelse',
+  'ID-kort', 'Tyggummi', 'Kontanter og lokal valuta', 'Betalingskort', 'Rejseforsikring',
+  'Gult og blåt sygesikringskort', 'Rejseplan', 'Landkort', 'Rutebeskrivelse og offlinekort',
+  'Solbriller', 'Nøgler', 'Mundbind'
+];
+
 export const focusFilters = [
   { id: 'running', label: 'Løb', items: [
     'Løbetøj', 'Løbebukser', 'Løbestrømper', 'Løbeudstyr', 'Løbeur / sportsur', 'Sports-BH', 'Høretelefoner',
@@ -178,6 +203,7 @@ export const focusFilters = [
     'Ansigtscreme med solfaktor'
   ], includeChildren: true },
   { id: 'handwritten', label: 'Fra mine billeder', items: handwrittenPreset, includeChildren: false },
+  { id: 'ultimate-packing-list', label: 'Ultimate packing list', items: ultimatePackingList, includeChildren: false },
   ...csvColumnFilters
 ];
 

@@ -1,7 +1,7 @@
 export const categorySections = {
   documents: [
     { title: 'Identitet og indrejse', items: ['Pas', 'ID-kort', 'Visum og indrejsetilladelse', 'Kørekort', 'Studiekort', 'MitID', 'Kopier af rejsedokumenter', 'Pasfotos'] },
-    { title: 'Billetter og forsikring', items: ['Billetter og reservationer', 'Rejseforsikring', 'Gult og blåt sygesikringskort', 'Vaccinationskort'] },
+    { title: 'Billetter og forsikring', items: ['Billetter og reservationer', 'Rejseplan', 'Rejseforsikring', 'Gult og blåt sygesikringskort', 'Vaccinationskort'] },
     { title: 'Betaling og kontakt', items: ['Betaling og valuta', 'Pung eller pengebælte', 'Kontaktoplysninger', 'Nøgler'] },
     { title: 'Kort og vejvisning', items: ['Kort og rejseguide'] }
   ],
@@ -33,7 +33,7 @@ export const categorySections = {
     { title: 'Solpleje', items: ['Solcreme', 'Aftersun'] }
   ],
   health: [
-    { title: 'Personlig medicin', items: ['Personlig medicin', 'Recepter og medicindokumentation', 'Vitaminer', 'Nikotinerstatning', 'Personlig sovemedicin'] },
+    { title: 'Personlig medicin', items: ['Personlig medicin', 'Medicinliste', 'Recepter og medicindokumentation', 'Håndkøbsmedicin', 'Vitaminer', 'Nikotinerstatning', 'Personlig sovemedicin'] },
     { title: 'Smerter og førstehjælp', items: ['Smertestillende', 'Førstehjælpssæt', 'Lokalbedøvende middel', 'Øjenskyllevæske'] },
     { title: 'Allergi og forkølelse', items: ['Allergimedicin', 'Næsespray', 'Forkølelsesmedicin', 'Halstabletter', 'Middel mod forkølelsessår', 'Middel mod ørevokspropper'] },
     { title: 'Insekter og stik', items: ['Insektmiddel', 'Kløestillende middel', 'Flåtfjerner', 'Giftsuger'] },
@@ -51,12 +51,12 @@ export const categorySections = {
   handbag: [
     { title: 'Vigtige ting på rejsen', items: ['Pas', 'Billetter og boardingkort', 'Personlig medicin'] },
     { title: 'Telefon og opladning', items: ['Mobiltelefon', 'Høretelefoner', 'Powerbank', 'Opladerkabler', 'Mobilholder til flysæde'] },
-    { title: 'Tasker og bagage', items: ['Kuffert eller rejsetaske', 'Lille rygsæk', 'Bagagetilbehør', 'Bæltetaske', 'Lille skuldertaske (crossbody)', 'Foldbar indkøbstaske', 'Genlukkelig pose til væsker', 'Køletaske'] },
+    { title: 'Tasker og bagage', items: ['Kuffert eller rejsetaske', 'Lille rygsæk', 'Bagagetilbehør', 'Bæltetaske', 'Håndtaske', 'Lille skuldertaske (crossbody)', 'Foldbar indkøbstaske', 'Genlukkelig pose til væsker', 'Køletaske'] },
     { title: 'Mad og drikke', items: ['Drikkeflaske', 'Genanvendeligt krus', 'Vand til rejsen', 'Juice', 'Snacks'] },
     { title: 'Hvile og komfort', items: ['Nakkepude', 'Rejsepude', 'Tæppe', 'Ørepropper', 'Sovemaske', 'Rejsevifte eller rejseventilator', 'Varmeplaster'] },
     { title: 'Bøger og læsning', items: ['Bog eller magasin', 'E-bogslæser'] },
     { title: 'Spil og underholdning', items: ['Spillekort eller rejsespil', 'Krydsord', 'Sudoku', 'Strikketøj'] },
-    { title: 'Noter og personlige ting', items: ['Kuglepen og notesbog', 'Billeder af familie og venner', 'Gaver'] },
+    { title: 'Noter og personlige ting', items: ['Kuglepen og notesbog', 'Billeder af familie og venner', 'Gaver', 'Værdigenstande'] },
     { title: 'Tøj og tilbehør', items: ['Ekstra tøj i håndbagagen', 'Smykker og ur', 'Solbriller og tilbehør', 'Paraply', 'Tøjvask på rejsen', 'Lille sysæt', 'Saks', 'Fnugrulle', 'Pletfjerner', 'Rejsestrygejern', 'Rejsedamper', 'Skohorn', 'Sikkerhedsnåle'] },
     { title: 'Sikkerhed og papirer', items: ['Kvitteringsmappe', 'Rejselås til dør', 'Døralarm'] }
   ],

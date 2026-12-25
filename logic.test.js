@@ -28,6 +28,66 @@ test('rejsefiltre kan kombineres og fremhæver kun kendte, relevante punkter', (
   assert.ok(getRelevantItems(['ski'], roots).has('Læbepomade'));
 });
 
+test('Ultimate packing list dækker kildens punkter uden at vælge eller udvide andre ting', () => {
+  const expected = {
+    tøj: [
+      'Undertøj', 'Strømper', 'BH', 'Nattøj', 'T-shirts', 'Pæn skjorte', 'Hverdagsskjorte',
+      'Jeans', 'Bukser', 'Shorts', 'Kjole', 'Nederdel', 'Varm trøje', 'Sweatshirt',
+      'Jakkesæt', 'Badetøj', 'Strandkjole', 'Sarong', 'Frakke', 'Solhat eller kasket',
+      'Hue', 'Handsker', 'Tørklæde eller sjal', 'Paraply', 'Tøjvask på rejsen',
+      'Vasketøjspose', 'Behagelige sko', 'Vandrestøvler', 'Sneakers', 'Vinterstøvler',
+      'Pæne sko', 'Sandaler', 'Bælte', 'Slips', 'Smykker', 'Håndtaske',
+      'Foldbar indkøbstaske', 'Pengebælte'
+    ],
+    toiletartikler: [
+      'Tandbørste', 'Tandpasta', 'Tandtråd', 'Sæbe', 'Deodorant', 'Shampoo', 'Balsam',
+      'Hårbørste', 'Hårtørrer eller glattejern', 'Ansigtsrens', 'Ansigtscreme', 'Solcreme',
+      'Bodylotion', 'Kontaktlinser', 'Kontaktlinsevæske', 'Kontaktlinseetui', 'Briller',
+      'Brilleetui', 'Barbergrej', 'Makeup', 'Makeupfjerner', 'Læbepomade',
+      'Menstruationsprodukter', 'Personlig medicin', 'Negleklipper', 'Pincet', 'Håndsprit',
+      'Plastre', 'Sårforbinding og gaze', 'Førstehjælpssalve', 'Insektmiddel',
+      'Håndkøbsmedicin', 'Vitaminer'
+    ],
+    diverse: [
+      'Mobiltelefon', 'Computer', 'Tablet', 'Fotofilm', 'Hukommelseskort', 'Medicinliste',
+      'Bankens kontaktoplysninger', 'Opladerkabler', 'Vigtige telefonnumre',
+      'Kopier af rejsedokumenter', 'Rejseadapter'
+    ],
+    håndbagage: [
+      'Bog', 'E-bog', 'Høretelefoner', 'Tæppe', 'Rejsepude', 'Sovemaske', 'Ørepropper',
+      'Lommetørklæder', 'Læbepomade', 'Desinficerende vådservietter', 'Ekstra tøj i håndbagagen',
+      'Snacks', 'Drikkeflaske', 'Personlig medicin', 'Værdigenstande', 'Kamera', 'Pas',
+      'Visum og indrejsetilladelse', 'ID-kort', 'Håndsprit', 'Tyggummi',
+      'Kontanter og lokal valuta', 'Betalingskort', 'Rejseforsikring',
+      'Gult og blåt sygesikringskort', 'Rejseplan', 'Landkort', 'Rutebeskrivelse og offlinekort',
+      'Briller', 'Solbriller', 'Nøgler', 'Mundbind'
+    ]
+  };
+  const state = { ...defaultState(), selected: ['Pas'], checked: ['Pas'], shopping: ['Pas'] };
+  const original = JSON.parse(JSON.stringify(state));
+  const groups = getGroups(state);
+  const roots = groups.flatMap(group => group.items);
+  const filter = focusFilters.find(entry => entry.id === 'ultimate-packing-list');
+  assert.ok(filter);
+  assert.equal(filter.label, 'Ultimate packing list');
+  assert.equal(new Set(filter.items).size, filter.items.length);
+  assert.deepEqual(filter.items.filter(id => !allItems.some(item => item.id === id)), []);
+  const relevant = getRelevantItems([filter.id], roots);
+  for (const [section, ids] of Object.entries(expected)) {
+    for (const id of ids) assert.ok(relevant.has(id), `${section}: ${id}`);
+  }
+  assert.ok(!relevant.has('Telt'));
+  assert.ok(!relevant.has('Sports-BH'));
+  assert.ok(getItemsForRelevance(groups.find(group => group.id === 'outdoor'), relevant, false)
+    .some(item => item.id === 'Telt'));
+  const combined = getRelevantItems([filter.id, 'man'], roots, ['health']);
+  assert.ok(combined.has('BH'));
+  assert.ok(!combined.has('Førstehjælpssalve'));
+  assert.deepEqual(state, original);
+  const selected = setItemSelected(state, 'Telt', true);
+  assert.ok(restoreState(JSON.parse(serializeState(selected))).selected.includes('Telt'));
+});
+
 test('søgning finder punkter, underpunkter, egne ting og kategorier uden at ændre listen', () => {
   const groups = getGroups({ ...defaultState(), custom: ['Mit håndklæde'] });
   const original = JSON.parse(JSON.stringify(groups));

@@ -195,11 +195,11 @@ export const subItems = {
     'Betalingskort', 'Ekstra betalingskort', 'Visakort', 'Mastercard', 'Kreditkort', 'Debetkort',
     'Kontanter og lokal valuta', 'Dollar', 'Euro', 'Lokal valuta'
   ],
-  'Kontaktoplysninger': ['Telefonnummer til spærring af betalingskort', 'Vigtige telefonnumre', 'Adresse og kontakt til overnatning', 'Adressebog'],
-  'Trøjer og fleece': ['Langærmet trøje', 'Varm trøje', 'Fleece', 'Rullekrave'],
-  'Jakker': ['Jakke', 'Windbreaker', 'Softshelljakke', 'Skaljakke'],
+  'Kontaktoplysninger': ['Telefonnummer til spærring af betalingskort', 'Bankens kontaktoplysninger', 'Vigtige telefonnumre', 'Adresse og kontakt til overnatning', 'Adressebog'],
+  'Trøjer og fleece': ['Langærmet trøje', 'Varm trøje', 'Sweatshirt', 'Fleece', 'Rullekrave'],
+  'Jakker': ['Jakke', 'Frakke', 'Windbreaker', 'Softshelljakke', 'Skaljakke'],
   'Sko og sandaler': [
-    'Træningssko', 'Vandresko', 'Vandresandaler', 'Behagelige sko', 'Pæne sko',
+    'Træningssko', 'Sneakers', 'Vandresko', 'Vandrestøvler', 'Vandresandaler', 'Behagelige sko', 'Pæne sko',
     'Vinterstøvler', 'Sandaler', 'Klipklapper', 'Hjemmesko', 'Gummistøvler', 'Ekstra sko', 'Nye sko'
   ],
   'Hårtilbehør': ['Hårelastikker', 'Hårnåle', 'Hårklemmer', 'Hårbånd'],
@@ -235,7 +235,7 @@ export const subItems = {
   'Håndkøbsmedicin til maven': ['Middel mod halsbrand', 'Middel mod forstoppelse', 'Middel mod luft i maven'],
   'Førstehjælpssæt': [
     'Plastre', 'Vandfaste plastre', 'Vabelplastre', 'Sårforbinding og gaze', 'Saltvand til sår',
-    'Sårdesinfektion', 'Sportstape', 'Termometer', 'Kompressionsforbinding',
+    'Sårdesinfektion', 'Førstehjælpssalve', 'Sportstape', 'Termometer', 'Kompressionsforbinding',
     'Elastikbind', 'Redningstæppe'
   ],
   'Hårprodukter (hårvoks, saltvandsspray og hårlak)': [
@@ -270,8 +270,9 @@ export const subItems = {
   ],
   'Aftersun': ['Aftersun-lotion', 'Aftersun-gel', 'Aftersun-spray', 'Aloe vera-gel'],
   'Læbepomade': ['Læbepomade med solfaktor'],
+  'Vådservietter': ['Desinficerende vådservietter'],
   'Kamera og oplader': [
-    'Kamera', 'Kameraoplader', 'Vandtæt kamera', 'Kamerataske', 'Kamerastativ',
+    'Kamera', 'Kameraoplader', 'Fotofilm', 'Vandtæt kamera', 'Kamerataske', 'Kamerastativ',
     'Kamerabatterier', 'Batterioplader til kamera', 'Kameraobjektiver', 'Polfilter',
     'Kamerastabilisator'
   ],
@@ -304,7 +305,7 @@ export const subItems = {
     'Skistrømper', 'Støttestrømper', 'Strømpebukser eller leggings'
   ],
   'Bukser': ['Jeans', 'Rejsebukser', 'Løse bukser', 'Fine bukser', 'Løbebukser', 'Vandrebukser'],
-  'Skjorter og bluser': ['Skjorter', 'Bluser', 'Løs strandskjorte', 'Hawaiiskjorte', 'Hørskjorte'],
+  'Skjorter og bluser': ['Skjorter', 'Pæn skjorte', 'Hverdagsskjorte', 'Bluser', 'Løs strandskjorte', 'Hawaiiskjorte', 'Hørskjorte'],
   'Kjole eller nederdel': ['Kjole', 'Nederdel'],
   'Regntøj': ['Regnjakke', 'Regnslag', 'Regnbukser'],
   'Hue og handsker': ['Hue', 'Handsker'],
@@ -479,7 +480,7 @@ export const categories = [
   { id: 'documents', title: 'Dokumenter & penge', icon: '▤', items: [
     'Pas', 'ID-kort', 'Visum og indrejsetilladelse', 'Kørekort',
     'Studiekort', 'MitID', 'Kopier af rejsedokumenter', 'Pasfotos',
-    'Billetter og reservationer',
+    'Billetter og reservationer', 'Rejseplan',
     'Rejseforsikring', 'Gult og blåt sygesikringskort', 'Vaccinationskort',
     'Betaling og valuta', 'Pung eller pengebælte', 'Kontaktoplysninger',
     'Kort og rejseguide', 'Nøgler'
@@ -512,7 +513,7 @@ export const categories = [
     'Rejseflasker og beholdere', 'Sæbeetui'
   ]},
   { id: 'health', title: 'Medicin & førstehjælp', icon: '✚', items: [
-    'Personlig medicin', 'Recepter og medicindokumentation', 'Smertestillende',
+    'Personlig medicin', 'Medicinliste', 'Recepter og medicindokumentation', 'Håndkøbsmedicin', 'Smertestillende',
     'Førstehjælpssæt', 'Lokalbedøvende middel', 'Allergimedicin', 'Næsespray',
     'Medicin mod diarré', 'Håndkøbsmedicin til maven', 'Væskeerstatning',
     'Medicin mod transportsyge', 'Insektmiddel', 'Kløestillende middel',
@@ -532,12 +533,12 @@ export const categories = [
   ]},
   { id: 'handbag', title: 'På rejsen', icon: '▣', items: [
     'Kuffert eller rejsetaske', 'Lille rygsæk', 'Bagagetilbehør',
-    'Bæltetaske', 'Lille skuldertaske (crossbody)', 'Foldbar indkøbstaske', 'Genlukkelig pose til væsker', 'Køletaske', 'Tøjvask på rejsen',
+    'Bæltetaske', 'Håndtaske', 'Lille skuldertaske (crossbody)', 'Foldbar indkøbstaske', 'Genlukkelig pose til væsker', 'Køletaske', 'Tøjvask på rejsen',
     'Drikkeflaske', 'Genanvendeligt krus', 'Vand til rejsen', 'Juice', 'Snacks',
     'Nakkepude', 'Rejsepude', 'Tæppe', 'Ørepropper', 'Sovemaske',
     'Bog eller magasin', 'Spillekort eller rejsespil', 'Krydsord', 'Sudoku', 'Strikketøj',
     'Kuglepen og notesbog', 'Billeder af familie og venner', 'Gaver',
-    'Ekstra tøj i håndbagagen', 'Smykker og ur', 'Solbriller og tilbehør', 'Paraply',
+    'Ekstra tøj i håndbagagen', 'Værdigenstande', 'Smykker og ur', 'Solbriller og tilbehør', 'Paraply',
     'Rejsevifte eller rejseventilator', 'Lille sysæt', 'Saks', 'Fnugrulle',
     'Pletfjerner', 'Rejsestrygejern', 'Skohorn', 'Kvitteringsmappe',
     'Rejselås til dør', 'Døralarm', 'Sikkerhedsnåle', 'Rejsedamper',

@@ -353,7 +353,7 @@ export default function App() {
                 <div className="travel-filter-buttons">
                   {focusFilters.map(filterButton)}
                 </div>
-                <p className="filter-note">Billed- og CSV-filtrene fremhæver deres punkter, medmindre et negativt filter flytter dem ned.</p>
+                <p className="filter-note">De særlige lister fremhæver deres punkter, medmindre et negativt filter flytter dem ned.</p>
                 <h4>Hvem skal med?</h4>
                 <div className="travel-filter-buttons">
                   {personFilters.map(filterButton)}
