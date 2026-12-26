@@ -3,18 +3,23 @@ import ClothesCalculator from './ClothesCalculator.jsx';
 import SwipeDeck from './SwipeDeck.jsx';
 import { backupFilename } from './backup.js';
 import { importantItems, itemMarkers } from './data.js';
-import { allItems, defaultState, getGroupItems, getGroupSections, getGroups, getShoppingItems, normalizeName, progress, searchGroups, setItemBag, setItemQuantity, setItemSelected, setItemSuperImportant } from './logic.js';
+import { allItems, deduplicateGroups, defaultState, getGroupItems, getGroupSections, getGroups, getShoppingItems, normalizeName, progress, searchGroups, setItemBag, setItemQuantity, setItemSelected, setItemSuperImportant } from './logic.js';
 import { cycleTopicFilter, focusFilters, getExcludedItems, getFilterCounts, getItemsForRelevance, getRelevantItems, isItemRelevant, personFilters, topicFilters, travelFilters } from './travelFilters.js';
 import { applyClothesTotalsToList, createTrip, createTripsBackup, loadTripStore, readTripsBackup, readTripStore, saveTripStore, TRIPS_STORAGE_KEY, updateActiveTrip } from './trips.js';
 import { applySwipeChoice, swipeItemState, undoSwipeChoice } from './swipe.js';
 
 const storageErrorMessage = 'Listen kunne ikke gemmes i browseren. Kontrollér browserens lagerindstillinger, så dine valg ikke går tabt.';
 const sortCheckedStorageKey = 'pak-og-afsted-sort-checked-last';
+const showDuplicatesStorageKey = 'pak-og-afsted-show-duplicates';
 
 function loadState() {
   try {
     const store = loadTripStore(localStorage);
-    return { store, snapshot: localStorage.getItem(TRIPS_STORAGE_KEY), sortCheckedLast: localStorage.getItem(sortCheckedStorageKey) === 'true', error: false };
+    return {
+      store, snapshot: localStorage.getItem(TRIPS_STORAGE_KEY),
+      sortCheckedLast: localStorage.getItem(sortCheckedStorageKey) === 'true',
+      showDuplicates: localStorage.getItem(showDuplicatesStorageKey) !== 'false', error: false
+    };
   } catch (error) {
     console.error('Kunne ikke indlæse rejserne:', error);
     return { store: null, error: true };
@@ -190,8 +195,11 @@ export default function App() {
   const list = trip?.packingList || defaultState();
   const [mode, setMode] = useState(list.selected.length ? 'personal' : 'all');
   const [swipeMode, setSwipeMode] = useState(false);
+  const [swipeCycle, setSwipeCycle] = useState(0);
   const [sortCheckedLast, setSortCheckedLast] = useState(initial.sortCheckedLast || false);
   const [sortError, setSortError] = useState(false);
+  const [showDuplicates, setShowDuplicates] = useState(initial.showDuplicates !== false);
+  const [duplicatesError, setDuplicatesError] = useState(false);
   const [page, setPage] = useState('packing');
   const [activeFilters, setActiveFilters] = useState([]);
   const [excludedFilters, setExcludedFilters] = useState([]);
@@ -229,6 +237,10 @@ export default function App() {
     function handleStorage(event) {
       if (event.key === sortCheckedStorageKey) {
         setSortCheckedLast(event.newValue === 'true');
+        return;
+      }
+      if (event.key === showDuplicatesStorageKey) {
+        setShowDuplicates(event.newValue !== 'false');
         return;
       }
       if (event.key !== TRIPS_STORAGE_KEY) return;
@@ -315,6 +327,17 @@ export default function App() {
     }
   }
 
+  function changeShowDuplicates(value) {
+    try {
+      localStorage.setItem(showDuplicatesStorageKey, String(value));
+      setShowDuplicates(value);
+      setDuplicatesError(false);
+    } catch (error) {
+      console.error('Kunne ikke gemme indstillingen for gentagne punkter:', error);
+      setDuplicatesError(true);
+    }
+  }
+
   function markSuperImportant(id, important) {
     updateList(setItemSuperImportant(list, id, important));
   }
@@ -371,7 +394,7 @@ export default function App() {
     const bags = { ...list.bags };
     delete quantities[item.id];
     delete bags[item.id];
-    updateList({
+    const packingList = {
       ...list,
       quantities,
       bags,
@@ -380,13 +403,22 @@ export default function App() {
       superImportant: list.superImportant.filter(id => id !== item.id),
       checked: list.checked.filter(id => id !== item.id),
       shopping: list.shopping.filter(id => id !== item.id)
-    });
+    };
+    const history = trip.swipeHistory;
+    const changes = history ? {
+      packingList,
+      swipeHistory: {
+        all: history.all.filter(id => id !== item.id),
+        personal: history.personal.filter(id => id !== item.id)
+      }
+    } : { packingList };
+    if (!updateStore(updateActiveTrip(store, changes))) return;
     customInput.current.focus();
   }
 
   function reset() {
-    if (!window.confirm('Vil du nulstille denne rejses valgte og supervigtige ting, pakkemarkeringer, antal, tasker, indkøbsliste og egne punkter?')) return;
-    if (!updateList(defaultState())) return;
+    if (!window.confirm('Vil du nulstille denne rejses valgte og supervigtige ting, pakkemarkeringer, antal, tasker, indkøbsliste, egne punkter og swipe-historik?')) return;
+    if (!updateStore(updateActiveTrip(store, { packingList: defaultState(), swipeHistory: { all: [], personal: [] } }))) return;
     setSwipeMode(false);
     setMode('all');
     setActiveFilters([]);
@@ -423,7 +455,7 @@ export default function App() {
       const backup = readTripsBackup(text, store);
       const version = JSON.parse(text).version;
       const message = version === 1
-        ? 'Denne ældre sikkerhedskopi erstatter pakkelisten og tøjberegneren for den aktive rejse. De andre rejser bevares. Vil du fortsætte?'
+        ? 'Denne ældre sikkerhedskopi erstatter pakkelisten og tøjberegneren for den aktive rejse og nulstiller dens swipe-historik. De andre rejser bevares. Vil du fortsætte?'
         : 'Import erstatter alle dine nuværende rejser og deres data. Vil du fortsætte?';
       if (!window.confirm(message)) return;
       if (!updateStore(backup)) throw new Error('Sikkerhedskopien kunne ikke gemmes. De tidligere data er bevaret.');
@@ -449,24 +481,26 @@ export default function App() {
 
   const groups = getGroups(list);
   const filteredGroups = searchGroups(groups, search);
+  const displayGroups = showDuplicates ? filteredGroups : deduplicateGroups(filteredGroups);
+  const printGroups = showDuplicates ? groups : deduplicateGroups(groups);
   const rootItems = groups.flatMap(group => group.items);
   const relevant = getRelevantItems(activeFilters, rootItems, excludedFilters);
   const filterCounts = getFilterCounts(groups, relevant);
   const shoppingItems = getShoppingItems(list);
   const result = progress(list);
   const hasSearch = search.trim().length > 0;
-  const hasSearchResults = filteredGroups.some(group => group.items.some(item =>
+  const hasSearchResults = displayGroups.some(group => group.items.some(item =>
     (!item.searchContext && (mode === 'all' || list.selected.includes(item.id)))
     || item.children?.some(child => mode === 'all' || list.selected.includes(child.id))
   ));
-  const hasOtherResults = mode === 'all' && relevant && filteredGroups.some(group =>
+  const hasOtherResults = mode === 'all' && relevant && displayGroups.some(group =>
     getItemsForRelevance(group, relevant, false).some(item =>
       (!item.searchContext && !isItemRelevant(group.id, item.id, relevant) && (!sortCheckedLast || !list.selected.includes(item.id)))
       || item.children?.some(child => !sortCheckedLast || !list.selected.includes(child.id))
     )
   );
   const markedIds = new Set(mode === 'all' ? list.selected : list.checked);
-  const hasMarkedResults = mode !== 'details' && sortCheckedLast && filteredGroups.some(group =>
+  const hasMarkedResults = mode !== 'details' && sortCheckedLast && displayGroups.some(group =>
     getGroupItems(group).some(item => !item.searchContext && markedIds.has(item.id)
       && (mode === 'all' || list.selected.includes(item.id)))
   );
@@ -479,32 +513,49 @@ export default function App() {
   };
 
   function chooseSwipeItem(id, action) {
-    if (action === 'skip') return {};
     if (!groups.some(group => getGroupItems(group).some(item => item.id === id))
       || (mode === 'personal' && !list.selected.includes(id))) {
       setStorageError('Punktet er ændret eller fjernet. Åbn swipe-visningen igen for at opdatere listen.');
       return null;
     }
+    const history = trip.swipeHistory || { all: [], personal: [] };
+    if (history[mode].includes(id)) {
+      setStorageError('Punktet er allerede swipet. Åbn swipe-visningen igen for at opdatere listen.');
+      return null;
+    }
     const before = swipeItemState(list, id);
     const next = applySwipeChoice(list, mode, id, action);
-    if (!updateList(next)) return null;
+    const swipeHistory = { ...history, [mode]: [...history[mode], id] };
+    if (!updateStore(updateActiveTrip(store, { packingList: next, swipeHistory }))) return null;
     return { before, after: swipeItemState(next, id) };
   }
 
   function undoSwipeItem({ id, action, before, after }) {
-    if (action === 'skip') return true;
     if (!groups.some(group => getGroupItems(group).some(item => item.id === id))
       || (mode === 'personal' && !list.selected.includes(id))) {
       setStorageError('Punktet er ændret eller fjernet og kan ikke fortrydes her.');
       return false;
     }
+    const history = trip.swipeHistory || { all: [], personal: [] };
+    if (!history[mode].includes(id)) {
+      setStorageError('Swipe-historikken er ændret, og punktet kan ikke fortrydes her.');
+      return false;
+    }
     try {
       const next = undoSwipeChoice(list, mode, id, action, before, after);
-      return updateList(next);
+      const swipeHistory = { ...history, [mode]: history[mode].filter(itemId => itemId !== id) };
+      return updateStore(updateActiveTrip(store, { packingList: next, swipeHistory }));
     } catch (error) {
       setStorageError(error.message);
       return false;
     }
+  }
+
+  function resetSwipeHistory() {
+    const history = trip.swipeHistory || { all: [], personal: [] };
+    const swipeHistory = { ...history, [mode]: [] };
+    if (!updateStore(updateActiveTrip(store, { swipeHistory }))) return;
+    setSwipeCycle(value => value + 1);
   }
 
   function filterButton(filter) {
@@ -587,7 +638,7 @@ export default function App() {
                 {swipeMode ? '☰ Tilbage til listen' : '🃏 Prøv swipe-visning'}
               </button>}
               {swipeMode && mode !== 'details'
-                ? <SwipeDeck key={`${trip.id}-${mode}`} groups={filteredGroups} list={list} mode={mode} relevant={mode === 'all' ? relevant : null} hasSearch={hasSearch} error={storageError ? (typeof storageError === 'string' ? storageError : storageErrorMessage) : ''} onChoice={chooseSwipeItem} onUndo={undoSwipeItem} />
+                ? <SwipeDeck key={`${trip.id}-${mode}-${swipeCycle}`} groups={filteredGroups} list={list} mode={mode} swiped={trip.swipeHistory?.[mode] || []} relevant={mode === 'all' ? relevant : null} hasSearch={hasSearch} error={storageError ? (typeof storageError === 'string' ? storageError : storageErrorMessage) : ''} onChoice={chooseSwipeItem} onUndo={undoSwipeItem} onReset={resetSwipeHistory} />
                 : <>
               <p className="list-mode-description">
                 {mode === 'all'
@@ -661,6 +712,11 @@ export default function App() {
                 )}
               </section>}
               <div className="list-section-heading"><div><p className="eyebrow small-eyebrow">{mode === 'all' ? 'VÆLG TIL DIN REJSE' : 'PAKKET MED OMTANKE'}</p><h3>{mode === 'all' ? (relevant ? 'Forslag til dine filtre' : 'Alle ting') : mode === 'details' ? 'Antal & tasker' : 'Vigtigt for mig'}</h3></div><span className="section-hint">{mode === 'details' ? 'ANGIV ANTAL OG TASKE ↓' : 'KLIK OG KRYDS AF ↓'}</span></div>
+              <div className="sort-option">
+                <label><input type="checkbox" role="switch" checked={showDuplicates} onChange={event => changeShowDuplicates(event.target.checked)} /><span className="sort-switch" aria-hidden="true"></span> Vis punkter flere steder</label>
+                <p>Slå fra for kun at vise hvert punkt ét sted. Dine valg og markeringer ændres ikke.</p>
+                {duplicatesError && <p className="storage-message" role="alert">Indstillingen for gentagne punkter kunne ikke gemmes i browseren.</p>}
+              </div>
               {mode !== 'details' && <div className="sort-option">
                 <label><input type="checkbox" role="switch" checked={sortCheckedLast} onChange={event => changeSortCheckedLast(event.target.checked)} /><span className="sort-switch" aria-hidden="true"></span> Flyt afkrydsede nederst</label>
                 <p>Flytter {mode === 'all' ? 'valgte' : 'pakkede'} punkter til en selvstændig sektion nederst. Alle punkter kan stadig ændres.</p>
@@ -673,20 +729,20 @@ export default function App() {
               </div>}
               {hasSearch && !hasSearchResults && <p className="empty-selection" role="status">Ingen resultater. Prøv et andet søgeord eller skift liste.</p>}
               <div id="packing-list" className="category-grid">
-                {filteredGroups.filter(group => group.items.length > 0).map(group => <Category key={group.id} group={group} mode={mode} {...categoryProps} relevant={mode === 'all' ? relevant : null} showRelevant={mode === 'all' && relevant ? true : undefined} showMarked={mode !== 'details' && sortCheckedLast ? false : undefined} />)}
+                {displayGroups.filter(group => group.items.length > 0).map(group => <Category key={group.id} group={group} mode={mode} {...categoryProps} relevant={mode === 'all' ? relevant : null} showRelevant={mode === 'all' && relevant ? true : undefined} showMarked={mode !== 'details' && sortCheckedLast ? false : undefined} />)}
               </div>
               {hasOtherResults && <section className="other-items" aria-labelledby="other-items-heading">
                 <div className="list-section-heading"><div><p className="eyebrow small-eyebrow">STADIG TILGÆNGELIGE</p><h3 id="other-items-heading">Øvrige punkter</h3></div>{!hasSearch && !sortCheckedLast && <span className="section-hint">{filterCounts.dimmed} PUNKTER</span>}</div>
                 <p className="muted">Disse punkter passer ikke til de valgte filtre, men du kan stadig vælge dem.</p>
                 <div id="other-packing-list" className="category-grid">
-                  {filteredGroups.filter(group => group.items.length > 0).map(group => <Category key={group.id} group={group} mode={mode} {...categoryProps} relevant={relevant} showRelevant={false} showMarked={sortCheckedLast ? false : undefined} />)}
+                  {displayGroups.filter(group => group.items.length > 0).map(group => <Category key={group.id} group={group} mode={mode} {...categoryProps} relevant={relevant} showRelevant={false} showMarked={sortCheckedLast ? false : undefined} />)}
                 </div>
               </section>}
               {hasMarkedResults && <section className="marked-items" aria-labelledby="marked-items-heading">
                 <div className="list-section-heading"><div><p className="eyebrow small-eyebrow">ALLEREDE KRYDSET AF</p><h3 id="marked-items-heading">{mode === 'all' ? 'Valgte punkter' : 'Pakkede punkter'}</h3></div></div>
                 <p className="muted">Du kan stadig ændre dine afkrydsninger her.</p>
                 <div id="marked-packing-list" className="category-grid">
-                  {filteredGroups.filter(group => group.items.length > 0).map(group => <Category key={group.id} group={group} mode={mode} {...categoryProps} relevant={mode === 'all' ? relevant : null} showMarked />)}
+                  {displayGroups.filter(group => group.items.length > 0).map(group => <Category key={group.id} group={group} mode={mode} {...categoryProps} relevant={mode === 'all' ? relevant : null} showMarked />)}
                 </div>
               </section>}
               <section className="custom-section" aria-labelledby="custom-heading">
@@ -708,7 +764,7 @@ export default function App() {
         <p>{result.completed} af {result.total} punkter pakket</p>
         {list.selected.length === 0 && <p>Du har ikke valgt nogen ting endnu.</p>}
         <div className="print-list">
-          {groups.filter(group => group.items.length > 0).map(group => (
+          {printGroups.filter(group => group.items.length > 0).map(group => (
             <Category key={group.id} group={group} mode="personal" {...categoryProps} printing />
           ))}
         </div>

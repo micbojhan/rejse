@@ -56,10 +56,18 @@ input::placeholder{color:#b4beb5}
 .swipe-heading h3{font-size:24px;line-height:1.15;margin:0}
 .swipe-heading>span{color:#718379;font-size:12px;white-space:nowrap}
 .swipe-instructions{font-size:12px;line-height:1.5;color:#60776a;margin:0 0 14px}
-.swipe-card{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:320px;height:min(54vh,480px);padding:22px;border-radius:22px;overflow:hidden;color:#fff;background:linear-gradient(160deg,#81ad98 0%,#517b69 49%,#1d3d34 100%);box-shadow:0 12px 30px #213c302b;touch-action:none;user-select:none;cursor:grab}
+.swipe-progress{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.swipe-progress p{flex:1 1 190px;font-size:11px;line-height:1.5;color:#60776a;margin:0}
+.swipe-progress button:disabled{opacity:.5;cursor:not-allowed}
+.swipe-stage{overflow-x:clip;margin:-8px;padding:8px}
+.swipe-card{position:relative;display:flex;flex-direction:column;min-height:320px;height:min(54vh,480px);padding:22px;border-radius:22px;overflow:hidden;color:#fff;background:linear-gradient(160deg,#81ad98 0%,#517b69 49%,#1d3d34 100%);box-shadow:0 12px 30px #213c302b;touch-action:none;user-select:none;cursor:grab;transition:transform 300ms cubic-bezier(.22,.8,.25,1),opacity 300ms ease}
 .swipe-card:active{cursor:grabbing}
-.swipe-stamp{position:absolute;z-index:1;top:76px;right:22px;border:3px solid currentColor;border-radius:8px;padding:7px 10px;background:#1d3d34cc;color:#b8f1d0;font-size:21px;font-weight:700;transform:rotate(10deg)}
-.swipe-stamp--skip{left:22px;right:auto;color:#ffd2c9;transform:rotate(-10deg)}
+.swipe-card--dragging,.swipe-card--settling{transition:none}
+.swipe-card--leaving{opacity:0;pointer-events:none}
+.swipe-card-inner{display:flex;flex:1;min-height:0;flex-direction:column;justify-content:space-between;animation:swipe-card-enter 240ms ease-out}
+@keyframes swipe-card-enter{from{opacity:.35;scale:.96}to{opacity:1;scale:1}}
+.swipe-stamp{position:absolute;z-index:1;top:76px;left:22px;border:3px solid currentColor;border-radius:8px;padding:7px 10px;background:#1d3d34cc;color:#b8f1d0;font-size:clamp(14px,5vw,21px);font-weight:700;transform:rotate(-10deg)}
+.swipe-stamp--skip{left:auto;right:22px;color:#ffd2c9;transform:rotate(10deg)}
 .swipe-stamp--super{left:50%;right:auto;color:#c5e1ff;transform:translateX(-50%)}
 .swipe-card-top{display:flex;justify-content:space-between;gap:10px;align-items:start;font-size:12px;font-weight:700}
 .swipe-card-top span:first-child{background:#183c3099;border-radius:20px;padding:7px 10px}
@@ -77,6 +85,7 @@ input::placeholder{color:#b4beb5}
 .swipe-action:disabled{opacity:.42;cursor:not-allowed}
 .swipe-empty{text-align:center;background:#fff;border:1px solid #dfe8de;border-radius:18px;padding:40px 20px}
 .swipe-empty>span{font-size:45px}.swipe-empty h4{font-size:18px;color:#284b40;margin:12px 0 8px}.swipe-empty p{font-size:12px;line-height:1.6;color:#718379}
+@media(prefers-reduced-motion:reduce){.swipe-card{transition:none}.swipe-card-inner{animation:none}}
 .list-mode-description{color:#718379;font-size:12px;line-height:1.6;margin:0 0 20px}
 .list-search{margin:0 0 20px}.list-search label{display:block;color:#344a3c;font-size:12px;font-weight:700;margin-bottom:7px}.list-search>div{display:flex;gap:8px}.list-search input{min-width:0;background:#fff}.list-search button{flex:none;border:1px solid #d5e1d6;border-radius:4px;background:#fff;color:#547062;padding:0 12px;font-size:11px;font-weight:700}.list-search p{color:#718379;font-size:11px;margin:7px 0 0}
 .travel-filters{margin:0 0 24px;padding:15px 16px 16px;border:1px solid #dfe8de;border-radius:6px;background:#fff}

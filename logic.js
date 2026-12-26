@@ -116,6 +116,33 @@ export function searchGroups(groups, query) {
   });
 }
 
+export function deduplicateGroups(groups) {
+  const primary = new Map();
+  groups.forEach((group, groupIndex) => {
+    group.items.forEach((item, itemIndex) => {
+      if (!item.searchContext && (!primary.has(item.id) || primary.get(item.id).childIndex !== -1)) {
+        primary.set(item.id, { groupIndex, itemIndex, childIndex: -1 });
+      }
+      (item.children || []).forEach((child, childIndex) => {
+        if (!primary.has(child.id)) primary.set(child.id, { groupIndex, itemIndex, childIndex });
+      });
+    });
+  });
+  const isPrimary = (id, groupIndex, itemIndex, childIndex) => {
+    const position = primary.get(id);
+    return position && position.groupIndex === groupIndex && position.itemIndex === itemIndex && position.childIndex === childIndex;
+  };
+  return groups.map((group, groupIndex) => ({
+    ...group,
+    items: group.items.flatMap((item, itemIndex) => {
+      const children = (item.children || []).filter((child, childIndex) => isPrimary(child.id, groupIndex, itemIndex, childIndex));
+      const keepItem = !item.searchContext && isPrimary(item.id, groupIndex, itemIndex, -1);
+      if (!keepItem && !children.length) return [];
+      return [{ ...item, children, searchContext: !keepItem }];
+    })
+  }));
+}
+
 const itemPlacements = categories.flatMap(category => getGroupItems({
   items: category.items.map(makeItem)
 }));

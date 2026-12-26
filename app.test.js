@@ -3,6 +3,23 @@ import assert from 'node:assert/strict';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
+import { deduplicateGroups } from './logic.js';
+
+test('et underpunkt forbliver valgbart, selvom dets overpunkt vises et andet sted', async t => {
+  const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
+  t.after(() => server.close());
+  const { Category } = await server.ssrLoadModule('/App.jsx');
+  const groups = deduplicateGroups([
+    { id: 'one', title: 'Første', items: [{ id: 'B', name: 'B' }] },
+    { id: 'two', title: 'Anden', items: [{ id: 'B', name: 'B', children: [{ id: 'C', name: 'C' }] }] }
+  ]);
+  const props = { mode: 'personal', selected: ['B', 'C'], superImportant: ['C'], checked: ['C'], shopping: [], quantities: {}, bags: {} };
+  const markup = groups.map(group => renderToStaticMarkup(React.createElement(Category, { ...props, group }))).join('');
+  assert.equal((markup.match(/aria-label="Pakket: B"/g) || []).length, 1);
+  assert.equal((markup.match(/aria-label="Pakket: C"/g) || []).length, 1);
+  assert.match(markup, /aria-label="Pakket: C"[^>]*checked/);
+  assert.match(markup, /aria-label="Supervigtig for mig"/);
+});
 
 test('antal og taske vises kun i den særlige visning og på print', async t => {
   const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });

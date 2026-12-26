@@ -3,10 +3,34 @@ import assert from 'node:assert/strict';
 import { additionalCategoryItems, additionalSubItems, categories, csvPreset, defaultImportantItems, handwrittenPreset, importantItems, itemMarkers, personalPreset, personalSuperImportantPreset, subItems } from './data.js';
 import { categorySections } from './categorySections.js';
 import { csvColumnFilters } from './csvLists.js';
-import { allItems, defaultState, getGroupItems, getGroupSections, getGroups, getShoppingItems, normalizeName, progress, restoreState, restoreWithCsvPreset, restoreWithHandwrittenPreset, restoreWithPhotoPreset, restoreWithSuperImportantMigration, searchGroups, serializeState, setItemBag, setItemQuantity, setItemSelected, setItemSuperImportant } from './logic.js';
+import { allItems, deduplicateGroups, defaultState, getGroupItems, getGroupSections, getGroups, getShoppingItems, normalizeName, progress, restoreState, restoreWithCsvPreset, restoreWithHandwrittenPreset, restoreWithPhotoPreset, restoreWithSuperImportantMigration, searchGroups, serializeState, setItemBag, setItemQuantity, setItemSelected, setItemSuperImportant } from './logic.js';
 import { cycleTopicFilter, exclusionFilters, focusFilters, getExcludedItems, getFilterCounts, getItemsForRelevance, getRelevantItems, isItemRelevant, personFilters, topicFilters, travelFilters } from './travelFilters.js';
 import { sourceLists } from './sourceLists.js';
 import { loadTripStore } from './trips.js';
+
+test('gentagne punkter kan vises én gang uden at miste punkter eller underpunkter', () => {
+  const list = { ...defaultState(), custom: ['Min ting'] };
+  const groups = getGroups(list);
+  const original = structuredClone(groups);
+  const selectableIds = entries => entries.flatMap(group => group.items.flatMap(item => [
+    ...(item.searchContext ? [] : [item.id]), ...(item.children || []).map(child => child.id)
+  ]));
+  const before = selectableIds(groups);
+  const compact = deduplicateGroups(groups);
+  const after = selectableIds(compact);
+  assert.ok(before.length > new Set(before).size);
+  assert.equal(after.length, new Set(after).size);
+  assert.deepEqual(new Set(after), new Set(before));
+  assert.deepEqual(groups, original);
+  assert.ok(compact.find(group => group.id === 'clothes').items.some(item => item.id === 'Shorts' && !item.searchContext));
+  assert.equal(after.filter(id => id === 'Shorts').length, 1);
+
+  const search = searchGroups(groups, 'strand');
+  const searchBefore = selectableIds(search);
+  const searchAfter = selectableIds(deduplicateGroups(search));
+  assert.deepEqual(new Set(searchAfter), new Set(searchBefore));
+  assert.equal(searchAfter.length, new Set(searchAfter).size);
+});
 
 test('emneknappen skifter mellem fremhævet, nedtonet og neutral uden at ændre andre filtre', () => {
   const topic = topicFilters.find(filter => filter.exclusionId === 'camping');

@@ -18,16 +18,22 @@ const itemEmoji = {
   Telt: '⛺'
 };
 
-export function getSwipeCards(groups, list, mode, relevant) {
+export function getSwipeAction(x, y) {
+  if (Math.abs(x) >= 70 && Math.abs(x) > Math.abs(y)) return x > 0 ? 'yes' : 'skip';
+  if (y <= -70 && Math.abs(y) > Math.abs(x)) return 'super';
+  return null;
+}
+
+export function getSwipeCards(groups, list, mode, relevant, swiped = []) {
   const selected = new Set(list.selected);
-  const checked = new Set(list.checked);
+  const reviewed = new Set(swiped);
   const seen = new Set();
   const cards = [];
   for (const group of groups) {
     for (const parent of group.items) {
       for (const item of [parent, ...(parent.children || [])]) {
-        if (item.searchContext || seen.has(item.id)) continue;
-        if (mode === 'all' ? selected.has(item.id) : !selected.has(item.id) || checked.has(item.id)) continue;
+        if (item.searchContext || seen.has(item.id) || reviewed.has(item.id)) continue;
+        if (mode === 'personal' && !selected.has(item.id)) continue;
         seen.add(item.id);
         cards.push({
           id: item.id, name: item.name, category: group.title,

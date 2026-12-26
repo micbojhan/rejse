@@ -10,6 +10,16 @@ function readClothesPlan(value) {
   return value;
 }
 
+function readSwipeHistory(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)
+    || ['all', 'personal'].some(mode => !Array.isArray(value[mode])
+      || value[mode].some(id => typeof id !== 'string' || !id)
+      || new Set(value[mode]).size !== value[mode].length)) {
+    throw new Error('Rejsens swipe-historik er ugyldig.');
+  }
+  return { all: value.all, personal: value.personal };
+}
+
 export function readTripStore(value) {
   if (!value || value.version !== 1 || !Array.isArray(value.trips) || !value.trips.length
     || typeof value.activeId !== 'string'
@@ -28,7 +38,10 @@ export function readTripStore(value) {
       format: 'pak-og-afsted', version: 1,
       packingList: trip.packingList, clothesCalculator: trip.clothesCalculator
     }));
-    return { id: trip.id, name: trip.name, ...backup };
+    return {
+      id: trip.id, name: trip.name, ...backup,
+      ...(trip.swipeHistory === undefined ? {} : { swipeHistory: readSwipeHistory(trip.swipeHistory) })
+    };
   });
   if (!ids.has(value.activeId)) throw new Error('Den valgte rejse findes ikke.');
   return {
@@ -141,7 +154,9 @@ export function readTripsBackup(text, currentStore) {
     throw new Error('Filen indeholder ikke gyldig JSON.');
   }
   if (value?.format !== 'pak-og-afsted') throw new Error('Filen er ikke en understøttet sikkerhedskopi af pakkelisten.');
-  if (value.version === 1) return updateActiveTrip(currentStore, readBackup(text));
+  if (value.version === 1) {
+    return updateActiveTrip(currentStore, { ...readBackup(text), swipeHistory: { all: [], personal: [] } });
+  }
   if (value.version !== 2 || !value.store) throw new Error('Filen er ikke en understøttet sikkerhedskopi af pakkelisten.');
   return readTripStore(value.store);
 }

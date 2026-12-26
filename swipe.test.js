@@ -1,7 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { defaultState, getGroups, searchGroups } from './logic.js';
-import { applySwipeChoice, getSwipeCards, swipeItemState, undoSwipeChoice } from './swipe.js';
+import { applySwipeChoice, getSwipeAction, getSwipeCards, swipeItemState, undoSwipeChoice } from './swipe.js';
+
+test('korte eller tvetydige bevægelser vælger ikke et kort', () => {
+  assert.equal(getSwipeAction(69, 0), null);
+  assert.equal(getSwipeAction(70, 0), 'yes');
+  assert.equal(getSwipeAction(-70, 0), 'skip');
+  assert.equal(getSwipeAction(0, -70), 'super');
+  assert.equal(getSwipeAction(0, 100), null);
+  assert.equal(getSwipeAction(-100, -100), null);
+  assert.equal(getSwipeAction(90, -100), 'super');
+});
 
 test('swipe-kort er entydige, bevarer underpunkter og viser relevante punkter først', () => {
   const list = { ...defaultState(), selected: ['Pas'] };
@@ -9,7 +19,7 @@ test('swipe-kort er entydige, bevarer underpunkter og viser relevante punkter f�
     { id: 'one', title: 'Første', icon: '🧳', items: [{ id: 'Pas', name: 'Pas' }, { id: 'Tøj', name: 'Tøj', children: [{ id: 'Sko', name: 'Sko' }] }] },
     { id: 'two', title: 'Anden', icon: '👕', items: [{ id: 'Sko', name: 'Sko' }, { id: 'Jakke', name: 'Jakke' }] }
   ];
-  const cards = getSwipeCards(groups, list, 'all', new Set(['Sko']));
+  const cards = getSwipeCards(groups, list, 'all', new Set(['Sko']), ['Pas']);
   assert.deepEqual(cards.map(card => card.id), ['Sko', 'Tøj', 'Jakke']);
   assert.equal(cards[0].parent, 'Tøj');
   assert.equal(cards[0].emoji, '🧳');
@@ -34,13 +44,16 @@ test('valg, superlike, overspring og fortryd bevarer øvrige data', () => {
   }
 });
 
-test('pakning viser kun valgte upakkede punkter og superlike tilføjer et hjerte', () => {
+test('pakning viser valgte punkter, også pakkede, og superlike tilføjer et hjerte', () => {
   const initial = {
     ...defaultState(), selected: ['Pas', 'Tandbørste', 'custom:min ting'],
     superImportant: ['Tandbørste'], checked: ['Pas'], custom: ['Min ting']
   };
   const cards = getSwipeCards(getGroups(initial), initial, 'personal', null);
-  assert.deepEqual(new Set(cards.map(card => card.id)), new Set(['Tandbørste', 'custom:min ting']));
+  assert.deepEqual(new Set(cards.map(card => card.id)), new Set(['Pas', 'Tandbørste', 'custom:min ting']));
+  const remaining = getSwipeCards(getGroups(initial), initial, 'personal', null, ['Pas', 'custom:min ting']);
+  assert.deepEqual(remaining.map(card => card.id), ['Tandbørste']);
+  assert.ok(getSwipeCards(getGroups(initial), initial, 'personal', null, []).some(card => card.id === 'Pas'));
 
   const next = applySwipeChoice(initial, 'personal', 'custom:min ting', 'super');
   assert.deepEqual(next.checked, ['Pas', 'custom:min ting']);

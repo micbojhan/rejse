@@ -215,6 +215,33 @@ test('eksport og import bevarer alle rejsers data, også antal og tasker på ikk
   assert.deepEqual(loadTripStore(destination), original);
 });
 
+test('swipe-historik gemmes separat for rejser og lister og følger sikkerhedskopien', () => {
+  const target = storage();
+  const initial = loadTripStore(target);
+  const first = updateActiveTrip(initial, {
+    packingList: { ...defaultState(), selected: ['Pas'], checked: ['Pas'] },
+    swipeHistory: { all: ['Pas', 'Balsam'], personal: ['Pas'] }
+  });
+  const second = updateActiveTrip(createTrip(first, 'Skiferie'), {
+    swipeHistory: { all: ['Telt'], personal: [] }
+  });
+  saveTripStore(target, second);
+  assert.deepEqual(loadTripStore(target), second);
+  assert.deepEqual(readTripsBackup(createTripsBackup(second), initial), second);
+
+  const legacy = createBackup(defaultState(), storage());
+  const restored = readTripsBackup(legacy, first);
+  assert.deepEqual(restored.trips[0].swipeHistory, { all: [], personal: [] });
+  assert.deepEqual(restored.trips[1], first.trips[1]);
+
+  const invalid = JSON.parse(createTripsBackup(second));
+  for (const history of [null, { all: ['Pas', 'Pas'], personal: [] }, { all: [], personal: [7] }, { all: [] }]) {
+    invalid.store.trips[0].swipeHistory = history;
+    assert.throws(() => readTripsBackup(JSON.stringify(invalid), initial), /swipe-historik/);
+  }
+  assert.deepEqual(loadTripStore(target), second);
+});
+
 test('beregnet tøjantal overføres kun efter anmodning og bevarer andre valg', () => {
   const original = { ...defaultState(), selected: ['Pas', 'Strømper'], checked: ['Pas'], quantities: { Pas: 2, Strømper: 4 } };
   const totals = {
