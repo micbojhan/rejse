@@ -10,7 +10,7 @@ test('antal og taske vises kun i den særlige visning og på print', async t => 
   const { ItemRow } = await server.ssrLoadModule('/App.jsx');
   const props = {
     item: { id: 'Pas', name: 'Pas' }, group: { id: 'documents' },
-    selected: ['Pas'], superImportant: [], checked: ['Pas'], shopping: [],
+    selected: ['Pas'], superImportant: ['Pas'], checked: ['Pas'], shopping: [],
     quantities: { Pas: 3 }, bags: { Pas: 'suitcase' }
   };
   const render = extra => renderToStaticMarkup(React.createElement(ItemRow, { ...props, ...extra }));
@@ -25,15 +25,22 @@ test('antal og taske vises kun i den særlige visning og på print', async t => 
   assert.doesNotMatch(personal, /aria-label="(?:Antal|Taske): Pas"/);
 
   const details = render({ mode: 'details' });
-  assert.match(details, /aria-label="Pakket: Pas"[^>]*checked/);
+  assert.doesNotMatch(details, /type="checkbox"|class="important-badge"|super-important-marker|heart-toggle/);
+  assert.match(details, /class="item-details-name">Pas</);
   assert.match(details, /aria-label="Antal: Pas"[^>]*value="3"/);
   assert.match(details, /aria-label="Taske: Pas"/);
-  assert.match(details, /value="suitcase" selected="">Kuffert/);
+  assert.match(details, /value="suitcase" selected="">Stor kuffert/);
+  assert.match(details, /value="small-suitcase">Lille kuffert/);
+  assert.match(details, /value="both-suitcases">Begge kufferter/);
   assert.doesNotMatch(details, /aria-label="Skal skaffes: Pas"/);
 
   const printed = render({ mode: 'personal', printing: true });
-  assert.match(printed, /Antal: 3 · Kuffert/);
+  assert.match(printed, /Antal: 3 · Stor kuffert/);
   assert.doesNotMatch(printed, /aria-label="(?:Antal|Taske): Pas"/);
+  for (const [bag, label] of [['small-suitcase', 'Lille kuffert'], ['both-suitcases', 'Begge kufferter']]) {
+    assert.match(render({ mode: 'details', bags: { Pas: bag } }), new RegExp(`value="${bag}" selected="">${label}`));
+    assert.ok(render({ mode: 'personal', printing: true, bags: { Pas: bag } }).includes(`Antal: 3 · ${label}`));
+  }
 });
 
 test('afkrydsede hoved- og underpunkter vises særskilt uden at miste deres sammenhæng', async t => {
@@ -67,7 +74,9 @@ test('afkrydsede hoved- og underpunkter vises særskilt uden at miste deres samm
   const packed = render({ ...personalProps, showMarked: true });
   assert.deepEqual(names(packed), ['Underpunkt 1']);
   assert.match(packed, /class="subitem-context">Overpunkt<\/div>/);
-  assert.deepEqual(names(render({ ...personalProps, mode: 'details', showMarked: true })), ['Underpunkt 1']);
+  const details = render({ ...personalProps, mode: 'details' });
+  assert.deepEqual([...details.matchAll(/aria-label="Antal: ([^"]+)"/g)].map(match => match[1]), ['Overpunkt', 'Underpunkt 1', 'Underpunkt 2', 'Andet punkt']);
+  assert.doesNotMatch(details, /category-count|type="checkbox"/);
 
   const filtered = render({ relevant: new Set(['child1']), showRelevant: true, showMarked: false });
   assert.deepEqual(names(filtered), ['Underpunkt 1']);

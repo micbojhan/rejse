@@ -79,6 +79,10 @@ test('antal og taske bevares i sikkerhedskopien, og ugyldige værdier afvises', 
   const list = { ...defaultState(), selected: ['Pas'], quantities: { Pas: 2 }, bags: { Pas: 'hand-luggage' } };
   const backup = JSON.parse(createBackup(list, storage()));
   assert.deepEqual(readBackup(JSON.stringify(backup)).packingList, list);
+  for (const bag of ['small-suitcase', 'suitcase', 'both-suitcases']) {
+    const withBag = { ...list, bags: { Pas: bag } };
+    assert.deepEqual(readBackup(createBackup(withBag, storage())).packingList, withBag);
+  }
   for (const change of [
     { quantities: { Pas: 0 } }, { quantities: { Pas: 1000 } },
     { quantities: { Ukendt: 2 } }, { bags: { Pas: 'ukendt' } }, { bags: [] }

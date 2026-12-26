@@ -76,6 +76,10 @@ test('sikkerhedskopi gendanner alle rejser, og en ældre kopi erstatter kun den 
   const packingList = { ...defaultState(), selected: ['Pas'], quantities: { Pas: 2 }, bags: { Pas: 'hand-luggage' } };
   const updated = updateActiveTrip(two, { packingList });
   assert.deepEqual(readTripsBackup(createTripsBackup(updated), first), updated);
+  for (const bag of ['small-suitcase', 'suitcase', 'both-suitcases']) {
+    const withBag = updateActiveTrip(two, { packingList: { ...packingList, bags: { Pas: bag } } });
+    assert.deepEqual(readTripsBackup(createTripsBackup(withBag), first), withBag);
+  }
   const legacy = createBackup({ ...defaultState(), selected: ['Balsam'] }, storage());
   const restored = readTripsBackup(legacy, updated);
   assert.deepEqual(restored.trips[0], updated.trips[0]);

@@ -1258,6 +1258,14 @@ test('antal og tasker gemmes for hovedpunkter, underpunkter og egne ting', () =>
   assert.deepEqual(restoreWithPhotoPreset(JSON.parse(serializeState(state))), state);
 });
 
+test('nye kuffertvalg og tidligere kuffertvalg kan gemmes og gendannes', () => {
+  for (const bag of ['small-suitcase', 'suitcase', 'both-suitcases']) {
+    const state = setItemBag(defaultState(), 'Pas', bag);
+    assert.equal(state.bags.Pas, bag);
+    assert.deepEqual(restoreState(JSON.parse(serializeState(state))), state);
+  }
+});
+
 test('standardantal og ingen taske fjerner kun punktets egen mapværdi', () => {
   const state = {
     ...defaultState(), quantities: { Pas: 2, Balsam: 4 }, bags: { Pas: 'hand-luggage', Balsam: 'suitcase' }

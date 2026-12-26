@@ -1,5 +1,5 @@
 import { CLOTHES_STORAGE_KEY, createClothesPlan, isClothesPlan } from './clothesCalculator.js';
-import { allItems, normalizeName, STORAGE_KEY, restoreState, serializeState } from './logic.js';
+import { allItems, isBag, normalizeName, STORAGE_KEY, restoreState, serializeState } from './logic.js';
 
 const packingFields = ['selected', 'superImportant', 'checked', 'shopping', 'custom'];
 
@@ -27,7 +27,7 @@ function matchesBackupList(list, restored) {
     const seen = new Set();
     for (const [id, value] of Object.entries(values)) {
       if (field === 'quantities' && (!Number.isInteger(value) || value < 1 || value > 999)) return false;
-      if (field === 'bags' && !['hand-luggage', 'suitcase', 'shoulder-bag'].includes(value)) return false;
+      if (field === 'bags' && !isBag(value)) return false;
       const probe = restoreState({ ...list, quantities: {}, bags: {}, [field]: { [id]: field === 'quantities' ? 2 : value } });
       const canonical = Object.keys(probe[field])[0];
       if (!canonical || seen.has(canonical)) return false;

@@ -15,7 +15,7 @@ export function defaultState() {
 }
 
 const isQuantity = value => Number.isInteger(value) && value >= 1 && value <= 999;
-const isBag = value => ['hand-luggage', 'suitcase', 'shoulder-bag'].includes(value);
+export const isBag = value => ['hand-luggage', 'suitcase', 'small-suitcase', 'both-suitcases', 'shoulder-bag'].includes(value);
 
 function isKnownItem(state, id) {
   return typeof id === 'string' && (allItems.some(item => item.id === id)

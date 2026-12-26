@@ -27,7 +27,9 @@ const markerLabels = {
 
 const bagLabels = {
   'hand-luggage': 'Håndbagage',
-  suitcase: 'Kuffert',
+  'small-suitcase': 'Lille kuffert',
+  suitcase: 'Stor kuffert',
+  'both-suitcases': 'Begge kufferter',
   'shoulder-bag': 'Skuldertaske'
 };
 
@@ -73,11 +75,13 @@ function QuantityInput({ item, quantity, onQuantity }) {
       setValue(String(quantity));
     }
   }
-  return <label>Antal
-    <input type="number" min="1" max="999" step="1" aria-label={`Antal: ${item.name}`}
-      aria-invalid={error || undefined} value={value} onChange={event => changeValue(event.target.value)} onBlur={finishEditing} />
+  return <>
+    <label><span className="item-details-field-label">Antal</span>
+      <input type="number" min="1" max="999" step="1" aria-label={`Antal: ${item.name}`}
+        aria-invalid={error || undefined} value={value} onChange={event => changeValue(event.target.value)} onBlur={finishEditing} />
+    </label>
     {error && <span className="quantity-error" role="alert">Vælg et helt antal fra 1 til 999.</span>}
-  </label>;
+  </>;
 }
 
 export function ItemRow({ item, group, mode, selected, superImportant, checked, shopping, quantities, bags, onSelect, onSuperImportant, onCheck, onShopping, onRemove, onQuantity, onBag, printing, relevant }) {
@@ -85,6 +89,20 @@ export function ItemRow({ item, group, mode, selected, superImportant, checked, 
   const choosing = mode === 'all';
   const isSuperImportant = superImportant.includes(item.id);
   const importantId = useId();
+  if (mode === 'details' && !printing) {
+    return <div className="item-details-row">
+      <span className="item-details-name">{item.name}</span>
+      <div className="item-details">
+        <QuantityInput item={item} quantity={quantities[item.id] || 1} onQuantity={onQuantity} />
+        <label><span className="item-details-field-label">Taske</span>
+          <select aria-label={`Taske: ${item.name}`} value={bags[item.id] || ''} onChange={event => onBag(item.id, event.target.value)}>
+            <option value="">Ikke valgt</option>
+            {Object.entries(bagLabels).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+          </select>
+        </label>
+      </div>
+    </div>;
+  }
   return (
     <>
     <div className={`item-row${choosing ? ' item-row--selection' : ''}${choosing && isSuperImportant ? ' item-row--super-important' : ''}${choosing && !isItemRelevant(group.id, item.id, relevant) ? ' item-row--deprioritized' : ''}`}>
@@ -106,17 +124,7 @@ export function ItemRow({ item, group, mode, selected, superImportant, checked, 
         <button type="button" className="remove-item" aria-label={`Fjern ${item.name}`} onClick={() => onRemove(item)}>×</button>
       )}
     </div>
-    {(mode === 'details' || printing) && (printing
-      ? <div className="item-details-print">Antal: {quantities[item.id] || 1}{bags[item.id] ? ` · ${bagLabels[bags[item.id]]}` : ''}</div>
-      : <div className="item-details">
-        <QuantityInput item={item} quantity={quantities[item.id] || 1} onQuantity={onQuantity} />
-        <label>Taske
-          <select aria-label={`Taske: ${item.name}`} value={bags[item.id] || ''} onChange={event => onBag(item.id, event.target.value)}>
-            <option value="">Ikke valgt</option>
-            {Object.entries(bagLabels).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-          </select>
-        </label>
-      </div>)}
+    {printing && <div className="item-details-print">Antal: {quantities[item.id] || 1}{bags[item.id] ? ` · ${bagLabels[bags[item.id]]}` : ''}</div>}
     </>
   );
 }
@@ -144,11 +152,11 @@ export function Category({ group, mode, selected, superImportant, checked, shopp
   })).filter(section => section.entries.length);
   if (!sections.length) return null;
   return (
-    <section className="category-card">
+    <section className={`category-card${mode === 'details' ? ' category-card--details' : ''}`}>
       <div className="category-heading">
         <span className="category-icon" aria-hidden="true">{group.icon}</span>
         <h4>{group.title}</h4>
-        <span className="category-count">{countedItems.filter(item => markedItems.has(item.id)).length}/{countedItems.length}</span>
+        {mode !== 'details' && <span className="category-count">{countedItems.filter(item => markedItems.has(item.id)).length}/{countedItems.length}</span>}
       </div>
       {sections.map(section => (
           <div className="category-section" key={section.title}>
@@ -453,7 +461,7 @@ export default function App() {
     )
   );
   const markedIds = new Set(mode === 'all' ? list.selected : list.checked);
-  const hasMarkedResults = sortCheckedLast && filteredGroups.some(group =>
+  const hasMarkedResults = mode !== 'details' && sortCheckedLast && filteredGroups.some(group =>
     getGroupItems(group).some(item => !item.searchContext && markedIds.has(item.id)
       && (mode === 'all' || list.selected.includes(item.id)))
   );
@@ -537,7 +545,7 @@ export default function App() {
                   ? 'Sæt kryds ved de ting, du vil have med på din personlige pakkeliste. Brug hjertet til ting, der er supervigtige for dig. Hoved- og underpunkter vælges hver for sig.'
                   : mode === 'personal'
                     ? 'Her kan du markere dine valgte ting som pakket eller sætte dem på indkøbslisten. Fjernede ting beholder deres markeringer, hvis du vælger dem igen.'
-                    : 'Her kan du angive antal og taske for dine valgte ting og markere dem som pakket.'}
+                    : 'Her kan du angive antal og taske for dine valgte ting.'}
               </p>
               <div className="list-search">
                 <label htmlFor="packing-search">Søg på pakkelisten</label>
@@ -607,20 +615,20 @@ export default function App() {
                   </ul>
                 )}
               </section>}
-              <div className="list-section-heading"><div><p className="eyebrow small-eyebrow">{mode === 'all' ? 'VÆLG TIL DIN REJSE' : 'PAKKET MED OMTANKE'}</p><h3>{mode === 'all' ? (relevant ? 'Forslag til dine filtre' : 'Alle ting') : mode === 'details' ? 'Antal & tasker' : 'Vigtigt for mig'}</h3></div><span className="section-hint">KLIK OG KRYDS AF ↓</span></div>
-              <div className="sort-option">
+              <div className="list-section-heading"><div><p className="eyebrow small-eyebrow">{mode === 'all' ? 'VÆLG TIL DIN REJSE' : 'PAKKET MED OMTANKE'}</p><h3>{mode === 'all' ? (relevant ? 'Forslag til dine filtre' : 'Alle ting') : mode === 'details' ? 'Antal & tasker' : 'Vigtigt for mig'}</h3></div><span className="section-hint">{mode === 'details' ? 'ANGIV ANTAL OG TASKE ↓' : 'KLIK OG KRYDS AF ↓'}</span></div>
+              {mode !== 'details' && <div className="sort-option">
                 <label><input type="checkbox" role="switch" checked={sortCheckedLast} onChange={event => changeSortCheckedLast(event.target.checked)} /><span className="sort-switch" aria-hidden="true"></span> Flyt afkrydsede nederst</label>
                 <p>Flytter {mode === 'all' ? 'valgte' : 'pakkede'} punkter til en selvstændig sektion nederst. Alle punkter kan stadig ændres.</p>
                 {sortError && <p className="storage-message" role="alert">Sorteringsindstillingen kunne ikke gemmes i browseren.</p>}
-              </div>
-              <p className="marker-legend">👶 Børn og baby &nbsp; 🕺 Typisk til mænd &nbsp; 💃 Typisk til kvinder. Symbolerne er vejledende; alle kan bruge punkterne.</p>
+              </div>}
+              {mode !== 'details' && <p className="marker-legend">👶 Børn og baby &nbsp; 🕺 Typisk til mænd &nbsp; 💃 Typisk til kvinder. Symbolerne er vejledende; alle kan bruge punkterne.</p>}
               {mode !== 'all' && list.selected.length === 0 && <div className="empty-selection">
                 <p>Du har ikke valgt nogen ting endnu.</p>
                 <button type="button" onClick={() => setMode('all')}>Vælg ting fra bruttolisten</button>
               </div>}
               {hasSearch && !hasSearchResults && <p className="empty-selection" role="status">Ingen resultater. Prøv et andet søgeord eller skift liste.</p>}
               <div id="packing-list" className="category-grid">
-                {filteredGroups.filter(group => group.items.length > 0).map(group => <Category key={group.id} group={group} mode={mode} {...categoryProps} relevant={mode === 'all' ? relevant : null} showRelevant={mode === 'all' && relevant ? true : undefined} showMarked={sortCheckedLast ? false : undefined} />)}
+                {filteredGroups.filter(group => group.items.length > 0).map(group => <Category key={group.id} group={group} mode={mode} {...categoryProps} relevant={mode === 'all' ? relevant : null} showRelevant={mode === 'all' && relevant ? true : undefined} showMarked={mode !== 'details' && sortCheckedLast ? false : undefined} />)}
               </div>
               {hasOtherResults && <section className="other-items" aria-labelledby="other-items-heading">
                 <div className="list-section-heading"><div><p className="eyebrow small-eyebrow">STADIG TILGÆNGELIGE</p><h3 id="other-items-heading">Øvrige punkter</h3></div>{!hasSearch && !sortCheckedLast && <span className="section-hint">{filterCounts.dimmed} PUNKTER</span>}</div>
