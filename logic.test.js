@@ -3,7 +3,75 @@ import assert from 'node:assert/strict';
 import { additionalCategoryItems, additionalSubItems, categories, csvPreset, defaultImportantItems, handwrittenPreset, importantItems, itemMarkers, personalPreset, personalSuperImportantPreset, subItems } from './data.js';
 import { categorySections } from './categorySections.js';
 import { csvColumnFilters } from './csvLists.js';
-import { allItems, deduplicateGroups, defaultState, getGroupItems, getGroupSections, getGroups, getShoppingItems, normalizeName, progress, restoreState, restoreWithCsvPreset, restoreWithHandwrittenPreset, restoreWithPhotoPreset, restoreWithSuperImportantMigration, searchGroups, serializeState, setItemBag, setItemPackedQuantity, setItemQuantity, setItemSelected, setItemSuperImportant, synchronizeCheckedQuantity } from './logic.js';
+import { allItems, clearAllPackedQuantities, deduplicateGroups, defaultState, getGroupItems, getGroupSections, getGroups, getItemBagAllocations, getShoppingItems, normalizeName, progress, restoreItemPackedAllocations, restoreState, restoreWithCsvPreset, restoreWithHandwrittenPreset, restoreWithPhotoPreset, restoreWithSuperImportantMigration, searchGroups, serializeState, setItemBag, setItemBagPackedQuantity, setItemBagQuantity, setItemPackedQuantity, setItemQuantity, setItemSelected, setItemSuperImportant, synchronizeCheckedQuantity } from './logic.js';
+
+test('legacy bag assignments remain intact, including the combined legacy label', () => {
+  const legacy = restoreState({ selected: ['Pas'], checked: ['Pas'], quantities: { Pas: 3 }, bags: { Pas: 'both-suitcases' } });
+  assert.deepEqual(getItemBagAllocations(legacy, 'Pas'), {
+    allocations: { 'both-suitcases': { quantity: 3, packed: 3 } },
+    unassigned: { quantity: 0, packed: 0 }
+  });
+  assert.equal(legacy.bagAllocations, undefined);
+  assert.deepEqual(restoreState(JSON.parse(serializeState(legacy))), legacy);
+  const snapshot = getItemBagAllocations(legacy, 'Pas');
+  assert.deepEqual(restoreItemPackedAllocations(synchronizeCheckedQuantity(legacy, 'Pas', false), 'Pas', snapshot), legacy);
+});
+
+test('independent bag quantities and packing preserve an unassigned remainder', () => {
+  let state = setItemQuantity(defaultState(), 'Pas', 5);
+  state = setItemBagQuantity(state, 'Pas', 'suitcase', 2);
+  state = setItemBagQuantity(state, 'Pas', 'backpack', 2);
+  state = setItemBagPackedQuantity(state, 'Pas', 'suitcase', 1);
+  state = setItemBagPackedQuantity(state, 'Pas', 'backpack', 2);
+  assert.deepEqual(getItemBagAllocations(state, 'Pas'), {
+    allocations: { suitcase: { quantity: 2, packed: 1 }, backpack: { quantity: 2, packed: 2 } },
+    unassigned: { quantity: 1, packed: 0 }
+  });
+  assert.equal(state.packedQuantities.Pas, 3);
+  assert.deepEqual(state.checked, []);
+  assert.throws(() => setItemBagQuantity(state, 'Pas', 'suitcase', 0), RangeError);
+  assert.throws(() => setItemBagQuantity(state, 'Pas', 'backpack', 4), RangeError);
+  assert.throws(() => setItemBagPackedQuantity(state, 'Pas', 'suitcase', 3), RangeError);
+  assert.throws(() => setItemQuantity(state, 'Pas', 3), RangeError);
+  assert.deepEqual(restoreState(JSON.parse(serializeState(state))), state);
+  state = setItemBagPackedQuantity(state, 'Pas', 'suitcase', 0);
+  state = setItemBagQuantity(state, 'Pas', 'suitcase', 1);
+  state = setItemQuantity(state, 'Pas', 3);
+  assert.equal(getItemBagAllocations(state, 'Pas').unassigned.quantity, 0);
+});
+
+test('global packing, exact undo and clear retain planned allocations', () => {
+  let state = setItemQuantity(defaultState(), 'Pas', 5);
+  state = setItemBagQuantity(state, 'Pas', 'suitcase', 2);
+  state = setItemBagQuantity(state, 'Pas', 'backpack', 2);
+  state = setItemBagPackedQuantity(state, 'Pas', 'suitcase', 1);
+  state = setItemPackedQuantity(state, 'Pas', 2);
+  const snapshot = getItemBagAllocations(state, 'Pas');
+  assert.equal(snapshot.unassigned.packed, 1);
+  const packed = synchronizeCheckedQuantity(state, 'Pas', true);
+  assert.deepEqual(packed.checked, ['Pas']);
+  assert.equal(getItemBagAllocations(packed, 'Pas').allocations.backpack.packed, 2);
+  const unpacked = synchronizeCheckedQuantity(packed, 'Pas', false);
+  assert.equal(getItemBagAllocations(unpacked, 'Pas').allocations.suitcase.packed, 0);
+  assert.deepEqual(restoreItemPackedAllocations(unpacked, 'Pas', snapshot), state);
+  assert.deepEqual(restoreItemPackedAllocations(packed, 'Pas', snapshot), state);
+  assert.deepEqual(clearAllPackedQuantities(packed), unpacked);
+  assert.throws(() => restoreItemPackedAllocations(setItemQuantity(unpacked, 'Pas', 6), 'Pas', snapshot), RangeError);
+  assert.deepEqual(restoreState(JSON.parse(serializeState(packed))), packed);
+  assert.deepEqual(restoreState(JSON.parse(serializeState(unpacked))), unpacked);
+});
+
+test('changing global counts cannot erase packed bag allocations', () => {
+  let state = setItemQuantity(defaultState(), 'Pas', 4);
+  state = setItemBagQuantity(state, 'Pas', 'suitcase', 2);
+  state = setItemBagPackedQuantity(state, 'Pas', 'suitcase', 1);
+  state = setItemPackedQuantity(state, 'Pas', 2);
+  assert.throws(() => setItemQuantity(state, 'Pas', 2), RangeError);
+  state = setItemBag(state, 'Pas', 'backpack');
+  assert.deepEqual(getItemBagAllocations(state, 'Pas'), {
+    allocations: { backpack: { quantity: 4, packed: 2 } }, unassigned: { quantity: 0, packed: 0 }
+  });
+});
 import { cycleTopicFilter, exclusionFilters, focusFilters, getExcludedItems, getFilterCounts, getItemsForRelevance, getRelevantItems, isItemRelevant, personFilters, topicFilters, travelFilters } from './travelFilters.js';
 import { sourceLists } from './sourceLists.js';
 import { loadTripStore } from './trips.js';
@@ -801,6 +869,24 @@ test('løbe- og solferieudstyr findes under relevante filtre uden at ændre eksi
     superImportant: ['Løbeur / sportsur'], checked: ['Løbeur / sportsur'],
     shopping: ['Oplader til løbeur / sportsur']
   });
+});
+
+test('modern storage migrates aliases and rejects inconsistent allocations without discarding them', () => {
+  const legacyId = 'custom:skønlitterær bog';
+  const saved = {
+    ...defaultState(), custom: ['Skønlitterær bog'], selected: [legacyId],
+    quantities: { [legacyId]: 3 }, packedQuantities: { [legacyId]: 1 },
+    bagAllocations: { [legacyId]: { suitcase: { quantity: 2, packed: 1 } } }
+  };
+  const migrated = restoreState(saved);
+  assert.deepEqual(migrated.bagAllocations, { 'Skønlitterær bog': { suitcase: { quantity: 2, packed: 1 } } });
+  assert.deepEqual(restoreState(JSON.parse(serializeState(migrated))), migrated);
+  assert.throws(() => restoreState({ ...saved, quantities: { [legacyId]: 0 } }), TypeError);
+  assert.throws(() => restoreState({ ...saved, packedQuantities: {} }), RangeError);
+  assert.throws(() => serializeState({ ...migrated, checked: ['Skønlitterær bog'] }), RangeError);
+  assert.throws(() => restoreState({
+    ...saved, bagAllocations: { ...saved.bagAllocations, 'Skønlitterær bog': {} }
+  }), TypeError);
 });
 
 test('sommerskjorter kan vælges separat og findes i relevante solfiltre', () => {

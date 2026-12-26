@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
-import { defaultState, getGroups, restoreState, searchGroups } from './logic.js';
+import { defaultState, getGroups, restoreState, searchGroups, setItemBagPackedQuantity } from './logic.js';
 import { applySwipeChoice, getSwipeAction, getSwipeCards, getSwipeOverview, reviseSwipeChoice, swipeItemState, undoSwipeChoice, undoSwipeRevision } from './swipe.js';
 
 test('korte eller tvetydige bevægelser vælger ikke et kort', () => {
@@ -14,6 +14,21 @@ test('korte eller tvetydige bevægelser vælger ikke et kort', () => {
   assert.equal(getSwipeAction(0, 100), null);
   assert.equal(getSwipeAction(-100, -100), null);
   assert.equal(getSwipeAction(90, -100), 'super');
+});
+
+test('fortryd swipe genskaber præcis pakning i hver taske og afviser senere ændringer', () => {
+  const initial = {
+    ...defaultState(), selected: ['Strømper'], quantities: { Strømper: 5 }, packedQuantities: { Strømper: 2 },
+    bagAllocations: { Strømper: { 'small-suitcase': { quantity: 2, packed: 2 }, suitcase: { quantity: 3, packed: 0 } } }
+  };
+  const next = applySwipeChoice(initial, 'personal', 'Strømper', 'yes');
+  const before = swipeItemState(initial, 'Strømper');
+  const after = swipeItemState(next, 'Strømper');
+  assert.deepEqual(undoSwipeChoice(next, 'personal', 'Strømper', 'yes', before, after), initial);
+  const unpacked = setItemBagPackedQuantity(next, 'Strømper', 'suitcase', 2);
+  assert.throws(() => undoSwipeChoice(unpacked, 'personal', 'Strømper', 'yes', before, after), /ændret siden/);
+  const revision = reviseSwipeChoice(initial, 'personal', 'Strømper', 'skip');
+  assert.deepEqual(undoSwipeRevision(revision, 'Strømper', before, swipeItemState(revision, 'Strømper')), initial);
 });
 
 test('swipe-kort er entydige, bevarer underpunkter og viser relevante punkter først', () => {

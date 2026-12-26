@@ -1,13 +1,15 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import ClothesCalculator from './ClothesCalculator.jsx';
+import BagDistributionEditor from './BagDistributionEditor.jsx';
 import BagView from './BagView.jsx';
 import PreDepartureChecklist from './PreDepartureChecklist.jsx';
 import SwipeDeck from './SwipeDeck.jsx';
+import UsageReview from './UsageReview.jsx';
 import { backupFilename } from './backup.js';
 import { bagLabels, currentBagLabels, legacyBagLabels } from './bags.js';
 import { copyActiveTrip } from './copyTrip.js';
 import { importantItems, itemMarkers } from './data.js';
-import { allItems, deduplicateGroups, defaultState, getGroupItems, getGroupSections, getGroups, getShoppingItems, normalizeName, progress, searchGroups, setItemBag, setItemPackedQuantity, setItemQuantity, setItemSelected, setItemSuperImportant, synchronizeCheckedQuantity } from './logic.js';
+import { allItems, clearAllPackedQuantities, deduplicateGroups, defaultState, getGroupItems, getGroupSections, getGroups, getItemBagAllocations, getShoppingItems, normalizeName, progress, searchGroups, setItemBag, setItemBagPackedQuantity, setItemBagQuantity, setItemQuantity, setItemSelected, setItemSuperImportant, synchronizeCheckedQuantity } from './logic.js';
 import { createPreDepartureChecklist } from './preDepartureChecklist.js';
 import { useBackupReminder } from './useBackupReminder.js';
 import { cycleTopicFilter, focusFilters, getExcludedItems, getFilterCounts, getItemsForRelevance, getRelevantItems, isItemRelevant, personFilters, topicFilters, travelFilters } from './travelFilters.js';
@@ -63,52 +65,72 @@ function OfflineStatus() {
 
 function QuantityInput({ item, quantity, onQuantity }) {
   const [value, setValue] = useState(String(quantity));
-  const [error, setError] = useState(false);
+  const [error, setError] = useState('');
   useEffect(() => setValue(String(quantity)), [quantity]);
   function changeValue(next) {
     setValue(next);
     const number = Number(next);
     if (next !== '' && Number.isInteger(number) && number >= 1 && number <= 999) {
-      setError(false);
-      if (!onQuantity(item.id, number)) setValue(String(quantity));
+      try {
+        if (onQuantity(item.id, number)) setError('');
+        else {
+          setError('Antallet kunne ikke gemmes.');
+          setValue(String(quantity));
+        }
+      } catch (problem) {
+        setError(problem.message);
+        setValue(String(quantity));
+      }
     }
   }
   function finishEditing() {
     const number = Number(value);
     if (value === '' || !Number.isInteger(number) || number < 1 || number > 999) {
-      setError(true);
+      setError('Vælg et helt antal fra 1 til 999.');
       setValue(String(quantity));
     }
   }
   return <>
     <label><span className="item-details-field-label">Antal</span>
       <input type="number" min="1" max="999" step="1" aria-label={`Antal: ${item.name}`}
-        aria-invalid={error || undefined} value={value} onChange={event => changeValue(event.target.value)} onBlur={finishEditing} />
+        aria-invalid={!!error || undefined} value={value} onChange={event => changeValue(event.target.value)} onBlur={finishEditing} />
     </label>
-    {error && <span className="quantity-error" role="alert">Vælg et helt antal fra 1 til 999.</span>}
+    {error && <span className="quantity-error" role="alert">{error}</span>}
   </>;
 }
 
-export function ItemRow({ item, group, mode, selected, superImportant, checked, shopping, quantities, packedQuantities = {}, bags, onSelect, onSuperImportant, onCheck, onShopping, onRemove, onQuantity, onBag, printing, relevant }) {
+export function ItemRow({ item, group, mode, selected, superImportant, checked, shopping, quantities, packedQuantities = {}, bags, packingList, onSelect, onSuperImportant, onCheck, onShopping, onRemove, onQuantity, onBag, onBagQuantity, printing, relevant }) {
   const marker = markerLabels[itemMarkers[item.id] || (group.id === 'family' ? 'baby' : '')];
   const choosing = mode === 'all';
   const isSuperImportant = superImportant.includes(item.id);
   const importantId = useId();
   const quantity = quantities[item.id] || 1;
   const packed = packedQuantities[item.id] ?? (checked.includes(item.id) ? quantity : 0);
+  const distributed = !!packingList?.bagAllocations?.[item.id];
+  const distribution = printing && distributed ? getItemBagAllocations(packingList, item.id) : null;
+  const printDistribution = distribution && [
+    ...Object.entries(distribution.allocations).map(([bag, amount]) => `${bagLabels[bag]}: ${amount.packed}/${amount.quantity} pakket`),
+    ...(distribution.unassigned.quantity ? [`Ufordelt: ${distribution.unassigned.packed}/${distribution.unassigned.quantity} pakket`] : [])
+  ].join(' · ');
   if (mode === 'details' && !printing) {
     return <div className="item-details-row">
       <span className="item-details-name">{item.name}</span>
       <div className="item-details">
         <QuantityInput item={item} quantity={quantities[item.id] || 1} onQuantity={onQuantity} />
         <label><span className="item-details-field-label">Taske</span>
-          <select aria-label={`Taske: ${item.name}`} value={bags[item.id] || ''} onChange={event => onBag(item.id, event.target.value)}>
+          <select aria-label={`Taske: ${item.name}`} value={distributed && !bags[item.id] ? 'distributed' : bags[item.id] || ''} disabled={distributed} onChange={event => onBag(item.id, event.target.value)}>
             <option value="">Ikke valgt</option>
+            {distributed && !bags[item.id] && <option value="distributed">Fordelt på tasker</option>}
             {legacyBagLabels[bags[item.id]] && <option value={bags[item.id]} disabled>{legacyBagLabels[bags[item.id]]} – vælg ny taske</option>}
             {Object.entries(currentBagLabels).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
           </select>
         </label>
       </div>
+      {packingList && <details className="bag-distribution">
+        <summary>Fordel på flere tasker</summary>
+        {distributed && <p className="muted">Tilpas fordelingen her, så ingen pakkede antal overskrives.</p>}
+        <BagDistributionEditor list={packingList} item={item} onBagQuantity={onBagQuantity} />
+      </details>}
     </div>;
   }
   return (
@@ -132,12 +154,14 @@ export function ItemRow({ item, group, mode, selected, superImportant, checked, 
         <button type="button" className="remove-item" aria-label={`Fjern ${item.name}`} onClick={() => onRemove(item)}>×</button>
       )}
     </div>
-    {printing && <div className="item-details-print">Antal: {quantity}{bags[item.id] ? ` · ${bagLabels[bags[item.id]]}` : ''}{quantity > 1 ? ` · Pakket: ${packed}/${quantity}` : ''}</div>}
+    {printing && <div className="item-details-print">Antal: {quantity}{distributed
+      ? ` · ${printDistribution}`
+      : bags[item.id] ? ` · ${bagLabels[bags[item.id]]}` : ''}{quantity > 1 ? ` · Pakket: ${packed}/${quantity}` : ''}</div>}
     </>
   );
 }
 
-export function Category({ group, mode, selected, superImportant, checked, shopping, quantities, packedQuantities, bags, onSelect, onSuperImportant, onCheck, onShopping, onRemove, onQuantity, onBag, printing, relevant, showRelevant, showMarked }) {
+export function Category({ group, mode, selected, superImportant, checked, shopping, quantities, packedQuantities, bags, packingList, onSelect, onSuperImportant, onCheck, onShopping, onRemove, onQuantity, onBag, onBagQuantity, printing, relevant, showRelevant, showMarked }) {
   const choosing = mode === 'all';
   const items = getGroupItems(group).filter(item => !item.searchContext);
   const selectedIds = new Set(selected);
@@ -148,7 +172,7 @@ export function Category({ group, mode, selected, superImportant, checked, shopp
   const markedItems = choosing ? selectedIds : new Set(checked);
   const matchesMarked = item => showMarked === undefined || markedItems.has(item.id) === showMarked;
   const countedItems = (choosing ? items.filter(matchesSection) : items.filter(item => selectedIds.has(item.id))).filter(matchesMarked);
-  const rowProps = { group, mode, selected, superImportant, checked, shopping, quantities, packedQuantities, bags, onSelect, onSuperImportant, onCheck, onShopping, onRemove, onQuantity, onBag, printing, relevant };
+  const rowProps = { group, mode, selected, superImportant, checked, shopping, quantities, packedQuantities, bags, packingList, onSelect, onSuperImportant, onCheck, onShopping, onRemove, onQuantity, onBag, onBagQuantity, printing, relevant };
   const sections = getGroupSections(group, visibleItems).map(section => ({
     ...section,
     entries: section.items.flatMap(item => {
@@ -374,7 +398,7 @@ export default function App() {
 
   function clearPacked() {
     if (!window.confirm('Vil du rydde alle pakkemarkeringer og pakkede antal, også for ting der ikke er valgt lige nu? Dine valg og skaffelisten bevares.')) return;
-    updateList({ ...list, checked: [], packedQuantities: {} });
+    updateList(clearAllPackedQuantities(list));
   }
 
   function clearShopping() {
@@ -409,14 +433,17 @@ export default function App() {
     const quantities = { ...list.quantities };
     const packedQuantities = { ...list.packedQuantities };
     const bags = { ...list.bags };
+    const bagAllocations = { ...list.bagAllocations };
     delete quantities[item.id];
     delete packedQuantities[item.id];
     delete bags[item.id];
+    delete bagAllocations[item.id];
     const packingList = {
       ...list,
       quantities,
       packedQuantities,
       bags,
+      ...(list.bagAllocations ? { bagAllocations } : {}),
       custom: list.custom.filter(name => normalizeName(name) !== normalizeName(item.name)),
       selected: list.selected.filter(id => id !== item.id),
       superImportant: list.superImportant.filter(id => id !== item.id),
@@ -436,8 +463,8 @@ export default function App() {
   }
 
   function reset() {
-    if (!window.confirm('Vil du nulstille denne rejses valgte og supervigtige ting, pakkemarkeringer, antal, tasker, indkøbsliste, egne punkter og swipe-historik?')) return;
-    if (!updateStore(updateActiveTrip(store, { packingList: defaultState(), swipeHistory: { all: [], personal: [] } }))) return;
+    if (!window.confirm('Vil du nulstille denne rejses valgte og supervigtige ting, pakkemarkeringer, antal, tasker, indkøbsliste, egne punkter, swipe-historik og vurderinger?')) return;
+    if (!updateStore(updateActiveTrip(store, { packingList: defaultState(), swipeHistory: { all: [], personal: [] }, usageReview: {}, previousUsageReview: {} }))) return;
     setSwipeMode(false);
     setMode('all');
     setActiveFilters([]);
@@ -492,11 +519,15 @@ export default function App() {
   }
 
   function applyClothesTotals(totals) {
-    const updated = applyClothesTotalsToList(list, totals);
-    if (updateStore(updateActiveTrip(store, { packingList: updated }))) {
-      setSearch('');
-      setMode('details');
-      setPage('packing');
+    try {
+      const updated = applyClothesTotalsToList(list, totals);
+      if (updateStore(updateActiveTrip(store, { packingList: updated }))) {
+        setSearch('');
+        setMode('details');
+        setPage('packing');
+      }
+    } catch (error) {
+      setStorageError(error.message);
     }
   }
 
@@ -527,13 +558,12 @@ export default function App() {
   );
   const categoryProps = {
     selected: list.selected, superImportant: list.superImportant, checked: list.checked, shopping: list.shopping,
-    quantities: list.quantities, packedQuantities: list.packedQuantities, bags: list.bags, onSelect: selectItem, onSuperImportant: markSuperImportant,
+    quantities: list.quantities, packedQuantities: list.packedQuantities, bags: list.bags, packingList: list, onSelect: selectItem, onSuperImportant: markSuperImportant,
     onCheck: checkItem, onShopping: setShopping, onRemove: removeCustomItem,
     onQuantity: (id, value) => updateList(setItemQuantity(list, id, value)),
-    onPackedCount: (id, value) => updateList(setItemPackedQuantity(list, id, value)),
+    onBagQuantity: (id, bag, value) => updateList(setItemBagQuantity(list, id, bag, value)),
     onBag: (id, value) => updateList(setItemBag(list, id, value))
   };
-  const packedCount = id => list.packedQuantities?.[id] ?? (list.checked.includes(id) ? (list.quantities[id] || 1) : 0);
 
   function chooseSwipeItem(id, action) {
     if (!groups.some(group => getGroupItems(group).some(item => item.id === id))
@@ -679,12 +709,15 @@ export default function App() {
                 <button type="button" aria-pressed={mode === 'personal'} onClick={() => setMode('personal')}>Vigtigt for mig <span>{list.selected.length}</span></button>
                 <button type="button" aria-pressed={mode === 'details'} onClick={() => setMode('details')}>Antal &amp; tasker <span>{list.selected.length}</span></button>
                 <button type="button" aria-pressed={mode === 'bags'} onClick={() => setMode('bags')}>Pak efter taske <span>{list.selected.length}</span></button>
+                <button type="button" aria-pressed={mode === 'usage'} onClick={() => setMode('usage')}>Efter rejsen <span>{Object.keys(trip.usageReview || {}).length}</span></button>
               </div>
               {(mode === 'all' || mode === 'personal') && <button type="button" className="swipe-toggle" aria-pressed={swipeMode} onClick={() => setSwipeMode(value => !value)}>
                 {swipeMode ? '☰ Tilbage til listen' : '🃏 Prøv swipe-visning'}
               </button>}
               {mode === 'bags'
-                ? <BagView list={list} packedCount={packedCount} onPackedCount={categoryProps.onPackedCount} />
+                ? <BagView list={list} onPackedCount={(id, bag, value) => updateList(setItemBagPackedQuantity(list, id, bag, value))} />
+                : mode === 'usage'
+                ? <UsageReview key={trip.id} list={list} usageReview={trip.usageReview || {}} previousUsageReview={trip.previousUsageReview} showDuplicates={showDuplicates} onSave={usageReview => updateStore(updateActiveTrip(store, { usageReview }))} />
                 : swipeMode && mode !== 'details'
                 ? <SwipeDeck key={`${trip.id}-${mode}-${swipeCycle}`} groups={filteredGroups} overviewGroups={groups} list={list} mode={mode} swiped={trip.swipeHistory?.[mode] || []} relevant={mode === 'all' ? relevant : null} hasSearch={hasSearch} error={storageError ? (typeof storageError === 'string' ? storageError : storageErrorMessage) : ''} onChoice={chooseSwipeItem} onRevise={reviseSwipeItem} onUndo={undoSwipeItem} onReset={resetSwipeHistory} />
                 : <>

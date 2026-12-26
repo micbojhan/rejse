@@ -1,4 +1,4 @@
-import { getGroupItems, getGroups } from './logic.js';
+import { getGroupItems, getGroups, getItemBagAllocations } from './logic.js';
 import { bagLabels } from './bags.js';
 
 export function getBagGroups(list) {
@@ -15,10 +15,13 @@ export function getBagGroups(list) {
   ];
   const byId = new Map(groups.map(group => [group.id, group]));
   for (const item of items.values()) {
-    const bag = list.bags[item.id] || '';
-    const group = byId.get(bag);
-    if (!group) throw new Error('Ugyldig taske på pakkelisten.');
-    group.items.push(item);
+    const { allocations, unassigned } = getItemBagAllocations(list, item.id);
+    for (const [bag, amount] of Object.entries(allocations)) {
+      const group = byId.get(bag);
+      if (!group) throw new Error('Ugyldig taske på pakkelisten.');
+      group.items.push({ ...item, ...amount });
+    }
+    if (unassigned.quantity) byId.get('').items.push({ ...item, ...unassigned });
   }
   return groups.filter(group => group.items.length > 0);
 }

@@ -4,6 +4,7 @@ import { defaultImportantItems } from './data.js';
 import { defaultState, restoreState, setItemQuantity, setItemSelected, STORAGE_KEY } from './logic.js';
 import { swipeHistoryId } from './swipe.js';
 import { isPreDepartureChecklist } from './preDepartureChecklist.js';
+import { readUsageReview } from './usageReview.js';
 
 export const TRIPS_STORAGE_KEY = 'pak-og-afsted-trips-v1';
 
@@ -49,7 +50,9 @@ export function readTripStore(value) {
     return {
       id: trip.id, name: trip.name, ...backup,
       ...(trip.swipeHistory === undefined ? {} : { swipeHistory: readSwipeHistory(trip.swipeHistory) }),
-      ...(trip.preDeparture === undefined ? {} : { preDeparture: trip.preDeparture })
+      ...(trip.preDeparture === undefined ? {} : { preDeparture: trip.preDeparture }),
+      ...(trip.usageReview === undefined ? {} : { usageReview: readUsageReview(trip.usageReview) }),
+      ...(trip.previousUsageReview === undefined ? {} : { previousUsageReview: readUsageReview(trip.previousUsageReview) })
     };
   });
   if (!ids.has(value.activeId)) throw new Error('Den valgte rejse findes ikke.');

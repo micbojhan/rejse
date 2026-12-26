@@ -1,4 +1,4 @@
-import { setItemPackedQuantity, setItemSelected, setItemSuperImportant, synchronizeCheckedQuantity } from './logic.js';
+import { getItemBagAllocations, restoreItemPackedAllocations, setItemSelected, setItemSuperImportant, synchronizeCheckedQuantity } from './logic.js';
 import { isItemRelevant } from './travelFilters.js';
 
 const itemEmoji = {
@@ -100,8 +100,17 @@ export function swipeItemState(list, id) {
     superImportant: list.superImportant.includes(id),
     checked: list.checked.includes(id),
     packedQuantity: list.packedQuantities?.[id] ?? (list.checked.includes(id) ? (list.quantities[id] || 1) : 0),
-    quantity: list.quantities[id] || 1
+    quantity: list.quantities[id] || 1,
+    bagPacking: getItemBagAllocations(list, id)
   };
+}
+
+function sameBagPacking(left, right) {
+  const entries = value => Object.entries(value.allocations).sort(([a], [b]) => a.localeCompare(b))
+    .map(([bag, allocation]) => [bag, allocation.quantity, allocation.packed]);
+  return left.unassigned.quantity === right.unassigned.quantity
+    && left.unassigned.packed === right.unassigned.packed
+    && JSON.stringify(entries(left)) === JSON.stringify(entries(right));
 }
 
 export function undoSwipeRevision(list, id, before, after) {
@@ -117,12 +126,13 @@ export function undoSwipeRevision(list, id, before, after) {
     guarded.add('checked');
   }
   const current = swipeItemState(list, id);
-  if ([...guarded].some(field => current[field] !== after[field])) {
+  if ([...guarded].some(field => current[field] !== after[field])
+    || (guarded.has('packedQuantity') && !sameBagPacking(current.bagPacking, after.bagPacking))) {
     throw new Error('Punktet er ændret siden dit swipe og kan ikke fortrydes her.');
   }
   let next = { ...list };
   for (const field of changed) {
-    if (field === 'packedQuantity') next = setItemPackedQuantity(next, id, before.packedQuantity);
+    if (field === 'packedQuantity') next = restoreItemPackedAllocations(next, id, before.bagPacking);
     else next[field] = before[field] ? [...new Set([...next[field], id])] : next[field].filter(value => value !== id);
   }
   return next;
@@ -132,14 +142,15 @@ export function undoSwipeChoice(list, mode, id, action, before, after) {
   if (action === 'skip') return list;
   const current = swipeItemState(list, id);
   const fields = mode === 'all' ? ['selected', 'superImportant'] : action === 'super' ? ['checked', 'packedQuantity', 'quantity', 'superImportant'] : ['checked', 'packedQuantity', 'quantity'];
-  if (fields.some(field => current[field] !== after[field])) {
+  if (fields.some(field => current[field] !== after[field])
+    || (mode === 'personal' && !sameBagPacking(current.bagPacking, after.bagPacking))) {
     throw new Error('Punktet er ændret siden dit swipe og kan ikke fortrydes her.');
   }
   let next = list;
   if (mode === 'all') next = setItemSelected(next, id, before.selected);
   if (action === 'super' || mode === 'all') next = setItemSuperImportant(next, id, before.superImportant);
   if (mode === 'personal') {
-    next = setItemPackedQuantity(next, id, before.packedQuantity);
+    next = restoreItemPackedAllocations(next, id, before.bagPacking);
   }
   return next;
 }

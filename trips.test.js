@@ -24,6 +24,7 @@ test('før-afrejse-opgaver og delvis pakning følger rejser, kopi og JSON-sikker
     preDeparture: checked,
     packingList: { ...defaultState(), selected: ['Strømper'], quantities: { Strømper: 5 }, packedQuantities: { Strømper: 3 } }
   });
+
   const copied = copyActiveTrip(first, 'Ny ferie');
   saveTripStore(target, copied);
   assert.deepEqual(loadTripStore(target), copied);
@@ -36,6 +37,31 @@ test('før-afrejse-opgaver og delvis pakning følger rejser, kopi og JSON-sikker
   invalid.trips[0].preDeparture[0].checked = 'ja';
   assert.throws(() => readTripStore(invalid), /tjekliste før afrejse/);
   assert.deepEqual(loadTripStore(target), copied);
+});
+
+test('fordeling og ferie-feedback følger localStorage, kopi og sikkerhedskopi', () => {
+  const target = storage();
+  const initial = loadTripStore(target);
+  const source = updateActiveTrip(initial, {
+    packingList: {
+      ...defaultState(), selected: ['Strømper', 'Snorkel'], quantities: { Strømper: 5 }, packedQuantities: { Strømper: 2 },
+      bagAllocations: { Strømper: { 'small-suitcase': { quantity: 2, packed: 2 }, suitcase: { quantity: 3, packed: 0 } } }
+    },
+    usageReview: { Strømper: { used: 2, brought: 5 }, Snorkel: { used: 0, brought: 1 } }
+  });
+  const copied = copyActiveTrip(source, 'Næste rejse');
+  const copy = copied.trips.find(trip => trip.id === copied.activeId);
+  assert.deepEqual(copy.previousUsageReview, source.trips[0].usageReview);
+  assert.equal(copy.usageReview, undefined);
+  assert.deepEqual(copy.packingList.bagAllocations.Strømper.suitcase, { quantity: 3, packed: 0 });
+  assert.deepEqual(copy.packingList.bagAllocations.Strømper['small-suitcase'], { quantity: 2, packed: 0 });
+  const withoutSource = { ...copied, trips: copied.trips.filter(trip => trip.id !== source.activeId) };
+  saveTripStore(target, withoutSource);
+  assert.deepEqual(loadTripStore(target), withoutSource);
+  assert.deepEqual(readTripsBackup(createTripsBackup(withoutSource), initial), withoutSource);
+  const invalid = structuredClone(withoutSource);
+  invalid.trips.find(trip => trip.id === invalid.activeId).previousUsageReview.Snorkel.used = 2;
+  assert.throws(() => readTripStore(invalid), /vurdering af brugte ting/);
 });
 
 test('en ny browser starter tomt med de tidligere forudvalg i Michael Egypten', () => {

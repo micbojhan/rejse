@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { backupFilename, createBackup, readBackup, saveBackup } from './backup.js';
 import { CLOTHES_STORAGE_KEY, createClothesPlan } from './clothesCalculator.js';
-import { STORAGE_KEY, defaultState, restoreWithPhotoPreset } from './logic.js';
+import { STORAGE_KEY, defaultState, getItemBagAllocations, restoreWithPhotoPreset, setItemBagPackedQuantity, setItemBagQuantity, setItemQuantity } from './logic.js';
 
 function storage(initial = {}) {
   const values = new Map(Object.entries(initial));
@@ -12,6 +12,50 @@ function storage(initial = {}) {
     removeItem: key => values.delete(key)
   };
 }
+
+test('sikkerhedskopi og localStorage bevarer delte tasker og ikke-fordelt pakket antal', () => {
+  let list = { ...defaultState(), selected: ['Pas'] };
+  list = setItemQuantity(list, 'Pas', 5);
+  list = setItemBagQuantity(list, 'Pas', 'suitcase', 2);
+  list = setItemBagQuantity(list, 'Pas', 'backpack', 1);
+  list = setItemBagPackedQuantity(list, 'Pas', 'suitcase', 1);
+  const restored = readBackup(createBackup(list, storage()));
+  assert.deepEqual(restored.packingList, list);
+  const destination = storage();
+  saveBackup(restored, destination);
+  const persisted = restoreWithPhotoPreset(JSON.parse(destination.getItem(STORAGE_KEY)));
+  assert.deepEqual(persisted, list);
+  assert.deepEqual(getItemBagAllocations(persisted, 'Pas').unassigned, { quantity: 2, packed: 0 });
+});
+
+test('ugyldige moderne taskefordelinger afvises uden datatab', () => {
+  let list = setItemQuantity(defaultState(), 'Pas', 3);
+  list = setItemBagQuantity(list, 'Pas', 'suitcase', 2);
+  list = setItemBagPackedQuantity(list, 'Pas', 'suitcase', 1);
+  const backup = JSON.parse(createBackup(list, storage()));
+  for (const bagAllocations of [
+    { Ukendt: { suitcase: { quantity: 1, packed: 0 } } },
+    { Pas: { suitcase: { quantity: 4, packed: 1 } } },
+    { Pas: { suitcase: { quantity: 2, packed: 2 } } },
+    { Pas: { suitcase: { quantity: 2, packed: 1, extra: true } } },
+    { Pas: { unknown: { quantity: 2, packed: 1 } } },
+    []
+  ]) {
+    assert.throws(() => readBackup(JSON.stringify({ ...backup, packingList: { ...list, bagAllocations } })), /uden tab af data/);
+  }
+});
+
+test('gammel sikkerhedskopi med begge kufferter ændres ikke til en opdigtet fordeling', () => {
+  const list = {
+    ...defaultState(), selected: ['Pas'], checked: ['Pas'], quantities: { Pas: 3 },
+    bags: { Pas: 'both-suitcases' }
+  };
+  const restored = readBackup(createBackup(list, storage())).packingList;
+  assert.deepEqual(restored, list);
+  assert.deepEqual(getItemBagAllocations(restored, 'Pas').allocations, {
+    'both-suitcases': { quantity: 3, packed: 3 }
+  });
+});
 
 test('eksportfilens navn indeholder lokal dato og klokkeslæt', () => {
   assert.equal(backupFilename(new Date(2026, 0, 2, 3, 4, 5)), 'pak-og-afsted-sikkerhedskopi-2026-01-02-03-04-05.json');

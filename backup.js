@@ -30,9 +30,9 @@ function matchesBackupList(list, restored) {
       if (field === 'packedQuantities' && (!Number.isInteger(value) || value < 0 || value > 999)) return false;
       if (field === 'bags' && !isBag(value)) return false;
       const probe = field === 'packedQuantities'
-        ? restoreState({ ...list, checked: [], quantities: { [id]: 2 }, packedQuantities: {}, bags: {} })
+        ? restoreState({ ...list, checked: [], quantities: { [id]: 2 }, packedQuantities: {}, bags: {}, bagAllocations: undefined })
         : restoreState({
-          ...list, quantities: {}, packedQuantities: {}, bags: {},
+          ...list, quantities: {}, packedQuantities: {}, bags: {}, bagAllocations: undefined,
           [field]: { [id]: field === 'quantities' ? 2 : value }
         });
       const canonical = Object.keys(probe[field === 'packedQuantities' ? 'quantities' : field])[0];
@@ -66,7 +66,12 @@ export function readBackup(text) {
   if (packingFields.some(field => !Array.isArray(list[field]) || list[field].some(value => typeof value !== 'string'))) {
     throw new Error('Pakkelistens data i filen er ugyldige.');
   }
-  const restored = restoreState(list);
+  let restored;
+  try {
+    restored = restoreState(list);
+  } catch {
+    throw new Error('Filen indeholder ugyldige eller ukendte pakkepunkter og kan ikke importeres uden tab af data.');
+  }
   if (!matchesBackupList(list, restored)) {
     throw new Error('Filen indeholder ugyldige eller ukendte pakkepunkter og kan ikke importeres uden tab af data.');
   }

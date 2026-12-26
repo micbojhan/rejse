@@ -25,12 +25,143 @@ function isKnownItem(state, id) {
     || (state.custom || []).some(name => id === `custom:${normalizeName(name)}`));
 }
 
+// Integration: bagAllocations[id][bag] is { quantity, packed }; missing entries
+// mean unassigned capacity. Legacy bags[id] represents the whole item, even
+// for the historical both-suitcases label. Read through this getter.
+// Use the setters below instead of editing checked/packedQuantities directly.
+// For swipe undo, save this getter's result and restoreItemPackedAllocations.
+// For copy/reset use clearAllPackedQuantities; removing a custom item must also
+// remove its bagAllocations entry. Catch RangeError from allocation/total edits.
+// setItemBag consolidates everything into one bag (or unassigns it). Legacy
+// total decreases clamp packed counts; explicit allocations reject reductions
+// that would remove planned or packed pieces, including the unassigned packed remainder.
+export function getItemBagAllocations(state, id) {
+  if (!isKnownItem(state, id)) throw new TypeError('Ukendt pakkepunkt.');
+  const total = state.quantities?.[id] || 1;
+  const packed = state.packedQuantities?.[id] ?? (state.checked?.includes(id) ? total : 0);
+  const explicit = state.bagAllocations?.[id];
+  const allocations = explicit
+    ? Object.fromEntries(Object.entries(explicit).map(([bag, value]) => [bag, { ...value }]))
+    : state.bags?.[id] ? { [state.bags[id]]: { quantity: total, packed } } : {};
+  const assigned = Object.values(allocations).reduce((sum, value) => sum + value.quantity, 0);
+  const assignedPacked = Object.values(allocations).reduce((sum, value) => sum + value.packed, 0);
+  return { allocations, unassigned: { quantity: total - assigned, packed: packed - assignedPacked } };
+}
+
+function withItemPacked(state, id, packed) {
+  const total = state.quantities?.[id] || 1;
+  const packedQuantities = { ...(state.packedQuantities || {}) };
+  if (packed && packed !== total) packedQuantities[id] = packed;
+  else delete packedQuantities[id];
+  const checked = packed === total
+    ? [...new Set([...(state.checked || []), id])]
+    : (state.checked || []).filter(value => value !== id);
+  return { ...state, packedQuantities, checked };
+}
+
+function withAllocations(state, id, allocations) {
+  const bagAllocations = { ...(state.bagAllocations || {}), [id]: allocations };
+  const bags = { ...(state.bags || {}) };
+  const entries = Object.entries(allocations);
+  if (entries.length === 1 && entries[0][1].quantity === (state.quantities?.[id] || 1)) bags[id] = entries[0][0];
+  else delete bags[id];
+  return { ...state, bags, bagAllocations };
+}
+
+// Setting a bag's planned count to zero removes that allocation. Packed pieces
+// must first be explicitly unpacked; unassigned planned/packed counts are implicit.
+export function setItemBagQuantity(state, id, bag, quantity) {
+  if (!isKnownItem(state, id)) throw new TypeError('Ukendt pakkepunkt.');
+  if (!isBag(bag)) throw new TypeError('Ugyldig taske.');
+  if (!isPackedQuantity(quantity)) throw new RangeError('Antal skal være et heltal mellem 0 og 999.');
+  const { allocations } = getItemBagAllocations(state, id);
+  const previous = allocations[bag] || { quantity: 0, packed: 0 };
+  if (quantity < previous.packed) throw new RangeError('Pak først genstandene ud af tasken.');
+  const assigned = Object.entries(allocations).reduce((sum, [key, value]) => sum + (key === bag ? 0 : value.quantity), 0);
+  if (assigned + quantity > (state.quantities?.[id] || 1)) throw new RangeError('Antallet overstiger det samlede antal.');
+  if (quantity) allocations[bag] = { quantity, packed: previous.packed };
+  else delete allocations[bag];
+  const packed = state.packedQuantities?.[id] ?? (state.checked?.includes(id) ? (state.quantities?.[id] || 1) : 0);
+  const assignedPacked = Object.values(allocations).reduce((sum, value) => sum + value.packed, 0);
+  if (packed - assignedPacked > (state.quantities?.[id] || 1) - assigned - quantity) {
+    throw new RangeError('Pak først de ikke-fordelte genstande ud.');
+  }
+  return withAllocations(state, id, allocations);
+}
+
+export function setItemBagPackedQuantity(state, id, bag, packed) {
+  if (!isKnownItem(state, id)) throw new TypeError('Ukendt pakkepunkt.');
+  if (bag !== '' && !isBag(bag)) throw new TypeError('Ugyldig taske.');
+  if (!isPackedQuantity(packed)) throw new RangeError('Pakket antal skal være et heltal mellem 0 og 999.');
+  const { allocations, unassigned } = getItemBagAllocations(state, id);
+  const totalPacked = state.packedQuantities?.[id] ?? (state.checked?.includes(id) ? (state.quantities?.[id] || 1) : 0);
+  if (bag === '') {
+    if (packed > unassigned.quantity) throw new RangeError('Pakket antal overstiger det ufordelte antal.');
+    return withItemPacked(state, id, totalPacked - unassigned.packed + packed);
+  }
+  const previous = allocations[bag] || { quantity: 0, packed: 0 };
+  if (packed > previous.quantity) throw new RangeError('Pakket antal overstiger antallet i tasken.');
+  if (!state.bagAllocations?.[id] && state.bags?.[id] === bag) return withItemPacked(state, id, packed);
+  if (previous.quantity) allocations[bag] = { ...previous, packed };
+  return withItemPacked(withAllocations(state, id, allocations), id, totalPacked - previous.packed + packed);
+}
+
+// Undo snapshots include planned quantities, which must still match; a stale
+// snapshot is rejected instead of overwriting intervening allocation changes.
+export function restoreItemPackedAllocations(state, id, snapshot) {
+  const current = getItemBagAllocations(state, id);
+  if (!snapshot || typeof snapshot !== 'object' || !snapshot.allocations
+    || typeof snapshot.allocations !== 'object' || Array.isArray(snapshot.allocations)
+    || !snapshot.unassigned || typeof snapshot.unassigned !== 'object') {
+    throw new TypeError('Ugyldigt pakkesnapshot.');
+  }
+  const keys = Object.keys(current.allocations).sort();
+  if (JSON.stringify(keys) !== JSON.stringify(Object.keys(snapshot.allocations).sort())
+    || snapshot.unassigned.quantity !== current.unassigned.quantity
+    || !isPackedQuantity(snapshot.unassigned.packed)
+    || snapshot.unassigned.packed > current.unassigned.quantity) {
+    throw new RangeError('Taskefordelingen er ændret siden pakkesnapshot.');
+  }
+  let packed = snapshot.unassigned.packed;
+  const allocations = {};
+  for (const bag of keys) {
+    const saved = snapshot.allocations[bag];
+    if (!saved || saved.quantity !== current.allocations[bag].quantity
+      || !isPackedQuantity(saved.packed) || saved.packed > saved.quantity) {
+      throw new RangeError('Taskefordelingen er ændret siden pakkesnapshot.');
+    }
+    allocations[bag] = { quantity: saved.quantity, packed: saved.packed };
+    packed += saved.packed;
+  }
+  const updated = state.bagAllocations?.[id] ? withAllocations(state, id, allocations) : state;
+  return withItemPacked(updated, id, packed);
+}
+
+export function clearAllPackedQuantities(state) {
+  let updated = { ...state, checked: [], packedQuantities: {} };
+  if (state.bagAllocations) {
+    const bagAllocations = Object.fromEntries(Object.entries(state.bagAllocations).map(([id, entries]) => [
+      id, Object.fromEntries(Object.entries(entries).map(([bag, entry]) => [bag, { ...entry, packed: 0 }]))
+    ]));
+    updated = { ...updated, bagAllocations };
+  }
+  return updated;
+}
+
 // Quantity 1 and no bag are implicit; setters reject invalid inputs explicitly.
 export function setItemQuantity(state, id, quantity) {
   if (!isKnownItem(state, id)) throw new TypeError('Ukendt pakkepunkt.');
   if (!isQuantity(quantity)) throw new RangeError('Antal skal være et heltal mellem 1 og 999.');
   const quantities = { ...state.quantities };
   const previousTotal = state.quantities?.[id] || 1;
+  if (state.bagAllocations?.[id]) {
+    const { allocations, unassigned } = getItemBagAllocations(state, id);
+    const assigned = Object.values(allocations).reduce((sum, value) => sum + value.quantity, 0);
+    const previousPacked = state.packedQuantities?.[id] ?? (state.checked?.includes(id) ? previousTotal : 0);
+    if (quantity < assigned || quantity < previousPacked || unassigned.packed > quantity - assigned) {
+      throw new RangeError('Reducer først fordelte og pakkede antal.');
+    }
+  }
   if (quantity === 1) delete quantities[id];
   else quantities[id] = quantity;
   const packedQuantities = { ...(state.packedQuantities || {}) };
@@ -44,7 +175,8 @@ export function setItemQuantity(state, id, quantity) {
   const checked = packed === quantity
     ? [...new Set([...(state.checked || []), id])]
     : (state.checked || []).filter(value => value !== id);
-  return { ...state, quantities, packedQuantities, checked };
+  const updated = { ...state, quantities, packedQuantities, checked };
+  return state.bagAllocations?.[id] ? withAllocations(updated, id, state.bagAllocations[id]) : updated;
 }
 
 export function setItemPackedQuantity(state, id, packedQuantity) {
@@ -52,14 +184,29 @@ export function setItemPackedQuantity(state, id, packedQuantity) {
   if (!isPackedQuantity(packedQuantity)) throw new RangeError('Pakket antal skal være et heltal mellem 0 og 999.');
   const total = state.quantities?.[id] || 1;
   const packed = Math.min(packedQuantity, total);
-  const packedQuantities = { ...(state.packedQuantities || {}) };
-  if (packed === total) delete packedQuantities[id];
-  else if (packed) packedQuantities[id] = packed;
-  else delete packedQuantities[id];
-  const checked = packed === total
-    ? [...new Set([...(state.checked || []), id])]
-    : (state.checked || []).filter(value => value !== id);
-  return { ...state, packedQuantities, checked };
+  if (!state.bagAllocations?.[id]) return withItemPacked(state, id, packed);
+  const { allocations, unassigned } = getItemBagAllocations(state, id);
+  const oldPacked = state.packedQuantities?.[id] ?? (state.checked?.includes(id) ? total : 0);
+  let delta = packed - oldPacked;
+  // Aggregate changes use the unassigned remainder first, then bags in
+  // sorted order; decreases unpack bags in reverse order.
+  if (delta > 0) delta -= Math.min(delta, unassigned.quantity - unassigned.packed);
+  else if (delta < 0) delta += Math.min(-delta, unassigned.packed);
+  const keys = Object.keys(allocations).sort();
+  if (delta < 0) keys.reverse();
+  for (const bag of keys) {
+    const entry = allocations[bag];
+    if (delta > 0) {
+      const change = Math.min(delta, entry.quantity - entry.packed);
+      entry.packed += change;
+      delta -= change;
+    } else if (delta < 0) {
+      const change = Math.min(-delta, entry.packed);
+      entry.packed -= change;
+      delta += change;
+    }
+  }
+  return withItemPacked(withAllocations(state, id, allocations), id, packed);
 }
 
 export function synchronizeCheckedQuantity(state, id, checked) {
@@ -74,7 +221,11 @@ export function setItemBag(state, id, bag) {
   const bags = { ...state.bags };
   if (clear) delete bags[id];
   else bags[id] = bag;
-  return { ...state, bags };
+  const bagAllocations = { ...(state.bagAllocations || {}) };
+  delete bagAllocations[id];
+  if (state.bagAllocations && Object.keys(bagAllocations).length) return { ...state, bags, bagAllocations };
+  const { bagAllocations: unused, ...rest } = state;
+  return { ...rest, bags };
 }
 
 export function setItemSelected(state, id, selected) {
@@ -251,6 +402,57 @@ export function restoreState(value) {
     : [...new Set([...checkedItems, ...shopping, ...previousCustomIds])];
   const selectedIds = new Set(selected);
   const superImportant = savedItems(value.superImportant).filter(id => selectedIds.has(id));
+  const bags = savedMap(value.bags, isBag);
+  let bagAllocations;
+  if (value.bagAllocations !== undefined) {
+    if (!value.bagAllocations || typeof value.bagAllocations !== 'object' || Array.isArray(value.bagAllocations)) {
+      throw new TypeError('Ugyldig taskefordeling.');
+    }
+    for (const [field, validate] of [['quantities', isQuantity], ['packedQuantities', isPackedQuantity], ['bags', isBag]]) {
+      const input = value[field];
+      if (input === undefined) continue;
+      if (!input || typeof input !== 'object' || Array.isArray(input)) throw new TypeError('Ugyldige taskedata.');
+      const seen = new Set();
+      for (const [originalId, entry] of Object.entries(input)) {
+        const id = aliases.get(originalId) || originalId;
+        if (!validIds.has(id) || seen.has(id) || !validate(entry)) throw new TypeError('Ugyldige taskedata.');
+        seen.add(id);
+      }
+    }
+    bagAllocations = {};
+    for (const [originalId, entries] of Object.entries(value.bagAllocations)) {
+      const id = aliases.get(originalId) || originalId;
+      if (!validIds.has(id) || Object.hasOwn(bagAllocations, id)
+        || !entries || typeof entries !== 'object' || Array.isArray(entries)) {
+        throw new TypeError('Ugyldig taskefordeling.');
+      }
+      const allocations = {};
+      let assigned = 0;
+      let assignedPacked = 0;
+      for (const [bag, entry] of Object.entries(entries)) {
+        if (!isBag(bag) || !entry || typeof entry !== 'object' || Array.isArray(entry)
+          || Object.keys(entry).length !== 2 || !Object.hasOwn(entry, 'quantity') || !Object.hasOwn(entry, 'packed')
+          || !isQuantity(entry.quantity) || !isPackedQuantity(entry.packed) || entry.packed > entry.quantity) {
+          throw new TypeError('Ugyldig taskefordeling.');
+        }
+        allocations[bag] = { quantity: entry.quantity, packed: entry.packed };
+        assigned += entry.quantity;
+        assignedPacked += entry.packed;
+      }
+      const total = quantities[id] || 1;
+      const packed = packedQuantities[id] ?? (synchronizedChecked.has(id) ? total : 0);
+      if (assigned > total || assignedPacked > packed || packed - assignedPacked > total - assigned
+        || (Object.hasOwn(packedOverrides, id) && packedOverrides[id] > total)
+        || (checked.includes(id) !== (packed === total))) {
+        throw new RangeError('Taskefordelingen stemmer ikke med det samlede antal.');
+      }
+      const entryList = Object.entries(allocations);
+      const legacyBag = entryList.length === 1 && entryList[0][1].quantity === total ? entryList[0][0] : undefined;
+      if (bags[id] && bags[id] !== legacyBag) throw new RangeError('Taskefordelingen stemmer ikke med den gemte taske.');
+      if (legacyBag) bags[id] = legacyBag;
+      bagAllocations[id] = allocations;
+    }
+  }
   return {
     selected,
     superImportant,
@@ -259,7 +461,8 @@ export function restoreState(value) {
     custom,
     quantities,
     packedQuantities,
-    bags: savedMap(value.bags, isBag)
+    bags,
+    ...(bagAllocations && Object.keys(bagAllocations).length ? { bagAllocations } : {})
   };
 }
 
@@ -299,6 +502,7 @@ export function restoreWithPhotoPreset(value) {
 }
 
 export function serializeState(state) {
+  if (state.bagAllocations !== undefined) restoreState(state);
   return JSON.stringify({ ...state, handwrittenPresetApplied: true, superImportantMigrationApplied: true, csvPresetApplied: true, photoOnlyPresetApplied: true });
 }
 
