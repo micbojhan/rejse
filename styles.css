@@ -58,7 +58,8 @@ input::placeholder{color:#b4beb5}
 .travel-filter-buttons{display:flex;flex-wrap:wrap;gap:7px}
 .travel-filter-buttons button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;flex:1 1 150px;border:1px solid #d5e1d6;border-radius:6px;background:#f8faf7;color:#547062;padding:9px 11px;text-align:left;font-size:11px;font-weight:700}
 .travel-filter-buttons button[aria-pressed=true]{background:#284b40;border-color:#284b40;color:#fff}
-.exclusion-filter-buttons button[aria-pressed=true]{background:#974d3f;border-color:#974d3f;color:#fff}
+.travel-filter-buttons button[data-state=highlighted]{background:#284b40;border-color:#284b40;color:#fff}
+.travel-filter-buttons button[data-state=dimmed]{background:#974d3f;border-color:#974d3f;color:#fff}
 .filter-count{font-size:10px;font-weight:400;white-space:nowrap}
 .travel-filters .filter-note{margin:8px 0 0}
 .travel-filters .filter-total{margin:12px 0 0;color:#344a3c;font-weight:700}

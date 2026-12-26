@@ -1,6 +1,7 @@
 import { CLOTHES_STORAGE_KEY, createClothesPlan, isClothesPlan } from './clothesCalculator.js';
 import { readBackup } from './backup.js';
-import { defaultState, restoreWithPhotoPreset, setItemQuantity, setItemSelected, STORAGE_KEY } from './logic.js';
+import { defaultImportantItems } from './data.js';
+import { defaultState, restoreState, setItemQuantity, setItemSelected, STORAGE_KEY } from './logic.js';
 
 export const TRIPS_STORAGE_KEY = 'pak-og-afsted-trips-v1';
 
@@ -11,7 +12,8 @@ function readClothesPlan(value) {
 
 export function readTripStore(value) {
   if (!value || value.version !== 1 || !Array.isArray(value.trips) || !value.trips.length
-    || typeof value.activeId !== 'string') {
+    || typeof value.activeId !== 'string'
+    || (value.personalTripInitialized !== undefined && value.personalTripInitialized !== true)) {
     throw new Error('De gemte rejser er ugyldige.');
   }
   const ids = new Set();
@@ -29,24 +31,59 @@ export function readTripStore(value) {
     return { id: trip.id, name: trip.name, ...backup };
   });
   if (!ids.has(value.activeId)) throw new Error('Den valgte rejse findes ikke.');
-  return { version: 1, activeId: value.activeId, trips };
+  return {
+    version: 1, activeId: value.activeId, trips,
+    ...(value.personalTripInitialized === true ? { personalTripInitialized: true } : {})
+  };
+}
+
+function emptyClothesPlan() {
+  return { ...createClothesPlan(), start: '', end: '', days: '' };
+}
+
+function initializePersonalTrip(store) {
+  if (store.personalTripInitialized) return store;
+  if (store.trips.some(trip => trip.name.trim().toLocaleLowerCase('da-DK') === 'michael egypten')) {
+    return { ...store, personalTripInitialized: true };
+  }
+  const withTrip = createTrip(store, 'Michael Egypten');
+  const packingList = {
+    ...defaultState(),
+    selected: [...defaultImportantItems, 'Visakort', 'Debetkort', 'Euro'],
+    superImportant: [...defaultImportantItems, 'Euro', 'Debetkort', 'Visakort'],
+    checked: [
+      'Pas', 'Kørekort', 'Dansk kørekort', 'Rejseforsikring', 'Gult og blåt sygesikringskort',
+      'Gult sygesikringskort', 'Blåt sygesikringskort', 'Betalingskort', 'Ekstra betalingskort',
+      'Pung', 'Guidebog', 'Underbukser', 'Aftersun', 'Aftersun-lotion',
+      'Solcreme', 'Solcreme faktor 20'
+    ],
+    shopping: ['Rutebeskrivelse og offlinekort', 'Solcreme til ansigtet'],
+    custom: ['sfd']
+  };
+  const withPersonalData = updateActiveTrip(withTrip, { packingList, clothesCalculator: createClothesPlan() });
+  return { ...withPersonalData, activeId: store.activeId, personalTripInitialized: true };
 }
 
 export function loadTripStore(storage) {
   const saved = storage.getItem(TRIPS_STORAGE_KEY);
-  if (saved !== null) return readTripStore(JSON.parse(saved));
+  if (saved !== null) {
+    const store = readTripStore(JSON.parse(saved));
+    const initialized = initializePersonalTrip(store);
+    if (initialized !== store) saveTripStore(storage, initialized, saved);
+    return initialized;
+  }
   const oldList = storage.getItem(STORAGE_KEY);
   const oldClothes = storage.getItem(CLOTHES_STORAGE_KEY);
   const parsedList = oldList === null ? null : JSON.parse(oldList);
   if (oldList !== null && (!parsedList || typeof parsedList !== 'object' || Array.isArray(parsedList))) {
     throw new Error('Den tidligere pakkeliste er ugyldig.');
   }
-  const packingList = restoreWithPhotoPreset(parsedList);
-  const clothesCalculator = oldClothes === null ? createClothesPlan() : readClothesPlan(JSON.parse(oldClothes));
-  const store = {
+  const packingList = restoreState(parsedList);
+  const clothesCalculator = oldClothes === null ? emptyClothesPlan() : readClothesPlan(JSON.parse(oldClothes));
+  const store = initializePersonalTrip({
     version: 1, activeId: 'trip-1',
     trips: [{ id: 'trip-1', name: 'Min rejse', packingList, clothesCalculator }]
-  };
+  });
   saveTripStore(storage, store, null);
   return store;
 }
@@ -65,7 +102,7 @@ export function createTrip(store, name) {
   let number = 1;
   while (ids.has(`trip-${number}`)) number += 1;
   const id = `trip-${number}`;
-  const clothesCalculator = { ...createClothesPlan(), start: '', end: '', days: '' };
+  const clothesCalculator = emptyClothesPlan();
   return {
     ...store, activeId: id,
     trips: [...store.trips, { id, name: cleanName, packingList: defaultState(), clothesCalculator }]

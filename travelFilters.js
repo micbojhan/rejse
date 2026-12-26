@@ -203,8 +203,9 @@ export const exclusionFilters = [
   { id: 'women', label: 'Typisk til kvinder', marker: 'woman' },
   { id: 'men', label: 'Typisk til mænd', marker: 'man' },
   { id: 'hiking', label: 'Vandring', items: [
-    'Vandrebukser', 'Vandrestrømper', 'Gaiters', 'Vandresko', 'Vandresandaler',
-    'Vandrerygsæk', 'Vandrestave', 'Rutebeskrivelse og offlinekort', 'Kortlomme'
+    'Vandrebukser', 'Vandrestrømper', 'Gaiters', 'Vandresko', 'Vandrestøvler',
+    'Vandresandaler', 'Lejrsko', 'Vandrerygsæk', 'Vandrestave',
+    'Rutebeskrivelse og offlinekort', 'Kortlomme', 'Drikkesystem', 'Turhåndklæde'
   ] },
   { id: 'ski', label: 'Ski og snowboard', items: [
     'Liftkort og skileje', 'Skijakke og skibukser', 'Skiundertøj', 'Skistrømper',
@@ -219,9 +220,16 @@ export const exclusionFilters = [
   { id: 'holidayhome', label: 'Feriebolig', categories: ['holidayhome'], items: ['Lejebevis'] },
   { id: 'camping', label: 'Camping', items: [
     'Telt', 'Sovepose', 'Liggeunderlag', 'Lagenpose', 'Teltlygte', 'Turkøkken og brændstof',
-    'Spisegrej til turen', 'Ildstål', 'Optændingsblokke', 'Hængekøje'
+    'Spisegrej til turen', 'Ildstål', 'Optændingsblokke', 'Hængekøje', 'Lille skovl'
   ] },
-  { id: 'beach', label: 'Strand og badning', categories: ['beach'], items: ['Badetøj', 'Strandkjole', 'Løs strandskjorte'] },
+  { id: 'beach', label: 'Sol, strand og badning', categories: ['beach'], items: [
+    'Badetøj', 'Strandkjole', 'Løs strandskjorte', 'Badetøj til børn', 'UV-tøj til børn',
+    'Badebleer', 'Blebadebukser', 'Badevinger eller svømmevest', 'Strandlegetøj',
+    'Tjek om hotellet udleverer badehåndklæder'
+  ] },
+  { id: 'city', label: 'Storby og sightseeing', items: [
+    'Billetter til seværdigheder', 'Guidebog', 'Lille skuldertaske (crossbody)'
+  ] },
   { id: 'makeup', label: 'Makeup', items: ['Makeup og makeupfjerner'] },
   { id: 'work', label: 'Arbejde', items: workItems },
   { id: 'photography', label: 'Foto og kamera', items: [
@@ -250,7 +258,9 @@ export const exclusionFilters = [
   { id: 'home-preparation', label: 'Inden afrejse', categories: ['home'], items: ['Sæt autosvar på arbejdsmail'] },
   { id: 'winter', label: 'Vinter og kulde', items: [
     'Varmt undertøj', 'Varm trøje', 'Fleece', 'Rullekrave', 'Hue og handsker',
-    'Tørklæde eller sjal', 'Halsedisse', 'Vinterstøvler', 'Vinterjakke', 'Dunjakke', 'Flyverdragt til børn'
+    'Tørklæde eller sjal', 'Halsedisse', 'Vinterstøvler', 'Vinterjakke', 'Dunjakke',
+    'Skiundertøj', 'Skistrømper', 'Skijakke og skibukser', 'Skihandsker', 'Skihue',
+    'Flyverdragt til børn'
   ] }
 ];
 
@@ -260,6 +270,19 @@ export const topicFilters = exclusionFilters.map(filter => ({
   exclusionId: filter.id,
   items: filter.id === 'work' ? workEquipment : []
 }));
+
+export function cycleTopicFilter(filter, activeFilters, excludedFilters) {
+  if (activeFilters.includes(filter.id)) {
+    return {
+      activeFilters: activeFilters.filter(id => id !== filter.id),
+      excludedFilters: [...excludedFilters.filter(id => id !== filter.exclusionId), filter.exclusionId]
+    };
+  }
+  if (excludedFilters.includes(filter.exclusionId)) {
+    return { activeFilters, excludedFilters: excludedFilters.filter(id => id !== filter.exclusionId) };
+  }
+  return { activeFilters: [...activeFilters, filter.id], excludedFilters };
+}
 
 const familyItems = new Set(categories
   .filter(category => category.id === 'family')

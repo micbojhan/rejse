@@ -1,4 +1,4 @@
-import { additionalCategoryItems, additionalSubItems, categories, csvPreset, defaultImportantItems, handwrittenPreset, personalPreset, personalSuperImportantPreset, subItems } from './data.js';
+import { additionalCategoryItems, additionalSubItems, categories, csvPreset, handwrittenPreset, subItems } from './data.js';
 import { categorySections } from './categorySections.js';
 
 export const STORAGE_KEY = 'pak-og-afsted-v1';
@@ -195,7 +195,7 @@ export function restoreWithSuperImportantMigration(value) {
 
 export function restoreWithCsvPreset(value) {
   if (value === null) {
-    return { ...defaultState(), selected: [...personalPreset], superImportant: [...personalSuperImportantPreset] };
+    return defaultState();
   }
   const state = restoreWithSuperImportantMigration(value);
   if (value?.csvPresetApplied === true) return state;
@@ -209,19 +209,7 @@ export function restoreWithCsvPreset(value) {
 
 export function restoreWithPhotoPreset(value) {
   if (value === null) {
-    return {
-      ...defaultState(),
-      selected: [...defaultImportantItems, 'Visakort', 'Debetkort', 'Euro'],
-      superImportant: [...defaultImportantItems, 'Euro', 'Debetkort', 'Visakort'],
-      checked: [
-        'Pas', 'Kørekort', 'Dansk kørekort', 'Rejseforsikring', 'Gult og blåt sygesikringskort',
-        'Gult sygesikringskort', 'Blåt sygesikringskort', 'Betalingskort', 'Ekstra betalingskort',
-        'Pung', 'Guidebog', 'Underbukser', 'Aftersun', 'Aftersun-lotion',
-        'Solcreme', 'Solcreme faktor 20'
-      ],
-      shopping: ['Rutebeskrivelse og offlinekort', 'Solcreme til ansigtet'],
-      custom: ['sfd']
-    };
+    return defaultState();
   }
   const state = restoreWithCsvPreset(value);
   if (value?.photoOnlyPresetApplied === true) return state;

@@ -3,7 +3,7 @@ import ClothesCalculator from './ClothesCalculator.jsx';
 import { backupFilename } from './backup.js';
 import { importantItems, itemMarkers } from './data.js';
 import { allItems, defaultState, getGroupItems, getGroupSections, getGroups, getShoppingItems, normalizeName, progress, searchGroups, setItemBag, setItemQuantity, setItemSelected, setItemSuperImportant } from './logic.js';
-import { exclusionFilters, focusFilters, getExcludedItems, getFilterCounts, getItemsForRelevance, getRelevantItems, isItemRelevant, personFilters, topicFilters, travelFilters } from './travelFilters.js';
+import { cycleTopicFilter, focusFilters, getExcludedItems, getFilterCounts, getItemsForRelevance, getRelevantItems, isItemRelevant, personFilters, topicFilters, travelFilters } from './travelFilters.js';
 import { applyClothesTotalsToList, createTrip, createTripsBackup, loadTripStore, readTripsBackup, readTripStore, saveTripStore, TRIPS_STORAGE_KEY, updateActiveTrip } from './trips.js';
 
 const storageErrorMessage = 'Listen kunne ikke gemmes i browseren. Kontrollér browserens lagerindstillinger, så dine valg ikke går tabt.';
@@ -478,9 +478,17 @@ export default function App() {
     return <button key={filter.id} type="button" aria-pressed={activeFilters.includes(filter.id)} onClick={() => setActiveFilters(activeFilters.includes(filter.id) ? activeFilters.filter(id => id !== filter.id) : [...activeFilters, filter.id])}><span>{filter.label}</span><span className="filter-count">{counts.highlighted} fremhævet · {counts.dimmed} nedtonet</span></button>;
   }
 
-  function exclusionButton(filter) {
-    const count = getExcludedItems([filter.id], rootItems).size;
-    return <button key={filter.id} type="button" aria-pressed={excludedFilters.includes(filter.id)} onClick={() => setExcludedFilters(excludedFilters.includes(filter.id) ? excludedFilters.filter(id => id !== filter.id) : [...excludedFilters, filter.id])}><span>− {filter.label}</span><span className="filter-count">{count} punkter til øvrige</span></button>;
+  function topicButton(filter) {
+    const count = getExcludedItems([filter.exclusionId], rootItems).size;
+    const state = activeFilters.includes(filter.id) ? 'highlighted' : excludedFilters.includes(filter.exclusionId) ? 'dimmed' : 'neutral';
+    const label = state === 'highlighted' ? 'Fremhævet' : state === 'dimmed' ? 'Nedtonet' : 'Ikke valgt';
+    return (
+      <button key={filter.id} type="button" data-state={state} aria-describedby="topic-filter-help" onClick={() => {
+        const next = cycleTopicFilter(filter, activeFilters, excludedFilters);
+        setActiveFilters(next.activeFilters);
+        setExcludedFilters(next.excludedFilters);
+      }}><span>{filter.label}</span><span className="filter-count">{label} · {count} kan nedtones</span></button>
+    );
   }
 
   return (
@@ -534,6 +542,7 @@ export default function App() {
                   <button type="button" className="reset-button" id="reset-button" onClick={reset}><span aria-hidden="true">↺</span> Nulstil alt</button>
                 </div>
               </div>
+              <p className="muted">JSON-sikkerhedskopien indeholder alle rejser, også antal og tasker.</p>
               {backupMessage && <p className="backup-message" role="status">{backupMessage}</p>}
               <div className="list-switcher" aria-label="Vælg liste">
                 <button type="button" aria-pressed={mode === 'all'} onClick={() => setMode('all')}>Bruttoliste <span>{allItems.length + list.custom.length}</span></button>
@@ -577,15 +586,10 @@ export default function App() {
                 <div className="travel-filter-buttons">
                   {personFilters.map(filterButton)}
                 </div>
-                <h4>Emner: fremhæv kun disse ting</h4>
-                <p>Vælg et eller flere emner for at fremhæve deres punkter. De øvrige punkter ligger stadig nederst og kan vælges.</p>
+                <h4>Emner: fremhæv eller nedton</h4>
+                <p id="topic-filter-help">Tryk én gang for at fremhæve, igen for at nedtone og en tredje gang for at fjerne filteret. Nedtonede punkter ligger nederst og kan stadig vælges. Nedtoning overstyrer fremhævning, og dine gemte valg ændres ikke.</p>
                 <div className="travel-filter-buttons">
-                  {topicFilters.map(filterButton)}
-                </div>
-                <h4>Negative filtre: flyt emner til øvrige</h4>
-                <p>Fravalg overstyrer positive filtre. Nogle ting kan også bruges til andre rejser; tjek derfor listen nederst. Dine valg og hjerter ændres ikke.</p>
-                <div className="travel-filter-buttons exclusion-filter-buttons">
-                  {exclusionFilters.map(exclusionButton)}
+                  {topicFilters.map(topicButton)}
                 </div>
                 {(activeFilters.length > 0 || excludedFilters.length > 0) && <p className="filter-total" role="status">Samlet for dit valg: {filterCounts.highlighted} fremhævet · {filterCounts.dimmed} nedtonet</p>}
               </fieldset>}

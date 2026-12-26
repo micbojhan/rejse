@@ -4,8 +4,27 @@ import { additionalCategoryItems, additionalSubItems, categories, csvPreset, def
 import { categorySections } from './categorySections.js';
 import { csvColumnFilters } from './csvLists.js';
 import { allItems, defaultState, getGroupItems, getGroupSections, getGroups, getShoppingItems, normalizeName, progress, restoreState, restoreWithCsvPreset, restoreWithHandwrittenPreset, restoreWithPhotoPreset, restoreWithSuperImportantMigration, searchGroups, serializeState, setItemBag, setItemQuantity, setItemSelected, setItemSuperImportant } from './logic.js';
-import { exclusionFilters, focusFilters, getExcludedItems, getFilterCounts, getItemsForRelevance, getRelevantItems, isItemRelevant, personFilters, topicFilters, travelFilters } from './travelFilters.js';
+import { cycleTopicFilter, exclusionFilters, focusFilters, getExcludedItems, getFilterCounts, getItemsForRelevance, getRelevantItems, isItemRelevant, personFilters, topicFilters, travelFilters } from './travelFilters.js';
 import { sourceLists } from './sourceLists.js';
+import { loadTripStore } from './trips.js';
+
+test('emneknappen skifter mellem fremhævet, nedtonet og neutral uden at ændre andre filtre', () => {
+  const topic = topicFilters.find(filter => filter.exclusionId === 'camping');
+  const roots = getGroups(defaultState()).flatMap(group => group.items);
+  const initial = { activeFilters: ['man'], excludedFilters: ['pets'] };
+
+  const highlighted = cycleTopicFilter(topic, initial.activeFilters, initial.excludedFilters);
+  assert.deepEqual(highlighted, { activeFilters: ['man', topic.id], excludedFilters: ['pets'] });
+  assert.ok(getRelevantItems(highlighted.activeFilters, roots, highlighted.excludedFilters).has('Telt'));
+
+  const dimmed = cycleTopicFilter(topic, highlighted.activeFilters, highlighted.excludedFilters);
+  assert.deepEqual(dimmed, { activeFilters: ['man'], excludedFilters: ['pets', 'camping'] });
+  assert.ok(!getRelevantItems(dimmed.activeFilters, roots, dimmed.excludedFilters).has('Telt'));
+
+  const neutral = cycleTopicFilter(topic, dimmed.activeFilters, dimmed.excludedFilters);
+  assert.deepEqual(neutral, initial);
+  assert.deepEqual(cycleTopicFilter(topic, neutral.activeFilters, neutral.excludedFilters), highlighted);
+});
 
 test('rejsefiltre kan kombineres og fremhæver kun kendte, relevante punkter', () => {
   const roots = getGroups(defaultState()).flatMap(group => group.items);
@@ -553,6 +572,61 @@ test('positive emnefiltre fremhæver emnerne og kan kombineres med person- og ne
   assert.ok(!withoutChildren.has('Bleer') && withoutChildren.has('Computer'));
 });
 
+test('person- og rejseemner fremhæver og nedtoner deres konkrete punkter uden at ændre valg', () => {
+  const state = {
+    ...defaultState(), selected: ['Pas', 'Bikini', 'Telt'], checked: ['Telt'],
+    shopping: ['Bikini'], superImportant: ['Pas']
+  };
+  const original = structuredClone(state);
+  const groups = getGroups(state);
+  const roots = groups.flatMap(group => group.items);
+  const examples = [
+    ['women', ['BH', 'Bikini', 'Bikinitop', 'Makeup', 'Foundation']],
+    ['men', ['Barbergrej', 'Barbermaskine', 'Barberskraber', 'Skægolie', 'Boksershorts']],
+    ['children', ['Bleer', 'Bidering', 'Vågelampe', 'Babyalarm', 'Oplader til babyalarm']],
+    ['camping', ['Telt', 'Teltpløkker', 'Lappegrej til telt', 'Sovepose', 'Turgryde']],
+    ['hiking', ['Vandrestøvler', 'Vandrebukser', 'Vandrerygsæk', 'Regnslag til rygsæk', 'Vandrestave']],
+    ['beach', ['Badetøj', 'Bikini', 'Badering', 'Badevinger', 'Blebadebukser', 'Sandspand']],
+    ['city', ['Billetter til seværdigheder', 'Guidebog', 'Lille skuldertaske (crossbody)']],
+    ['pets', ['Kæledyrspas og vaccinationspapirer', 'Bilsele til kæledyr', 'Kradsebræt', 'Pelsbørste']],
+    ['running', ['Løbe-t-shirt', 'Løbetights', 'Løbesko', 'Løbeur / sportsur']],
+    ['ski', ['Skistøvler', 'Snowboardstøvler', 'Skistave', 'Skijakke', 'Skiundertrøje']],
+    ['photography', ['Kamera', 'Kameraoplader', 'Kamerabatterier', 'Vandtæt kamera']],
+    ['winter', ['Vinterjakke', 'Skiundertrøje', 'Skiunderbukser', 'Skihandsker']]
+  ];
+  for (const [id, expected] of examples) {
+    const positive = getRelevantItems([`topic-${id}`], roots);
+    const excluded = getExcludedItems([id], roots);
+    const negative = getRelevantItems([], roots, [id]);
+    for (const item of expected) {
+      assert.ok(positive.has(item), `fremhæv ${id}: ${item}`);
+      assert.ok(excluded.has(item), `nedton ${id}: ${item}`);
+      assert.ok(!negative.has(item), `nedton ${id}: ${item}`);
+    }
+    for (const item of ['Pas', 'T-shirts', 'Personlig medicin']) {
+      assert.ok(!excluded.has(item), `${id} må ikke nedtone ${item}`);
+    }
+  }
+  const combined = getRelevantItems(['topic-women', 'topic-beach', 'source-tui-children'], roots, ['women']);
+  assert.ok(!combined.has('Bikini'));
+  assert.ok(combined.has('Badering'));
+  assert.ok(combined.has('Bleer'));
+  assert.deepEqual(state, original);
+});
+
+test('nye boksershorts bevarer tidligere egne markeringer', () => {
+  const state = restoreState({
+    ...defaultState(), custom: ['Boksershorts'], selected: ['custom:boksershorts'],
+    checked: ['custom:boksershorts'], shopping: ['custom:boksershorts'],
+    superImportant: ['custom:boksershorts']
+  });
+  assert.deepEqual(state.custom, []);
+  assert.deepEqual(state.selected, ['Boksershorts']);
+  assert.deepEqual(state.checked, ['Boksershorts']);
+  assert.deepEqual(state.shopping, ['Boksershorts']);
+  assert.deepEqual(state.superImportant, ['Boksershorts']);
+});
+
 test('nye rejsetyper fremhæver både rejsegrundlag og specifikt udstyr', () => {
   const roots = getGroups(defaultState()).flatMap(group => group.items);
   const expected = [
@@ -815,7 +889,7 @@ test('det personlige forudvalg følger PDF-listen uden at overskrive gemte ændr
   assert.deepEqual(personalPreset.filter(id => !ids.has(id)), []);
   assert.equal(new Set(personalSuperImportantPreset).size, personalSuperImportantPreset.length);
   assert.deepEqual(personalSuperImportantPreset.filter(id => !personalPreset.includes(id)), []);
-  const state = restoreWithCsvPreset(null);
+  const state = { ...defaultState(), selected: [...personalPreset], superImportant: [...personalSuperImportantPreset] };
   assert.deepEqual(state.selected, personalPreset);
   assert.deepEqual(state.superImportant, personalSuperImportantPreset);
   assert.deepEqual(state.checked, []);
@@ -828,10 +902,17 @@ test('det personlige forudvalg følger PDF-listen uden at overskrive gemte ændr
   const updated = setItemSelected(state, 'Pas', false);
   assert.deepEqual(restoreWithCsvPreset(JSON.parse(serializeState(updated))), updated);
   assert.deepEqual(restoreWithCsvPreset(JSON.parse(serializeState(defaultState()))), defaultState());
+  assert.deepEqual(restoreWithCsvPreset(null), defaultState());
 });
 
-test('nye browsere starter med de opdaterede valg uden at ændre billedfilteret', () => {
-  const fresh = restoreWithPhotoPreset(null);
+test('Michael Egypten indeholder de tidligere forudvalg uden at ændre billedfilteret', () => {
+  const values = new Map();
+  const store = loadTripStore({
+    getItem: key => values.has(key) ? values.get(key) : null,
+    setItem: (key, value) => values.set(key, value)
+  });
+  const fresh = store.trips.find(trip => trip.name === 'Michael Egypten').packingList;
+  assert.deepEqual(restoreWithPhotoPreset(null), defaultState());
   assert.deepEqual(fresh.selected, [...defaultImportantItems, 'Visakort', 'Debetkort', 'Euro']);
   assert.deepEqual(fresh.superImportant, [...defaultImportantItems, 'Euro', 'Debetkort', 'Visakort']);
   assert.deepEqual(fresh.checked, [

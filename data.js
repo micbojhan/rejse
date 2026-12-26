@@ -302,7 +302,7 @@ export const subItems = {
     'Løbepandebånd', 'Refleksvest til løb'
   ],
   'Badetøj': ['Badebukser', 'Badeshorts', 'Badedragt', 'Bikini', 'Bikinitop', 'Bikinitrusser', 'Tankini', 'UV-badedragt til voksne'],
-  'Undertøj': ['Underbukser', 'Trusser', 'BH', 'Sports-BH', 'Undertrøjer', 'Indershorts', 'Varmt undertøj', 'Svedtransporterende undertøj'],
+  'Undertøj': ['Underbukser', 'Boksershorts', 'Trusser', 'BH', 'Sports-BH', 'Undertrøjer', 'Indershorts', 'Varmt undertøj', 'Svedtransporterende undertøj'],
   'Strømper': [
     'Ankelstrømper', 'Lange strømper', 'Løbestrømper', 'Vandrestrømper',
     'Skistrømper', 'Støttestrømper', 'Strømpebukser eller leggings'
@@ -447,6 +447,7 @@ export const additionalCategoryItems = {
 export const itemMarkers = {
   'Børnebog': 'baby',
   'Slips': 'man',
+  'Boksershorts': 'man',
   'Barbergrej': 'man',
   'Barbermaskine': 'man',
   'Barberskraber': 'man',
