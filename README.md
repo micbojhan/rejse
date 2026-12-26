@@ -8,7 +8,7 @@ Under “Mine rejser” kan du oprette, vælge, omdøbe, kopiere og slette rejse
 
 Ændringer fra andre faner indlæses automatisk. Hvis en fane forsøger at gemme ud fra en forældet version, afvises ændringen med en besked i stedet for at overskrive de nyere data.
 
-Den byggede side kan åbnes uden internet, når den først er besøgt online, og offline-filerne er installeret i browseren. Det kræver HTTPS eller localhost. Opdateringer bliver aktive, når de gamle faner med siden er lukket; browseren kan fjerne offline-data, hvis dens lager ryddes. Udviklingsserveren tilbyder ikke offline-adgang.
+Den byggede side kan åbnes uden internet, når den først er besøgt online, og offline-filerne er installeret i browseren. Det kræver HTTPS eller localhost. Med “Opdatér appen” under “Mine rejser” hentes og kontrolleres de nyeste offline-filer, hvorefter siden genindlæses. Appens cache opdateres uden at slette rejser eller pakkelister i localStorage; andre åbne faner beholder deres visning indtil genindlæsning. Opdateringen kræver internet og ændrer ikke andre websteders cache. Hvis den ikke lykkes, vises en fejl, og den tidligere offline-version bevares. Udviklingsserveren tilbyder ikke offline-adgang. I ældre versioner uden opdateringsknappen skal alle appens faner muligvis lukkes, før den nye version bliver aktiv.
 
 Vælg de relevante ting i bruttolisten. De vises derefter på “Vigtigt for mig”, hvor de kan markeres som pakket eller “Skal skaffes”. Fremgangen tæller kun valgte ting. Knappen “Skaffet” fjerner et punkt fra indkøbslisten uden at ændre, om det er pakket. Et fravalgt punkts pakke- og indkøbsmarkering gemmes og kommer frem igen, hvis punktet vælges på ny.
 

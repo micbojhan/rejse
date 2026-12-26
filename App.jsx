@@ -9,6 +9,7 @@ import { backupFilename } from './backup.js';
 import { bagLabels, currentBagLabels, legacyBagLabels } from './bags.js';
 import { copyActiveTrip } from './copyTrip.js';
 import { importantItems, itemMarkers } from './data.js';
+import { refreshOfflineApp } from './offline-register.js';
 import { allItems, clearAllPackedQuantities, deduplicateGroups, defaultState, getGroupItems, getGroupSections, getGroups, getItemBagAllocations, getShoppingItems, normalizeName, progress, searchGroups, setItemBag, setItemBagPackedQuantity, setItemBagQuantity, setItemQuantity, setItemSelected, setItemSuperImportant, synchronizeCheckedQuantity } from './logic.js';
 import { createPreDepartureChecklist } from './preDepartureChecklist.js';
 import { useBackupReminder } from './useBackupReminder.js';
@@ -43,6 +44,8 @@ const markerLabels = {
 function OfflineStatus() {
   const [ready, setReady] = useState(false);
   const [online, setOnline] = useState(navigator.onLine);
+  const [updating, setUpdating] = useState(false);
+  const [updateError, setUpdateError] = useState('');
   useEffect(() => {
     let active = true;
     function updateOnline() { setOnline(navigator.onLine); }
@@ -59,8 +62,28 @@ function OfflineStatus() {
       window.removeEventListener('offline', updateOnline);
     };
   }, []);
-  if (!ready) return null;
-  return <p className="offline-status" role="status">{online ? '✓ Klar til offlinebrug' : '📴 Offline – ændringer gemmes på denne enhed'}</p>;
+  async function updateApp() {
+    setUpdating(true);
+    setUpdateError('');
+    try {
+      await refreshOfflineApp({
+        serviceWorker: navigator.serviceWorker,
+        scope: new URL(import.meta.env.BASE_URL, window.location.href).href,
+        online: navigator.onLine
+      });
+      window.location.reload();
+    } catch (error) {
+      console.error('Kunne ikke opdatere appen:', error);
+      setUpdateError(error instanceof Error ? error.message : 'Appen kunne ikke opdateres. Prøv igen.');
+      setUpdating(false);
+    }
+  }
+  return <div className="offline-update">
+    {ready && <p className="offline-status" role="status">{online ? '✓ Klar til offlinebrug' : '📴 Offline – ændringer gemmes på denne enhed'}</p>}
+    <button type="button" className="backup-button" disabled={updating} onClick={updateApp}>{updating ? 'Opdaterer appen…' : 'Opdatér appen'}</button>
+    <p className="offline-update-hint">Henter appens nyeste filer. Dine rejser og pakkelister bevares.</p>
+    {updateError && <p className="storage-message" role="alert">{updateError}</p>}
+  </div>;
 }
 
 function QuantityInput({ item, quantity, onQuantity }) {

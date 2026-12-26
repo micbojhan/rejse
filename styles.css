@@ -45,6 +45,7 @@ input::placeholder{color:#b4beb5}
 .trip-create{margin-top:10px}.trip-create label{align-self:center}.trip-create input{width:min(250px,100%);background:#fff;padding:9px}
 .trip-message{color:#435b4c;font-size:11px;margin:9px 0 0}.trip-selector .storage-message{margin:10px 0 0}
 .offline-status{color:#547062;font-size:11px;margin:10px 0 0}
+.offline-update{margin-top:10px}.offline-update .offline-status{margin:0 0 8px}.offline-update-hint{display:inline-block;margin:0 0 0 8px;color:#718379;font-size:11px}.offline-update .storage-message{margin-top:8px}
 .list-switcher{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .list-switcher button{border:1px solid #d5e1d6;border-radius:5px;background:#fff;color:#547062;padding:11px 15px;font-size:12px;font-weight:700}
 .list-switcher button[aria-pressed=true]{background:#284b40;border-color:#284b40;color:#fff}

@@ -4,6 +4,7 @@ import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import vm from 'node:vm';
 import offlineBuild from './offline-build.js';
+import { refreshOfflineApp } from './offline-register.js';
 
 async function buildFixture(t) {
   const directory = await mkdtemp(join(process.cwd(), '.offline-test-'));
@@ -19,6 +20,8 @@ async function buildFixture(t) {
 
 function runWorker(source, { failInstall = false } = {}) {
   const listeners = {};
+  let shouldFail = failInstall;
+  let activated = false;
   const prefix = `pak-og-afsted-offline-${encodeURIComponent('https://example.test/pakke/')}-`;
   const stores = new Map([
     [`${prefix}old`, new Map()],
@@ -33,7 +36,7 @@ function runWorker(source, { failInstall = false } = {}) {
       return {
         async addAll(items) {
           requests.push(...items);
-          if (failInstall) throw new Error('network failure');
+          if (shouldFail) throw new Error('network failure');
           for (const item of items) store.set(item.url, `cached:${item.url}`);
         },
         async match(item) { return store.get(typeof item === 'string' ? item : item.url); },
@@ -43,11 +46,12 @@ function runWorker(source, { failInstall = false } = {}) {
     async delete(name) { return stores.delete(name); },
   };
   vm.runInNewContext(source, {
-    URL, Request, caches,
+    URL, Request, caches, console: { error() {} },
     fetch: async (request) => `network:${request.url}`,
     self: {
       registration: { scope: 'https://example.test/pakke/' },
       addEventListener: (type, listener) => { listeners[type] = listener; },
+      skipWaiting: async () => { activated = true; },
     },
   });
   async function lifecycle(type) {
@@ -63,7 +67,18 @@ function runWorker(source, { failInstall = false } = {}) {
     });
     return result && await result;
   }
-  return { lifecycle, request, requests, stores, prefix };
+  async function message(data) {
+    let promise;
+    const responses = [];
+    listeners.message({ data, ports: [{ postMessage: value => responses.push(value) }], waitUntil(value) { promise = value; } });
+    if (promise) await promise;
+    return responses;
+  }
+  return {
+    lifecycle, request, message, requests, stores, prefix,
+    setFailure(value) { shouldFail = value; },
+    isActivated() { return activated; }
+  };
 }
 
 test('build includes every output with integrity and changes version when content changes', async (t) => {
@@ -109,4 +124,86 @@ test('offline navigation and known assets use the cached version within scope on
   assert.equal(await worker.request('https://example.test/pakke-other/', 'navigate'), undefined);
   assert.equal(await worker.request('https://other.test/pakke/', 'navigate'), undefined);
   assert.equal(await worker.request('https://example.test/pakke/', 'navigate', 'POST'), undefined);
+});
+
+test('manual cache refresh preserves old files on failure and activates only on request', async (t) => {
+  const fixture = await buildFixture(t);
+  const worker = runWorker(await fixture.worker());
+  await worker.lifecycle('install');
+  const before = new Map([...worker.stores].map(([key, value]) => [key, new Map(value)]));
+  worker.setFailure(true);
+  assert.equal((await worker.message({ type: 'REFRESH_OFFLINE_CACHE' }))[0].ok, false);
+  assert.deepEqual(worker.stores, before);
+  worker.setFailure(false);
+  assert.equal((await worker.message({ type: 'REFRESH_OFFLINE_CACHE' }))[0].ok, true);
+  assert.equal(worker.isActivated(), false);
+  await worker.message({ type: 'ACTIVATE_UPDATE' });
+  assert.equal(worker.isActivated(), true);
+  assert.equal(worker.stores.has('other-app-cache'), true);
+});
+
+test('manual update activates a waiting version or refreshes the current cache without touching trip data', async () => {
+  const scope = 'https://example.test/pakke/';
+  const storage = new Map([['pak-og-afsted-trips-v1', 'saved trips']]);
+  const messages = [];
+  class Channel {
+    constructor() {
+      this.port1 = { close() {} };
+      this.port2 = { close() {}, postMessage: data => this.port1.onmessage({ data }) };
+    }
+  }
+  class Worker extends EventTarget {
+    constructor(state) {
+      super();
+      this.state = state;
+      this.scriptURL = `${scope}sw.js`;
+    }
+    postMessage(data, ports) {
+      messages.push(data.type);
+      if (data.type === 'ACTIVATE_UPDATE') {
+        this.state = 'activated';
+        this.dispatchEvent(new Event('statechange'));
+      } else {
+        ports[0].postMessage({ ok: true });
+      }
+    }
+  }
+  const active = new Worker('activated');
+  const registration = { scope, active, waiting: null, installing: null, async update() {} };
+  const serviceWorker = { async getRegistration() { return registration; } };
+  const options = { serviceWorker, scope, online: true, MessageChannelClass: Channel };
+  await refreshOfflineApp(options);
+  assert.deepEqual(messages, ['REFRESH_OFFLINE_CACHE']);
+  registration.waiting = new Worker('installed');
+  await refreshOfflineApp(options);
+  assert.deepEqual(messages, ['REFRESH_OFFLINE_CACHE', 'ACTIVATE_UPDATE']);
+  assert.equal(registration.waiting.state, 'activated');
+  assert.equal(storage.get('pak-og-afsted-trips-v1'), 'saved trips');
+  await assert.rejects(refreshOfflineApp({ ...options, online: false }), /online/);
+  registration.active.scriptURL = 'https://example.test/other-sw.js';
+  await assert.rejects(refreshOfflineApp(options), /ikke identificeres/);
+});
+
+test('manual update reports an unsuccessful cache refresh without pretending it succeeded', async () => {
+  const scope = 'https://example.test/pakke/';
+  class Channel {
+    constructor() {
+      this.port1 = { close() {} };
+      this.port2 = { close() {}, postMessage: data => this.port1.onmessage({ data }) };
+    }
+  }
+  const registration = {
+    scope, waiting: null, installing: null,
+    active: { scriptURL: `${scope}sw.js`, postMessage: (_data, ports) => ports[0].postMessage({ ok: false }) },
+    async update() {}
+  };
+  await assert.rejects(refreshOfflineApp({
+    serviceWorker: { async getRegistration() { return registration; } },
+    scope, online: true, MessageChannelClass: Channel
+  }), /offline-filer kunne ikke opdateres/);
+  registration.update = async () => { throw new Error('network failure'); };
+  await assert.rejects(refreshOfflineApp({
+    serviceWorker: { async getRegistration() { return registration; } },
+    scope, online: true, MessageChannelClass: Channel
+  }), error => /Kontrollér din internetforbindelse/.test(error.message) && error.cause.message === 'network failure');
 });
