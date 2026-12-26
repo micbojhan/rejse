@@ -534,7 +534,7 @@ export const categories = [
     'Shampoo', 'Balsam', 'Hårbørste eller kam', 'Hårtilbehør',
     'Hårprodukter (hårvoks, saltvandsspray og hårlak)',     'Hårtørrer eller glattejern',
     'Barbergrej', 'Ansigtspleje', 'Cremer til kroppen', 'Læbepomade',
-    'Sæbe', 'Vaskeklud', 'Badekåbe', 'Duft og deodorant',
+    'Sæbe', 'Vaskeklud', 'Badesvamp', 'Badekåbe', 'Duft og deodorant',
     'Makeup og makeupfjerner', 'Spejl', 'Vatrondeller og vatpinde',
     'Menstruationsprodukter', 'Negleklipper og neglefil', 'Neglesæt 3-i-1', 'Neglesaks', 'Pincet',
     'Neglelak og neglelakfjerner', 'Kontaktlinser og rensevæske', 'Briller',

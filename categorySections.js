@@ -26,7 +26,7 @@ export const categorySections = {
     { title: 'Barbering', items: ['Barbergrej'] },
     { title: 'Ansigts- og kropspleje', items: ['Ansigtspleje', 'Cremer til kroppen', 'Læbepomade'] },
     { title: 'Duft og deodorant', items: ['Duft og deodorant'] },
-    { title: 'Bad og hygiejne', items: ['Toilettaske', 'Sæbe', 'Vaskeklud', 'Badekåbe', 'Håndsprit', 'Vådservietter', 'Lommetørklæder', 'Rejseflasker og beholdere', 'Sæbeetui'] },
+    { title: 'Bad og hygiejne', items: ['Toilettaske', 'Sæbe', 'Vaskeklud', 'Badesvamp', 'Badekåbe', 'Håndsprit', 'Vådservietter', 'Lommetørklæder', 'Rejseflasker og beholdere', 'Sæbeetui'] },
     { title: 'Makeup og negle', items: ['Makeup og makeupfjerner', 'Spejl', 'Vatrondeller og vatpinde', 'Negleklipper og neglefil', 'Neglesæt 3-i-1', 'Neglesaks', 'Pincet', 'Neglelak og neglelakfjerner'] },
     { title: 'Linser og briller', items: ['Kontaktlinser og rensevæske', 'Briller'] },
     { title: 'Menstruation', items: ['Menstruationsprodukter'] },

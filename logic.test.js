@@ -489,6 +489,9 @@ test('søgning finder punkter, underpunkter, egne ting og kategorier uden at æn
   for (const id of ['Håndklæder', 'Badehåndklæde', 'Turhåndklæde', 'custom:mit håndklæde']) {
     assert.ok(ids.includes(id), id);
   }
+  assert.ok(searchGroups(groups, 'badesvamp').flatMap(getGroupItems).some(item => item.id === 'Badesvamp'));
+  assert.ok(getGroupSections(getGroups(defaultState()).find(group => group.id === 'toiletries'))
+    .find(section => section.title === 'Bad og hygiejne').items.some(item => item.id === 'Badesvamp'));
   assert.ok(!ids.includes('Pas'));
   const spray = searchGroups(groups, 'BALSAMSPRAY').find(group => group.id === 'toiletries');
   assert.deepEqual(spray.items.map(item => item.id), ['Balsam']);
