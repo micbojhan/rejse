@@ -7,11 +7,12 @@ import { exclusionFilters, focusFilters, getExcludedItems, getFilterCounts, getI
 import { applyClothesTotalsToList, createTrip, createTripsBackup, loadTripStore, readTripsBackup, readTripStore, saveTripStore, TRIPS_STORAGE_KEY, updateActiveTrip } from './trips.js';
 
 const storageErrorMessage = 'Listen kunne ikke gemmes i browseren. Kontrollér browserens lagerindstillinger, så dine valg ikke går tabt.';
+const sortCheckedStorageKey = 'pak-og-afsted-sort-checked-last';
 
 function loadState() {
   try {
     const store = loadTripStore(localStorage);
-    return { store, snapshot: localStorage.getItem(TRIPS_STORAGE_KEY), error: false };
+    return { store, snapshot: localStorage.getItem(TRIPS_STORAGE_KEY), sortCheckedLast: localStorage.getItem(sortCheckedStorageKey) === 'true', error: false };
   } catch (error) {
     console.error('Kunne ikke indlæse rejserne:', error);
     return { store: null, error: true };
@@ -79,7 +80,7 @@ function QuantityInput({ item, quantity, onQuantity }) {
   </label>;
 }
 
-function ItemRow({ item, group, mode, selected, superImportant, checked, shopping, quantities, bags, onSelect, onSuperImportant, onCheck, onShopping, onRemove, onQuantity, onBag, printing, relevant }) {
+export function ItemRow({ item, group, mode, selected, superImportant, checked, shopping, quantities, bags, onSelect, onSuperImportant, onCheck, onShopping, onRemove, onQuantity, onBag, printing, relevant }) {
   const marker = markerLabels[itemMarkers[item.id] || (group.id === 'family' ? 'baby' : '')];
   const choosing = mode === 'all';
   const isSuperImportant = superImportant.includes(item.id);
@@ -97,15 +98,15 @@ function ItemRow({ item, group, mode, selected, superImportant, checked, shoppin
         <button type="button" className="heart-toggle" aria-label={`Supervigtig for mig: ${item.name}`} aria-pressed={isSuperImportant} title={isSuperImportant ? 'Fjern supervigtig' : 'Markér som supervigtig'} onClick={() => onSuperImportant(item.id, !isSuperImportant)}>{isSuperImportant ? '♥' : '♡'}</button>
       ) : isSuperImportant && <span className="super-important-marker" role="img" aria-label="Supervigtig for mig" title="Supervigtig for mig">♥</span>}
       {importantItems.has(item.id) && <span className="important-badge" id={importantId}>Vigtigt</span>}
-      {!choosing && <button type="button" className="shopping-toggle" aria-label={`Skal skaffes: ${item.name}`} aria-pressed={shopping.includes(item.id)} onClick={() => onShopping(item.id, !shopping.includes(item.id))}>
+      {mode === 'personal' && <button type="button" className="shopping-toggle" aria-label={`Skal skaffes: ${item.name}`} aria-pressed={shopping.includes(item.id)} onClick={() => onShopping(item.id, !shopping.includes(item.id))}>
         {shopping.includes(item.id) && !printing ? 'På indkøbslisten' : 'Skal skaffes'}
       </button>}
-      {!choosing && <button type="button" className="remove-item" aria-label={`Fjern ${item.name} fra Vigtigt for mig`} title="Fjern fra Vigtigt for mig" onClick={() => onSelect(item.id, false)}>×</button>}
+      {mode === 'personal' && <button type="button" className="remove-item" aria-label={`Fjern ${item.name} fra Vigtigt for mig`} title="Fjern fra Vigtigt for mig" onClick={() => onSelect(item.id, false)}>×</button>}
       {choosing && group.id === 'custom' && (
         <button type="button" className="remove-item" aria-label={`Fjern ${item.name}`} onClick={() => onRemove(item)}>×</button>
       )}
     </div>
-    {!choosing && (printing
+    {(mode === 'details' || printing) && (printing
       ? <div className="item-details-print">Antal: {quantities[item.id] || 1}{bags[item.id] ? ` · ${bagLabels[bags[item.id]]}` : ''}</div>
       : <div className="item-details">
         <QuantityInput item={item} quantity={quantities[item.id] || 1} onQuantity={onQuantity} />
@@ -120,7 +121,7 @@ function ItemRow({ item, group, mode, selected, superImportant, checked, shoppin
   );
 }
 
-function Category({ group, mode, selected, superImportant, checked, shopping, quantities, bags, onSelect, onSuperImportant, onCheck, onShopping, onRemove, onQuantity, onBag, printing, relevant, showRelevant }) {
+export function Category({ group, mode, selected, superImportant, checked, shopping, quantities, bags, onSelect, onSuperImportant, onCheck, onShopping, onRemove, onQuantity, onBag, printing, relevant, showRelevant, showMarked }) {
   const choosing = mode === 'all';
   const items = getGroupItems(group).filter(item => !item.searchContext);
   const selectedIds = new Set(selected);
@@ -128,10 +129,20 @@ function Category({ group, mode, selected, superImportant, checked, shopping, qu
   const visibleItems = (choosing ? (showRelevant === undefined ? group.items : getItemsForRelevance(group, relevant, showRelevant)) : group.items.filter(item =>
     selectedIds.has(item.id) || item.children?.some(child => selectedIds.has(child.id))
   )).filter(item => !item.searchContext || item.children?.some(child => choosing || selectedIds.has(child.id)));
-  const countedItems = choosing ? items.filter(matchesSection) : items.filter(item => selectedIds.has(item.id));
   const markedItems = choosing ? selectedIds : new Set(checked);
+  const matchesMarked = item => showMarked === undefined || markedItems.has(item.id) === showMarked;
+  const countedItems = (choosing ? items.filter(matchesSection) : items.filter(item => selectedIds.has(item.id))).filter(matchesMarked);
   const rowProps = { group, mode, selected, superImportant, checked, shopping, quantities, bags, onSelect, onSuperImportant, onCheck, onShopping, onRemove, onQuantity, onBag, printing, relevant };
-  if (!visibleItems.length) return null;
+  const sections = getGroupSections(group, visibleItems).map(section => ({
+    ...section,
+    entries: section.items.flatMap(item => {
+      const showRow = !item.searchContext && (choosing ? matchesSection(item) : selectedIds.has(item.id)) && matchesMarked(item);
+      const children = (choosing ? item.children : item.children?.filter(child => selectedIds.has(child.id))) || [];
+      const visibleChildren = children.filter(matchesMarked);
+      return showRow || visibleChildren.length ? [{ item, showRow, children: visibleChildren }] : [];
+    })
+  })).filter(section => section.entries.length);
+  if (!sections.length) return null;
   return (
     <section className="category-card">
       <div className="category-heading">
@@ -139,25 +150,24 @@ function Category({ group, mode, selected, superImportant, checked, shopping, qu
         <h4>{group.title}</h4>
         <span className="category-count">{countedItems.filter(item => markedItems.has(item.id)).length}/{countedItems.length}</span>
       </div>
-      {getGroupSections(group, visibleItems).map(section => (
-        <div className="category-section" key={section.title}>
-          {section.title && <h5>{section.title}</h5>}
-          <ul className="item-list">
-            {section.items.map(item => {
-              const children = choosing ? item.children : item.children?.filter(child => selectedIds.has(child.id));
-              return <li key={item.id}>
-                {(!item.searchContext && (choosing ? matchesSection(item) : selectedIds.has(item.id)))
-                  ? <ItemRow item={item} {...rowProps} />
-                  : <div className="subitem-context">{item.name}</div>}
-                {children?.length > 0 && (
-                  <ul className="subitem-list" aria-label={`Underpunkter til ${item.name}`}>
-                    {children.map(child => <li key={child.id}><ItemRow item={child} {...rowProps} /></li>)}
-                  </ul>
-                )}
-              </li>;
-            })}
-          </ul>
-        </div>
+      {sections.map(section => (
+          <div className="category-section" key={section.title}>
+            {section.title && <h5>{section.title}</h5>}
+            <ul className="item-list">
+              {section.entries.map(({ item, showRow, children }) => (
+                <li key={item.id}>
+                  {showRow
+                    ? <ItemRow item={item} {...rowProps} />
+                    : <div className="subitem-context">{item.name}</div>}
+                  {children.length > 0 && (
+                    <ul className="subitem-list" aria-label={`Underpunkter til ${item.name}`}>
+                      {children.map(child => <li key={child.id}><ItemRow item={child} {...rowProps} /></li>)}
+                    </ul>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
       ))}
     </section>
   );
@@ -169,6 +179,8 @@ export default function App() {
   const trip = store?.trips.find(entry => entry.id === store.activeId);
   const list = trip?.packingList || defaultState();
   const [mode, setMode] = useState(list.selected.length ? 'personal' : 'all');
+  const [sortCheckedLast, setSortCheckedLast] = useState(initial.sortCheckedLast || false);
+  const [sortError, setSortError] = useState(false);
   const [page, setPage] = useState('packing');
   const [activeFilters, setActiveFilters] = useState([]);
   const [excludedFilters, setExcludedFilters] = useState([]);
@@ -204,6 +216,10 @@ export default function App() {
 
   useEffect(() => {
     function handleStorage(event) {
+      if (event.key === sortCheckedStorageKey) {
+        setSortCheckedLast(event.newValue === 'true');
+        return;
+      }
       if (event.key !== TRIPS_STORAGE_KEY) return;
       try {
         if (!event.newValue) throw new Error('Rejsedata blev fjernet i en anden fane.');
@@ -275,6 +291,17 @@ export default function App() {
 
   function selectItem(id, selected) {
     updateList(setItemSelected(list, id, selected));
+  }
+
+  function changeSortCheckedLast(value) {
+    try {
+      localStorage.setItem(sortCheckedStorageKey, String(value));
+      setSortCheckedLast(value);
+      setSortError(false);
+    } catch (error) {
+      console.error('Kunne ikke gemme sorteringsindstillingen:', error);
+      setSortError(true);
+    }
   }
 
   function markSuperImportant(id, important) {
@@ -396,12 +423,14 @@ export default function App() {
       setBackupMessage(`Import mislykkedes: ${error.message}`);
     }
 
-    function applyClothesTotals(totals) {
-      const updated = applyClothesTotalsToList(list, totals);
-      if (updateStore(updateActiveTrip(store, { packingList: updated }))) {
-        setMode('personal');
-        setPage('packing');
-      }
+  }
+
+  function applyClothesTotals(totals) {
+    const updated = applyClothesTotalsToList(list, totals);
+    if (updateStore(updateActiveTrip(store, { packingList: updated }))) {
+      setSearch('');
+      setMode('details');
+      setPage('packing');
     }
   }
 
@@ -418,7 +447,15 @@ export default function App() {
     || item.children?.some(child => mode === 'all' || list.selected.includes(child.id))
   ));
   const hasOtherResults = mode === 'all' && relevant && filteredGroups.some(group =>
-    getItemsForRelevance(group, relevant, false).some(item => !item.searchContext || item.children?.length)
+    getItemsForRelevance(group, relevant, false).some(item =>
+      (!item.searchContext && !isItemRelevant(group.id, item.id, relevant) && (!sortCheckedLast || !list.selected.includes(item.id)))
+      || item.children?.some(child => !sortCheckedLast || !list.selected.includes(child.id))
+    )
+  );
+  const markedIds = new Set(mode === 'all' ? list.selected : list.checked);
+  const hasMarkedResults = sortCheckedLast && filteredGroups.some(group =>
+    getGroupItems(group).some(item => !item.searchContext && markedIds.has(item.id)
+      && (mode === 'all' || list.selected.includes(item.id)))
   );
   const categoryProps = {
     selected: list.selected, superImportant: list.superImportant, checked: list.checked, shopping: list.shopping,
@@ -493,11 +530,14 @@ export default function App() {
               <div className="list-switcher" aria-label="Vælg liste">
                 <button type="button" aria-pressed={mode === 'all'} onClick={() => setMode('all')}>Bruttoliste <span>{allItems.length + list.custom.length}</span></button>
                 <button type="button" aria-pressed={mode === 'personal'} onClick={() => setMode('personal')}>Vigtigt for mig <span>{list.selected.length}</span></button>
+                <button type="button" aria-pressed={mode === 'details'} onClick={() => setMode('details')}>Antal &amp; tasker <span>{list.selected.length}</span></button>
               </div>
               <p className="list-mode-description">
                 {mode === 'all'
                   ? 'Sæt kryds ved de ting, du vil have med på din personlige pakkeliste. Brug hjertet til ting, der er supervigtige for dig. Hoved- og underpunkter vælges hver for sig.'
-                  : 'Her kan du markere dine valgte ting som pakket eller sætte dem på indkøbslisten. Fjernede ting beholder deres markeringer, hvis du vælger dem igen.'}
+                  : mode === 'personal'
+                    ? 'Her kan du markere dine valgte ting som pakket eller sætte dem på indkøbslisten. Fjernede ting beholder deres markeringer, hvis du vælger dem igen.'
+                    : 'Her kan du angive antal og taske for dine valgte ting og markere dem som pakket.'}
               </p>
               <div className="list-search">
                 <label htmlFor="packing-search">Søg på pakkelisten</label>
@@ -508,7 +548,7 @@ export default function App() {
                 }} />
                   {hasSearch && <button type="button" onClick={() => setSearch('')}>Ryd søgning</button>}
                 </div>
-                <p>Søg i punkter og kategorier. En ny søgning viser bruttolisten; du kan også skifte til Vigtigt for mig. Dine valg ændres ikke.</p>
+                <p>Søg i punkter og kategorier. Fra Vigtigt for mig åbner en ny søgning bruttolisten; i Antal &amp; tasker søger du i dine valgte ting. Dine valg ændres ikke.</p>
               </div>
               {mode === 'all' && <fieldset className="travel-filters">
                 <legend>Tilpas bruttolisten</legend>
@@ -567,21 +607,33 @@ export default function App() {
                   </ul>
                 )}
               </section>}
-              <div className="list-section-heading"><div><p className="eyebrow small-eyebrow">{mode === 'all' ? 'VÆLG TIL DIN REJSE' : 'PAKKET MED OMTANKE'}</p><h3>{mode === 'all' ? (relevant ? 'Forslag til dine filtre' : 'Alle ting') : 'Vigtigt for mig'}</h3></div><span className="section-hint">KLIK OG KRYDS AF ↓</span></div>
+              <div className="list-section-heading"><div><p className="eyebrow small-eyebrow">{mode === 'all' ? 'VÆLG TIL DIN REJSE' : 'PAKKET MED OMTANKE'}</p><h3>{mode === 'all' ? (relevant ? 'Forslag til dine filtre' : 'Alle ting') : mode === 'details' ? 'Antal & tasker' : 'Vigtigt for mig'}</h3></div><span className="section-hint">KLIK OG KRYDS AF ↓</span></div>
+              <div className="sort-option">
+                <label><input type="checkbox" role="switch" checked={sortCheckedLast} onChange={event => changeSortCheckedLast(event.target.checked)} /><span className="sort-switch" aria-hidden="true"></span> Flyt afkrydsede nederst</label>
+                <p>Flytter {mode === 'all' ? 'valgte' : 'pakkede'} punkter til en selvstændig sektion nederst. Alle punkter kan stadig ændres.</p>
+                {sortError && <p className="storage-message" role="alert">Sorteringsindstillingen kunne ikke gemmes i browseren.</p>}
+              </div>
               <p className="marker-legend">👶 Børn og baby &nbsp; 🕺 Typisk til mænd &nbsp; 💃 Typisk til kvinder. Symbolerne er vejledende; alle kan bruge punkterne.</p>
-              {mode === 'personal' && list.selected.length === 0 && <div className="empty-selection">
+              {mode !== 'all' && list.selected.length === 0 && <div className="empty-selection">
                 <p>Du har ikke valgt nogen ting endnu.</p>
                 <button type="button" onClick={() => setMode('all')}>Vælg ting fra bruttolisten</button>
               </div>}
               {hasSearch && !hasSearchResults && <p className="empty-selection" role="status">Ingen resultater. Prøv et andet søgeord eller skift liste.</p>}
               <div id="packing-list" className="category-grid">
-                {filteredGroups.filter(group => group.items.length > 0).map(group => <Category key={group.id} group={group} mode={mode} {...categoryProps} relevant={mode === 'all' ? relevant : null} showRelevant={mode === 'all' && relevant ? true : undefined} />)}
+                {filteredGroups.filter(group => group.items.length > 0).map(group => <Category key={group.id} group={group} mode={mode} {...categoryProps} relevant={mode === 'all' ? relevant : null} showRelevant={mode === 'all' && relevant ? true : undefined} showMarked={sortCheckedLast ? false : undefined} />)}
               </div>
               {hasOtherResults && <section className="other-items" aria-labelledby="other-items-heading">
-                <div className="list-section-heading"><div><p className="eyebrow small-eyebrow">STADIG TILGÆNGELIGE</p><h3 id="other-items-heading">Øvrige punkter</h3></div>{!hasSearch && <span className="section-hint">{filterCounts.dimmed} PUNKTER</span>}</div>
+                <div className="list-section-heading"><div><p className="eyebrow small-eyebrow">STADIG TILGÆNGELIGE</p><h3 id="other-items-heading">Øvrige punkter</h3></div>{!hasSearch && !sortCheckedLast && <span className="section-hint">{filterCounts.dimmed} PUNKTER</span>}</div>
                 <p className="muted">Disse punkter passer ikke til de valgte filtre, men du kan stadig vælge dem.</p>
                 <div id="other-packing-list" className="category-grid">
-                  {filteredGroups.filter(group => group.items.length > 0).map(group => <Category key={group.id} group={group} mode={mode} {...categoryProps} relevant={relevant} showRelevant={false} />)}
+                  {filteredGroups.filter(group => group.items.length > 0).map(group => <Category key={group.id} group={group} mode={mode} {...categoryProps} relevant={relevant} showRelevant={false} showMarked={sortCheckedLast ? false : undefined} />)}
+                </div>
+              </section>}
+              {hasMarkedResults && <section className="marked-items" aria-labelledby="marked-items-heading">
+                <div className="list-section-heading"><div><p className="eyebrow small-eyebrow">ALLEREDE KRYDSET AF</p><h3 id="marked-items-heading">{mode === 'all' ? 'Valgte punkter' : 'Pakkede punkter'}</h3></div></div>
+                <p className="muted">Du kan stadig ændre dine afkrydsninger her.</p>
+                <div id="marked-packing-list" className="category-grid">
+                  {filteredGroups.filter(group => group.items.length > 0).map(group => <Category key={group.id} group={group} mode={mode} {...categoryProps} relevant={mode === 'all' ? relevant : null} showMarked />)}
                 </div>
               </section>}
               <section className="custom-section" aria-labelledby="custom-heading">

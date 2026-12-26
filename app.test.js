@@ -1,0 +1,81 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createServer } from 'vite';
+
+test('antal og taske vises kun i den særlige visning og på print', async t => {
+  const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
+  t.after(() => server.close());
+  const { ItemRow } = await server.ssrLoadModule('/App.jsx');
+  const props = {
+    item: { id: 'Pas', name: 'Pas' }, group: { id: 'documents' },
+    selected: ['Pas'], superImportant: [], checked: ['Pas'], shopping: [],
+    quantities: { Pas: 3 }, bags: { Pas: 'suitcase' }
+  };
+  const render = extra => renderToStaticMarkup(React.createElement(ItemRow, { ...props, ...extra }));
+
+  const all = render({ mode: 'all' });
+  assert.match(all, /aria-label="Vælg: Pas"[^>]*checked/);
+  assert.doesNotMatch(all, /aria-label="(?:Antal|Taske): Pas"/);
+
+  const personal = render({ mode: 'personal' });
+  assert.match(personal, /aria-label="Pakket: Pas"[^>]*checked/);
+  assert.match(personal, /aria-label="Skal skaffes: Pas"/);
+  assert.doesNotMatch(personal, /aria-label="(?:Antal|Taske): Pas"/);
+
+  const details = render({ mode: 'details' });
+  assert.match(details, /aria-label="Pakket: Pas"[^>]*checked/);
+  assert.match(details, /aria-label="Antal: Pas"[^>]*value="3"/);
+  assert.match(details, /aria-label="Taske: Pas"/);
+  assert.match(details, /value="suitcase" selected="">Kuffert/);
+  assert.doesNotMatch(details, /aria-label="Skal skaffes: Pas"/);
+
+  const printed = render({ mode: 'personal', printing: true });
+  assert.match(printed, /Antal: 3 · Kuffert/);
+  assert.doesNotMatch(printed, /aria-label="(?:Antal|Taske): Pas"/);
+});
+
+test('afkrydsede hoved- og underpunkter vises særskilt uden at miste deres sammenhæng', async t => {
+  const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
+  t.after(() => server.close());
+  const { Category } = await server.ssrLoadModule('/App.jsx');
+  const group = {
+    id: 'test', title: 'Test', items: [
+      { id: 'parent', name: 'Overpunkt', children: [{ id: 'child1', name: 'Underpunkt 1' }, { id: 'child2', name: 'Underpunkt 2' }] },
+      { id: 'other', name: 'Andet punkt' }
+    ]
+  };
+  const props = {
+    group, mode: 'all', selected: ['parent', 'child2'], checked: ['child1'],
+    superImportant: [], shopping: [], quantities: {}, bags: {}
+  };
+  const render = extra => renderToStaticMarkup(React.createElement(Category, { ...props, ...extra }));
+  const names = html => [...html.matchAll(/aria-label="(?:Vælg|Pakket): ([^"]+)"/g)].map(match => match[1]);
+
+  assert.deepEqual(names(render({})), ['Overpunkt', 'Underpunkt 1', 'Underpunkt 2', 'Andet punkt']);
+  const unmarked = render({ showMarked: false });
+  assert.deepEqual(names(unmarked), ['Underpunkt 1', 'Andet punkt']);
+  assert.match(unmarked, /class="subitem-context">Overpunkt<\/div>/);
+  assert.match(unmarked, /class="category-count">0\/2</);
+  const marked = render({ showMarked: true });
+  assert.deepEqual(names(marked), ['Overpunkt', 'Underpunkt 2']);
+  assert.match(marked, /class="category-count">2\/2</);
+
+  const personalProps = { mode: 'personal', selected: ['parent', 'child1', 'child2', 'other'] };
+  assert.deepEqual(names(render({ ...personalProps, showMarked: false })), ['Overpunkt', 'Underpunkt 2', 'Andet punkt']);
+  const packed = render({ ...personalProps, showMarked: true });
+  assert.deepEqual(names(packed), ['Underpunkt 1']);
+  assert.match(packed, /class="subitem-context">Overpunkt<\/div>/);
+  assert.deepEqual(names(render({ ...personalProps, mode: 'details', showMarked: true })), ['Underpunkt 1']);
+
+  const filtered = render({ relevant: new Set(['child1']), showRelevant: true, showMarked: false });
+  assert.deepEqual(names(filtered), ['Underpunkt 1']);
+  assert.match(filtered, /class="subitem-context">Overpunkt<\/div>/);
+  assert.equal(render({ relevant: new Set(['child1']), showRelevant: true, showMarked: true }), '');
+  const searchedGroup = { ...group, items: [{ ...group.items[0], searchContext: true, children: [group.items[0].children[1]] }] };
+  const searched = render({ group: searchedGroup, showMarked: true });
+  assert.deepEqual(names(searched), ['Underpunkt 2']);
+  assert.match(searched, /class="subitem-context">Overpunkt<\/div>/);
+  assert.equal(render({ group: searchedGroup, showMarked: false }), '');
+});
