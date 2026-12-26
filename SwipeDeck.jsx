@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { getSwipeAction, getSwipeCards } from './swipe.js';
+import { getSwipeAction, getSwipeCards, getSwipeOverview } from './swipe.js';
 
-export default function SwipeDeck({ groups, list, mode, swiped, relevant, hasSearch, error, onChoice, onUndo, onReset }) {
+export default function SwipeDeck({ groups, overviewGroups = groups, list, mode, swiped, relevant, hasSearch, error, onChoice, onRevise, onUndo, onReset }) {
   const [cards] = useState(() => getSwipeCards(groups, list, mode, relevant, swiped));
   const [index, setIndex] = useState(0);
   const [history, setHistory] = useState([]);
@@ -14,6 +14,7 @@ export default function SwipeDeck({ groups, list, mode, swiped, relevant, hasSea
   const timer = useRef(null);
   const settleTimer = useRef(null);
   const card = cards[index];
+  const overview = getSwipeOverview(overviewGroups, swiped);
   const preview = leaving || (Math.abs(offset.x) > Math.abs(offset.y)
     ? offset.x > 45 ? 'yes' : offset.x < -45 ? 'skip' : ''
     : offset.y < -45 ? 'super' : '');
@@ -54,7 +55,13 @@ export default function SwipeDeck({ groups, list, mode, swiped, relevant, hasSea
     const previous = history[history.length - 1];
     if (!previous || !onUndo(previous)) return;
     setHistory(current => current.slice(0, -1));
-    setIndex(current => current - 1);
+    if (!previous.revision) setIndex(current => current - 1);
+  }
+
+  function revise(id, action) {
+    if (busy.current) return;
+    const change = onRevise(id, action);
+    if (change) setHistory(current => [...current, { id, action, revision: true, ...change }]);
   }
 
   function pointerDown(event) {
@@ -111,6 +118,25 @@ export default function SwipeDeck({ groups, list, mode, swiped, relevant, hasSea
       <button type="button" className="backup-button" onClick={onReset} disabled={!swiped.length || !!leaving}>Nulstil swipe-historik</button>
     </div>
     {error && <p className="storage-message">{error}</p>}
+    <details>
+      <summary>Tidligere swipede punkter ({overview.length})</summary>
+      <p>Oversigten viser alle gennemgåede punkter på denne liste, uanset søgning. Tidligere historik uden kendt handling vises som ukendt.</p>
+      <p>Et ændret valg erstatter den tidligere handling: spring over fjerner {mode === 'all' ? 'valget' : 'pakkemarkeringen'}, og kun superlike beholder hjertet.{mode === 'personal' && ' Vælg pakket genvælger også et fjernet punkt.'} Ændringen kan fortrydes.</p>
+      {overview.length ? <ul>
+        {overview.map(item => <li key={item.id}>
+          <strong>{item.name}</strong>{item.category && <> · {item.category}{item.parent && ` / ${item.parent}`}</>}
+          {' · '}{item.action === 'unknown' ? 'Ukendt handling' : item.action === 'skip' ? 'Sprunget over' : item.action === 'super' ? 'Superlike' : mode === 'all' ? 'Valgt' : 'Pakket'}
+          {item.available ? <label> Ændr handling for {item.name}
+            <select aria-label={`Ændr handling for ${item.name}`} value={item.action} disabled={!!leaving} onChange={event => revise(item.id, event.target.value)}>
+              {item.action === 'unknown' && <option value="unknown" disabled>Ukendt handling</option>}
+              <option value="skip">Spring over</option>
+              <option value="yes">{mode === 'all' ? 'Vælg' : 'Pakket'}</option>
+              <option value="super">{mode === 'all' ? 'Vælg med hjerte' : 'Pakket med hjerte'}</option>
+            </select>
+          </label> : ' · Punktet findes ikke længere og kan ikke ændres.'}
+        </li>)}
+      </ul> : <p>Ingen tidligere swipede punkter.</p>}
+    </details>
     {card ? <>
       <div className="swipe-stage">
         <article className={`swipe-card${dragging ? ' swipe-card--dragging' : ''}${leaving ? ' swipe-card--leaving' : ''}${settling ? ' swipe-card--settling' : ''}`} tabIndex="0" aria-describedby="swipe-instructions"

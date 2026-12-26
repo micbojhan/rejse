@@ -79,7 +79,7 @@ test('antal og taske bevares i sikkerhedskopien, og ugyldige værdier afvises', 
   const list = { ...defaultState(), selected: ['Pas'], quantities: { Pas: 2 }, bags: { Pas: 'hand-luggage' } };
   const backup = JSON.parse(createBackup(list, storage()));
   assert.deepEqual(readBackup(JSON.stringify(backup)).packingList, list);
-  for (const bag of ['small-suitcase', 'suitcase', 'both-suitcases']) {
+  for (const bag of ['small-suitcase', 'suitcase', 'backpack', 'computer-bag', 'on-body', 'hand-luggage', 'both-suitcases', 'shoulder-bag']) {
     const withBag = { ...list, bags: { Pas: bag } };
     assert.deepEqual(readBackup(createBackup(withBag, storage())).packingList, withBag);
   }
@@ -88,6 +88,35 @@ test('antal og taske bevares i sikkerhedskopien, og ugyldige værdier afvises', 
     { quantities: { Ukendt: 2 } }, { bags: { Pas: 'ukendt' } }, { bags: [] }
   ]) {
     assert.throws(() => readBackup(JSON.stringify({ ...backup, packingList: { ...list, ...change } })), /ukendte/);
+  }
+});
+
+test('pakket antal bevares i sikkerhedskopien, migreres fra ældre data og valideres', () => {
+  const list = {
+    ...defaultState(), selected: ['Pas'], checked: [], quantities: { Pas: 3 },
+    packedQuantities: { Pas: 2 }
+  };
+  const backup = JSON.parse(createBackup(list, storage()));
+  assert.deepEqual(readBackup(JSON.stringify(backup)).packingList, list);
+
+  const legacy = { ...backup, packingList: { ...list, checked: ['Pas'], packedQuantities: undefined } };
+  delete legacy.packingList.packedQuantities;
+  const migrated = readBackup(JSON.stringify(legacy)).packingList;
+  assert.deepEqual(migrated.packedQuantities, {});
+  assert.deepEqual(migrated.checked, ['Pas']);
+
+  const severalChecked = {
+    ...defaultState(), selected: ['Pas', 'Balsam'], checked: ['Balsam'],
+    quantities: { Pas: 3, Balsam: 2 }, packedQuantities: { Pas: 1 }
+  };
+  assert.deepEqual(readBackup(createBackup(severalChecked, storage())).packingList, severalChecked);
+
+  for (const packedQuantities of [
+    { Pas: -1 }, { Pas: 1000 }, { Pas: 1.5 }, { Pas: 4 }, { Ukendt: 1 }, []
+  ]) {
+    assert.throws(() => readBackup(JSON.stringify({
+      ...backup, packingList: { ...list, packedQuantities }
+    })), /ukendte/);
   }
 });
 

@@ -2,6 +2,8 @@ import { CLOTHES_STORAGE_KEY, createClothesPlan, isClothesPlan } from './clothes
 import { readBackup } from './backup.js';
 import { defaultImportantItems } from './data.js';
 import { defaultState, restoreState, setItemQuantity, setItemSelected, STORAGE_KEY } from './logic.js';
+import { swipeHistoryId } from './swipe.js';
+import { isPreDepartureChecklist } from './preDepartureChecklist.js';
 
 export const TRIPS_STORAGE_KEY = 'pak-og-afsted-trips-v1';
 
@@ -13,8 +15,11 @@ function readClothesPlan(value) {
 function readSwipeHistory(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)
     || ['all', 'personal'].some(mode => !Array.isArray(value[mode])
-      || value[mode].some(id => typeof id !== 'string' || !id)
-      || new Set(value[mode]).size !== value[mode].length)) {
+      || value[mode].some(entry => typeof entry === 'string' ? !entry
+        : !entry || typeof entry !== 'object' || Array.isArray(entry)
+          || typeof entry.id !== 'string' || !entry.id || !['skip', 'yes', 'super'].includes(entry.action)
+          || Object.keys(entry).some(key => !['id', 'action'].includes(key)))
+      || new Set(value[mode].map(swipeHistoryId)).size !== value[mode].length)) {
     throw new Error('Rejsens swipe-historik er ugyldig.');
   }
   return { all: value.all, personal: value.personal };
@@ -38,9 +43,13 @@ export function readTripStore(value) {
       format: 'pak-og-afsted', version: 1,
       packingList: trip.packingList, clothesCalculator: trip.clothesCalculator
     }));
+    if (trip.preDeparture !== undefined && !isPreDepartureChecklist(trip.preDeparture)) {
+      throw new Error('Rejsens tjekliste før afrejse er ugyldig.');
+    }
     return {
       id: trip.id, name: trip.name, ...backup,
-      ...(trip.swipeHistory === undefined ? {} : { swipeHistory: readSwipeHistory(trip.swipeHistory) })
+      ...(trip.swipeHistory === undefined ? {} : { swipeHistory: readSwipeHistory(trip.swipeHistory) }),
+      ...(trip.preDeparture === undefined ? {} : { preDeparture: trip.preDeparture })
     };
   });
   if (!ids.has(value.activeId)) throw new Error('Den valgte rejse findes ikke.');
@@ -60,7 +69,7 @@ function initializePersonalTrip(store) {
     return { ...store, personalTripInitialized: true };
   }
   const withTrip = createTrip(store, 'Michael Egypten');
-  const packingList = {
+  const packingList = restoreState({
     ...defaultState(),
     selected: [...defaultImportantItems, 'Visakort', 'Debetkort', 'Euro'],
     superImportant: [...defaultImportantItems, 'Euro', 'Debetkort', 'Visakort'],
@@ -72,7 +81,7 @@ function initializePersonalTrip(store) {
     ],
     shopping: ['Rutebeskrivelse og offlinekort', 'Solcreme til ansigtet'],
     custom: ['sfd']
-  };
+  });
   const withPersonalData = updateActiveTrip(withTrip, { packingList, clothesCalculator: createClothesPlan() });
   return { ...withPersonalData, activeId: store.activeId, personalTripInitialized: true };
 }

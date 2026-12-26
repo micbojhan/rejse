@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { additionalCategoryItems, additionalSubItems, categories, csvPreset, defaultImportantItems, handwrittenPreset, importantItems, itemMarkers, personalPreset, personalSuperImportantPreset, subItems } from './data.js';
 import { categorySections } from './categorySections.js';
 import { csvColumnFilters } from './csvLists.js';
-import { allItems, deduplicateGroups, defaultState, getGroupItems, getGroupSections, getGroups, getShoppingItems, normalizeName, progress, restoreState, restoreWithCsvPreset, restoreWithHandwrittenPreset, restoreWithPhotoPreset, restoreWithSuperImportantMigration, searchGroups, serializeState, setItemBag, setItemQuantity, setItemSelected, setItemSuperImportant } from './logic.js';
+import { allItems, deduplicateGroups, defaultState, getGroupItems, getGroupSections, getGroups, getShoppingItems, normalizeName, progress, restoreState, restoreWithCsvPreset, restoreWithHandwrittenPreset, restoreWithPhotoPreset, restoreWithSuperImportantMigration, searchGroups, serializeState, setItemBag, setItemPackedQuantity, setItemQuantity, setItemSelected, setItemSuperImportant, synchronizeCheckedQuantity } from './logic.js';
 import { cycleTopicFilter, exclusionFilters, focusFilters, getExcludedItems, getFilterCounts, getItemsForRelevance, getRelevantItems, isItemRelevant, personFilters, topicFilters, travelFilters } from './travelFilters.js';
 import { sourceLists } from './sourceLists.js';
 import { loadTripStore } from './trips.js';
@@ -1523,8 +1523,63 @@ test('antal og tasker gemmes for hovedpunkter, underpunkter og egne ting', () =>
   assert.deepEqual(restoreWithPhotoPreset(JSON.parse(serializeState(state))), state);
 });
 
-test('nye kuffertvalg og tidligere kuffertvalg kan gemmes og gendannes', () => {
-  for (const bag of ['small-suitcase', 'suitcase', 'both-suitcases']) {
+test('pakket antal synkroniseres med den ældre afkrydsningsliste', () => {
+  let state = setItemQuantity(defaultState(), 'Pas', 3);
+  state = setItemPackedQuantity(state, 'Pas', 1);
+  assert.deepEqual(state.packedQuantities, { Pas: 1 });
+  assert.deepEqual(state.checked, []);
+  state = setItemPackedQuantity(state, 'Pas', 99);
+  assert.deepEqual(state.packedQuantities, {});
+  assert.deepEqual(state.checked, ['Pas']);
+  state = setItemPackedQuantity(state, 'Pas', 0);
+  assert.deepEqual(state.packedQuantities, {});
+  assert.deepEqual(state.checked, []);
+
+  state = synchronizeCheckedQuantity(state, 'Pas', true);
+  assert.deepEqual(state.packedQuantities, {});
+  assert.deepEqual(state.checked, ['Pas']);
+  state = synchronizeCheckedQuantity(state, 'Pas', false);
+  assert.deepEqual(state.packedQuantities, {});
+  assert.deepEqual(state.checked, []);
+  assert.throws(() => setItemPackedQuantity(state, 'Pas', -1), RangeError);
+  assert.throws(() => setItemPackedQuantity(state, 'Pas', 1.5), RangeError);
+  assert.throws(() => synchronizeCheckedQuantity(state, 'Pas', 'true'), TypeError);
+});
+
+test('ændring af totalantal bevarer og begrænser pakket antal uden at pakke nye enheder', () => {
+  let state = setItemQuantity(defaultState(), 'Pas', 2);
+  state = synchronizeCheckedQuantity(state, 'Pas', true);
+  state = setItemQuantity(state, 'Pas', 5);
+  assert.deepEqual(state.packedQuantities, { Pas: 2 });
+  assert.deepEqual(state.checked, []);
+  state = setItemQuantity(state, 'Pas', 1);
+  assert.deepEqual(state.packedQuantities, {});
+  assert.deepEqual(state.checked, ['Pas']);
+
+  const legacy = setItemQuantity({ ...defaultState(), checked: ['Pas'] }, 'Pas', 4);
+  assert.deepEqual(legacy.packedQuantities, { Pas: 1 });
+  assert.deepEqual(legacy.checked, []);
+});
+
+test('ældre afkrydsninger migreres til fuldt pakket antal og ugyldige data renses', () => {
+  const legacy = restoreState({ checked: ['Pas', 'custom:min ting'], custom: ['Min ting'], quantities: { Pas: 3 } });
+  assert.deepEqual(legacy.packedQuantities, {});
+  assert.deepEqual(legacy.checked, ['Pas', 'custom:min ting']);
+  assert.deepEqual(restoreState(JSON.parse(serializeState(legacy))), legacy);
+
+  const restored = restoreState({
+    checked: ['Pas', 'Balsam'], quantities: { Pas: 2 },
+    packedQuantities: { Pas: 1, Balsam: 999, Ukendt: 2, Barbergrej: -1 }
+  });
+  assert.deepEqual(restored.packedQuantities, { Pas: 1 });
+  assert.deepEqual(restored.checked, ['Balsam']);
+  for (const value of [-1, 1000, 1.5, '2', true, null]) {
+    assert.deepEqual(restoreState({ packedQuantities: { Pas: value } }).packedQuantities, {});
+  }
+});
+
+test('nye taskevalg og tidligere taskevalg kan gemmes og gendannes', () => {
+  for (const bag of ['small-suitcase', 'suitcase', 'backpack', 'computer-bag', 'on-body', 'hand-luggage', 'both-suitcases', 'shoulder-bag']) {
     const state = setItemBag(defaultState(), 'Pas', bag);
     assert.equal(state.bags.Pas, bag);
     assert.deepEqual(restoreState(JSON.parse(serializeState(state))), state);
@@ -1556,7 +1611,7 @@ test('helpers afviser ugyldige værdier og IDer uden at ændre eksisterende meta
       name: 'RangeError', message: 'Antal skal være et heltal mellem 1 og 999.'
     });
   }
-  for (const invalid of ['backpack', 'Suitcase', 1, false, {}, []]) {
+  for (const invalid of ['unknown-bag', 'Suitcase', 1, false, {}, [], ['backpack']]) {
     assert.throws(() => setItemBag(state, 'Pas', invalid), {
       name: 'TypeError', message: 'Ugyldig taske.'
     });
@@ -1584,7 +1639,7 @@ test('gendannelse validerer mapform, IDer og værdier uden konvertering', () => 
   for (const quantity of [0, -2, 1000, 2.5, NaN, Infinity, '2', true, null, {}, []]) {
     assert.deepEqual(restoreState({ quantities: { Pas: quantity } }).quantities, {});
   }
-  for (const bag of ['backpack', '', null, undefined, true, 2, {}, []]) {
+  for (const bag of ['unknown-bag', '', null, undefined, true, 2, {}, [], ['backpack']]) {
     assert.deepEqual(restoreState({ bags: { Pas: bag } }).bags, {});
   }
   const state = restoreState({
@@ -1622,17 +1677,19 @@ test('antal og tasker migrerer egne og omdøbte IDer med kanoniske værdier som 
   assert.deepEqual(saved, original);
 });
 
-test('antal og tasker er uafhængige af valg, pakning, indkøb og fremgang', () => {
+test('antal ændrer ikke markeringer, tasker eller indkøb og holder pakket fremgang præcis', () => {
   const state = {
     ...defaultState(), selected: ['Pas'], superImportant: ['Pas'],
     checked: ['Pas'], shopping: ['Pas']
   };
   const original = structuredClone(state);
   const updated = setItemBag(setItemQuantity(state, 'Pas', 999), 'Pas', 'suitcase');
-  for (const field of ['selected', 'superImportant', 'checked', 'shopping', 'custom']) {
+  for (const field of ['selected', 'superImportant', 'shopping', 'custom']) {
     assert.equal(updated[field], state[field]);
   }
-  assert.deepEqual(progress(updated), progress(state));
+  assert.deepEqual(updated.packedQuantities, { Pas: 1 });
+  assert.deepEqual(updated.checked, []);
+  assert.deepEqual(progress(updated), { completed: 0, total: 1, percent: 0 });
   assert.deepEqual(getShoppingItems(updated), getShoppingItems(state));
   assert.deepEqual(getGroups(updated), getGroups(state));
   const deselected = setItemSelected(updated, 'Pas', false);

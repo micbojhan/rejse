@@ -20,18 +20,25 @@ function matchesBackupList(list, restored) {
   }
   const custom = list.custom.filter(name => !aliases.has(`custom:${normalizeName(name)}`));
   if (JSON.stringify(custom) !== JSON.stringify(restored.custom)) return false;
-  for (const field of ['quantities', 'bags']) {
+  for (const field of ['quantities', 'packedQuantities', 'bags']) {
     const values = list[field];
     if (values === undefined) continue;
     if (!values || typeof values !== 'object' || Array.isArray(values)) return false;
     const seen = new Set();
     for (const [id, value] of Object.entries(values)) {
       if (field === 'quantities' && (!Number.isInteger(value) || value < 1 || value > 999)) return false;
+      if (field === 'packedQuantities' && (!Number.isInteger(value) || value < 0 || value > 999)) return false;
       if (field === 'bags' && !isBag(value)) return false;
-      const probe = restoreState({ ...list, quantities: {}, bags: {}, [field]: { [id]: field === 'quantities' ? 2 : value } });
-      const canonical = Object.keys(probe[field])[0];
+      const probe = field === 'packedQuantities'
+        ? restoreState({ ...list, checked: [], quantities: { [id]: 2 }, packedQuantities: {}, bags: {} })
+        : restoreState({
+          ...list, quantities: {}, packedQuantities: {}, bags: {},
+          [field]: { [id]: field === 'quantities' ? 2 : value }
+        });
+      const canonical = Object.keys(probe[field === 'packedQuantities' ? 'quantities' : field])[0];
       if (!canonical || seen.has(canonical)) return false;
       seen.add(canonical);
+      if (field === 'packedQuantities' && value > (restored.quantities[canonical] || 1)) return false;
     }
   }
   return true;

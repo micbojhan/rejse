@@ -1,12 +1,18 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import ClothesCalculator from './ClothesCalculator.jsx';
+import BagView from './BagView.jsx';
+import PreDepartureChecklist from './PreDepartureChecklist.jsx';
 import SwipeDeck from './SwipeDeck.jsx';
 import { backupFilename } from './backup.js';
+import { bagLabels, currentBagLabels, legacyBagLabels } from './bags.js';
+import { copyActiveTrip } from './copyTrip.js';
 import { importantItems, itemMarkers } from './data.js';
-import { allItems, deduplicateGroups, defaultState, getGroupItems, getGroupSections, getGroups, getShoppingItems, normalizeName, progress, searchGroups, setItemBag, setItemQuantity, setItemSelected, setItemSuperImportant } from './logic.js';
+import { allItems, deduplicateGroups, defaultState, getGroupItems, getGroupSections, getGroups, getShoppingItems, normalizeName, progress, searchGroups, setItemBag, setItemPackedQuantity, setItemQuantity, setItemSelected, setItemSuperImportant, synchronizeCheckedQuantity } from './logic.js';
+import { createPreDepartureChecklist } from './preDepartureChecklist.js';
+import { useBackupReminder } from './useBackupReminder.js';
 import { cycleTopicFilter, focusFilters, getExcludedItems, getFilterCounts, getItemsForRelevance, getRelevantItems, isItemRelevant, personFilters, topicFilters, travelFilters } from './travelFilters.js';
 import { applyClothesTotalsToList, createTrip, createTripsBackup, loadTripStore, readTripsBackup, readTripStore, saveTripStore, TRIPS_STORAGE_KEY, updateActiveTrip } from './trips.js';
-import { applySwipeChoice, swipeItemState, undoSwipeChoice } from './swipe.js';
+import { applySwipeChoice, reviseSwipeChoice, swipeHistoryAction, swipeHistoryId, swipeItemState, undoSwipeChoice, undoSwipeRevision } from './swipe.js';
 
 const storageErrorMessage = 'Listen kunne ikke gemmes i browseren. Kontrollér browserens lagerindstillinger, så dine valg ikke går tabt.';
 const sortCheckedStorageKey = 'pak-og-afsted-sort-checked-last';
@@ -30,14 +36,6 @@ const markerLabels = {
   baby: { emoji: '👶', label: 'Børn og baby' },
   man: { emoji: '🕺', label: 'Typisk til mænd' },
   woman: { emoji: '💃', label: 'Typisk til kvinder' }
-};
-
-const bagLabels = {
-  'hand-luggage': 'Håndbagage',
-  'small-suitcase': 'Lille kuffert',
-  suitcase: 'Stor kuffert',
-  'both-suitcases': 'Begge kufferter',
-  'shoulder-bag': 'Skuldertaske'
 };
 
 function OfflineStatus() {
@@ -91,11 +89,13 @@ function QuantityInput({ item, quantity, onQuantity }) {
   </>;
 }
 
-export function ItemRow({ item, group, mode, selected, superImportant, checked, shopping, quantities, bags, onSelect, onSuperImportant, onCheck, onShopping, onRemove, onQuantity, onBag, printing, relevant }) {
+export function ItemRow({ item, group, mode, selected, superImportant, checked, shopping, quantities, packedQuantities = {}, bags, onSelect, onSuperImportant, onCheck, onShopping, onRemove, onQuantity, onBag, printing, relevant }) {
   const marker = markerLabels[itemMarkers[item.id] || (group.id === 'family' ? 'baby' : '')];
   const choosing = mode === 'all';
   const isSuperImportant = superImportant.includes(item.id);
   const importantId = useId();
+  const quantity = quantities[item.id] || 1;
+  const packed = packedQuantities[item.id] ?? (checked.includes(item.id) ? quantity : 0);
   if (mode === 'details' && !printing) {
     return <div className="item-details-row">
       <span className="item-details-name">{item.name}</span>
@@ -104,7 +104,8 @@ export function ItemRow({ item, group, mode, selected, superImportant, checked, 
         <label><span className="item-details-field-label">Taske</span>
           <select aria-label={`Taske: ${item.name}`} value={bags[item.id] || ''} onChange={event => onBag(item.id, event.target.value)}>
             <option value="">Ikke valgt</option>
-            {Object.entries(bagLabels).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+            {legacyBagLabels[bags[item.id]] && <option value={bags[item.id]} disabled>{legacyBagLabels[bags[item.id]]} – vælg ny taske</option>}
+            {Object.entries(currentBagLabels).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
           </select>
         </label>
       </div>
@@ -131,12 +132,12 @@ export function ItemRow({ item, group, mode, selected, superImportant, checked, 
         <button type="button" className="remove-item" aria-label={`Fjern ${item.name}`} onClick={() => onRemove(item)}>×</button>
       )}
     </div>
-    {printing && <div className="item-details-print">Antal: {quantities[item.id] || 1}{bags[item.id] ? ` · ${bagLabels[bags[item.id]]}` : ''}</div>}
+    {printing && <div className="item-details-print">Antal: {quantity}{bags[item.id] ? ` · ${bagLabels[bags[item.id]]}` : ''}{quantity > 1 ? ` · Pakket: ${packed}/${quantity}` : ''}</div>}
     </>
   );
 }
 
-export function Category({ group, mode, selected, superImportant, checked, shopping, quantities, bags, onSelect, onSuperImportant, onCheck, onShopping, onRemove, onQuantity, onBag, printing, relevant, showRelevant, showMarked }) {
+export function Category({ group, mode, selected, superImportant, checked, shopping, quantities, packedQuantities, bags, onSelect, onSuperImportant, onCheck, onShopping, onRemove, onQuantity, onBag, printing, relevant, showRelevant, showMarked }) {
   const choosing = mode === 'all';
   const items = getGroupItems(group).filter(item => !item.searchContext);
   const selectedIds = new Set(selected);
@@ -147,7 +148,7 @@ export function Category({ group, mode, selected, superImportant, checked, shopp
   const markedItems = choosing ? selectedIds : new Set(checked);
   const matchesMarked = item => showMarked === undefined || markedItems.has(item.id) === showMarked;
   const countedItems = (choosing ? items.filter(matchesSection) : items.filter(item => selectedIds.has(item.id))).filter(matchesMarked);
-  const rowProps = { group, mode, selected, superImportant, checked, shopping, quantities, bags, onSelect, onSuperImportant, onCheck, onShopping, onRemove, onQuantity, onBag, printing, relevant };
+  const rowProps = { group, mode, selected, superImportant, checked, shopping, quantities, packedQuantities, bags, onSelect, onSuperImportant, onCheck, onShopping, onRemove, onQuantity, onBag, printing, relevant };
   const sections = getGroupSections(group, visibleItems).map(section => ({
     ...section,
     entries: section.items.flatMap(item => {
@@ -190,6 +191,7 @@ export function Category({ group, mode, selected, superImportant, checked, shopp
 
 export default function App() {
   const [initial] = useState(loadState);
+  const backupReminder = useBackupReminder();
   const [store, setStore] = useState(initial.store);
   const trip = store?.trips.find(entry => entry.id === store.activeId);
   const list = trip?.packingList || defaultState();
@@ -282,6 +284,23 @@ export default function App() {
     }
   }
 
+  function duplicateTrip() {
+    const name = window.prompt('Navn til den nye rejse:', `${trip.name} (kopi)`);
+    if (name === null) return;
+    try {
+      const next = copyActiveTrip(store, name);
+      if (!updateStore(next)) return;
+      setTripMessage('Rejsen er kopieret. Pakning og swipe-historik starter forfra.');
+      setMode(next.trips.find(entry => entry.id === next.activeId).packingList.selected.length ? 'personal' : 'all');
+      setSwipeMode(false);
+      setSearch('');
+      setActiveFilters([]);
+      setExcludedFilters([]);
+    } catch (error) {
+      setTripMessage(error.message);
+    }
+  }
+
   function switchTrip(id) {
     const next = store.trips.find(entry => entry.id === id);
     if (!next || !updateStore({ ...store, activeId: id })) return;
@@ -305,7 +324,7 @@ export default function App() {
 
   function deleteTrip() {
     if (store.trips.length === 1) return;
-    if (!window.confirm(`Vil du slette rejsen "${trip.name}" med dens pakkeliste og tøjberegner?`)) return;
+    if (!window.confirm(`Vil du slette rejsen "${trip.name}" med dens pakkeliste, tjekliste og tøjberegner?`)) return;
     const trips = store.trips.filter(entry => entry.id !== trip.id);
     if (!updateStore({ ...store, activeId: trips[0].id, trips })) return;
     setMode(trips[0].packingList.selected.length ? 'personal' : 'all');
@@ -343,10 +362,7 @@ export default function App() {
   }
 
   function checkItem(id, checked) {
-    updateList({
-      ...list,
-      checked: checked ? [...list.checked, id] : list.checked.filter(value => value !== id)
-    });
+    updateList(synchronizeCheckedQuantity(list, id, checked));
   }
 
   function setShopping(id, needed) {
@@ -357,8 +373,8 @@ export default function App() {
   }
 
   function clearPacked() {
-    if (!window.confirm('Vil du rydde alle pakkemarkeringer, også for ting der ikke er valgt lige nu? Dine valg og skaffelisten bevares.')) return;
-    updateList({ ...list, checked: [] });
+    if (!window.confirm('Vil du rydde alle pakkemarkeringer og pakkede antal, også for ting der ikke er valgt lige nu? Dine valg og skaffelisten bevares.')) return;
+    updateList({ ...list, checked: [], packedQuantities: {} });
   }
 
   function clearShopping() {
@@ -391,12 +407,15 @@ export default function App() {
 
   function removeCustomItem(item) {
     const quantities = { ...list.quantities };
+    const packedQuantities = { ...list.packedQuantities };
     const bags = { ...list.bags };
     delete quantities[item.id];
+    delete packedQuantities[item.id];
     delete bags[item.id];
     const packingList = {
       ...list,
       quantities,
+      packedQuantities,
       bags,
       custom: list.custom.filter(name => normalizeName(name) !== normalizeName(item.name)),
       selected: list.selected.filter(id => id !== item.id),
@@ -408,8 +427,8 @@ export default function App() {
     const changes = history ? {
       packingList,
       swipeHistory: {
-        all: history.all.filter(id => id !== item.id),
-        personal: history.personal.filter(id => id !== item.id)
+        all: history.all.filter(entry => swipeHistoryId(entry) !== item.id),
+        personal: history.personal.filter(entry => swipeHistoryId(entry) !== item.id)
       }
     } : { packingList };
     if (!updateStore(updateActiveTrip(store, changes))) return;
@@ -437,7 +456,9 @@ export default function App() {
       link.download = backupFilename(new Date());
       link.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setBackupMessage('Sikkerhedskopien er klar til download.');
+      setBackupMessage(backupReminder.recordExport()
+        ? 'Sikkerhedskopien er klar til download.'
+        : 'Sikkerhedskopien er klar til download, men påmindelsen kunne ikke gemmes.');
     } catch (error) {
       console.error('Kunne ikke eksportere sikkerhedskopien:', error);
       setBackupMessage(`Eksport mislykkedes: ${error.message}`);
@@ -506,11 +527,13 @@ export default function App() {
   );
   const categoryProps = {
     selected: list.selected, superImportant: list.superImportant, checked: list.checked, shopping: list.shopping,
-    quantities: list.quantities, bags: list.bags, onSelect: selectItem, onSuperImportant: markSuperImportant,
+    quantities: list.quantities, packedQuantities: list.packedQuantities, bags: list.bags, onSelect: selectItem, onSuperImportant: markSuperImportant,
     onCheck: checkItem, onShopping: setShopping, onRemove: removeCustomItem,
     onQuantity: (id, value) => updateList(setItemQuantity(list, id, value)),
+    onPackedCount: (id, value) => updateList(setItemPackedQuantity(list, id, value)),
     onBag: (id, value) => updateList(setItemBag(list, id, value))
   };
+  const packedCount = id => list.packedQuantities?.[id] ?? (list.checked.includes(id) ? (list.quantities[id] || 1) : 0);
 
   function chooseSwipeItem(id, action) {
     if (!groups.some(group => getGroupItems(group).some(item => item.id === id))
@@ -519,31 +542,49 @@ export default function App() {
       return null;
     }
     const history = trip.swipeHistory || { all: [], personal: [] };
-    if (history[mode].includes(id)) {
+    if (history[mode].some(entry => swipeHistoryId(entry) === id)) {
       setStorageError('Punktet er allerede swipet. Åbn swipe-visningen igen for at opdatere listen.');
       return null;
     }
     const before = swipeItemState(list, id);
     const next = applySwipeChoice(list, mode, id, action);
-    const swipeHistory = { ...history, [mode]: [...history[mode], id] };
+    const swipeHistory = { ...history, [mode]: [...history[mode], { id, action }] };
     if (!updateStore(updateActiveTrip(store, { packingList: next, swipeHistory }))) return null;
     return { before, after: swipeItemState(next, id) };
   }
 
-  function undoSwipeItem({ id, action, before, after }) {
+  function reviseSwipeItem(id, action) {
+    const history = trip.swipeHistory || { all: [], personal: [] };
+    const previous = history[mode].find(entry => swipeHistoryId(entry) === id);
+    if (!previous || !groups.some(group => getGroupItems(group).some(item => item.id === id))) {
+      setStorageError('Punktet eller swipe-historikken er ændret. Åbn swipe-visningen igen.');
+      return null;
+    }
+    if (swipeHistoryAction(previous) === action) return null;
+    const before = swipeItemState(list, id);
+    const next = reviseSwipeChoice(list, mode, id, action);
+    const swipeHistory = { ...history, [mode]: history[mode].map(entry => swipeHistoryId(entry) === id ? { id, action } : entry) };
+    if (!updateStore(updateActiveTrip(store, { packingList: next, swipeHistory }))) return null;
+    return { before, after: swipeItemState(next, id), previous };
+  }
+
+  function undoSwipeItem({ id, action, before, after, previous, revision }) {
     if (!groups.some(group => getGroupItems(group).some(item => item.id === id))
-      || (mode === 'personal' && !list.selected.includes(id))) {
+      || (!revision && mode === 'personal' && !list.selected.includes(id))) {
       setStorageError('Punktet er ændret eller fjernet og kan ikke fortrydes her.');
       return false;
     }
     const history = trip.swipeHistory || { all: [], personal: [] };
-    if (!history[mode].includes(id)) {
+    const entry = history[mode].find(item => swipeHistoryId(item) === id);
+    if (!entry || swipeHistoryAction(entry) !== action) {
       setStorageError('Swipe-historikken er ændret, og punktet kan ikke fortrydes her.');
       return false;
     }
     try {
-      const next = undoSwipeChoice(list, mode, id, action, before, after);
-      const swipeHistory = { ...history, [mode]: history[mode].filter(itemId => itemId !== id) };
+      const next = revision ? undoSwipeRevision(list, id, before, after) : undoSwipeChoice(list, mode, id, action, before, after);
+      const swipeHistory = { ...history, [mode]: revision
+        ? history[mode].map(item => swipeHistoryId(item) === id ? previous : item)
+        : history[mode].filter(item => swipeHistoryId(item) !== id) };
       return updateStore(updateActiveTrip(store, { packingList: next, swipeHistory }));
     } catch (error) {
       setStorageError(error.message);
@@ -585,6 +626,7 @@ export default function App() {
           <nav className="page-nav" aria-label="Sider">
             <button type="button" aria-current={page === 'packing' ? 'page' : undefined} onClick={() => setPage('packing')}>Pakkeliste</button>
             <button type="button" aria-current={page === 'clothes' ? 'page' : undefined} onClick={() => setPage('clothes')}>Tøjberegner</button>
+            <button type="button" aria-current={page === 'departure' ? 'page' : undefined} onClick={() => setPage('departure')}>Før afrejse</button>
           </nav>
         </div>
       </header>
@@ -599,6 +641,7 @@ export default function App() {
               </select>
             </label>
             <button type="button" className="backup-button" onClick={renameTrip}>Omdøb</button>
+            <button type="button" className="backup-button" onClick={duplicateTrip}>Kopiér rejse</button>
             <button type="button" className="reset-button" disabled={store.trips.length === 1} onClick={deleteTrip}>Slet rejse</button>
           </div>
           <form className="trip-create" onSubmit={addTrip}>
@@ -628,17 +671,22 @@ export default function App() {
                 </div>
               </div>
               <p className="muted">JSON-sikkerhedskopien indeholder alle rejser, også antal og tasker.</p>
+              {backupReminder.due && <p className="backup-message" role="status">💾 Husk en sikkerhedskopi: Det er mindst 30 dage siden, du sidst eksporterede eller begyndte at bruge påmindelsen. Gem JSON-filen et sikkert sted.</p>}
+              {backupReminder.error && <p className="storage-message" role="alert">Påmindelsen om sikkerhedskopi kunne ikke gemmes eller læses. Du kan stadig eksportere dine rejser.</p>}
               {backupMessage && <p className="backup-message" role="status">{backupMessage}</p>}
               <div className="list-switcher" aria-label="Vælg liste">
                 <button type="button" aria-pressed={mode === 'all'} onClick={() => setMode('all')}>Bruttoliste <span>{allItems.length + list.custom.length}</span></button>
                 <button type="button" aria-pressed={mode === 'personal'} onClick={() => setMode('personal')}>Vigtigt for mig <span>{list.selected.length}</span></button>
                 <button type="button" aria-pressed={mode === 'details'} onClick={() => setMode('details')}>Antal &amp; tasker <span>{list.selected.length}</span></button>
+                <button type="button" aria-pressed={mode === 'bags'} onClick={() => setMode('bags')}>Pak efter taske <span>{list.selected.length}</span></button>
               </div>
-              {mode !== 'details' && <button type="button" className="swipe-toggle" aria-pressed={swipeMode} onClick={() => setSwipeMode(value => !value)}>
+              {(mode === 'all' || mode === 'personal') && <button type="button" className="swipe-toggle" aria-pressed={swipeMode} onClick={() => setSwipeMode(value => !value)}>
                 {swipeMode ? '☰ Tilbage til listen' : '🃏 Prøv swipe-visning'}
               </button>}
-              {swipeMode && mode !== 'details'
-                ? <SwipeDeck key={`${trip.id}-${mode}-${swipeCycle}`} groups={filteredGroups} list={list} mode={mode} swiped={trip.swipeHistory?.[mode] || []} relevant={mode === 'all' ? relevant : null} hasSearch={hasSearch} error={storageError ? (typeof storageError === 'string' ? storageError : storageErrorMessage) : ''} onChoice={chooseSwipeItem} onUndo={undoSwipeItem} onReset={resetSwipeHistory} />
+              {mode === 'bags'
+                ? <BagView list={list} packedCount={packedCount} onPackedCount={categoryProps.onPackedCount} />
+                : swipeMode && mode !== 'details'
+                ? <SwipeDeck key={`${trip.id}-${mode}-${swipeCycle}`} groups={filteredGroups} overviewGroups={groups} list={list} mode={mode} swiped={trip.swipeHistory?.[mode] || []} relevant={mode === 'all' ? relevant : null} hasSearch={hasSearch} error={storageError ? (typeof storageError === 'string' ? storageError : storageErrorMessage) : ''} onChoice={chooseSwipeItem} onRevise={reviseSwipeItem} onUndo={undoSwipeItem} onReset={resetSwipeHistory} />
                 : <>
               <p className="list-mode-description">
                 {mode === 'all'
@@ -690,7 +738,7 @@ export default function App() {
                 <div id="progress-percent" className="progress-percent">{result.percent}%</div>
               </div>}
               {mode === 'personal' && <div className="personal-actions">
-                <button type="button" className="reset-button" disabled={!list.checked.length} onClick={clearPacked}>Ryd pakkemarkeringer</button>
+                <button type="button" className="reset-button" disabled={!list.checked.length && !Object.keys(list.packedQuantities || {}).length} onClick={clearPacked}>Ryd pakkemarkeringer</button>
                 <button type="button" className="reset-button" disabled={!list.selected.length} onClick={clearSelected}>Fjern alle fra Vigtigt for mig</button>
               </div>}
               {mode === 'personal' && <section className="shopping-section" aria-labelledby="shopping-heading">
@@ -754,7 +802,9 @@ export default function App() {
             </div>
           </div>
         </section>
-        </> : <ClothesCalculator plan={trip.clothesCalculator} onChange={next => updateStore(updateActiveTrip(store, { clothesCalculator: next }))} onApplyToPacking={applyClothesTotals} />}
+        </> : page === 'clothes'
+          ? <ClothesCalculator plan={trip.clothesCalculator} onChange={next => updateStore(updateActiveTrip(store, { clothesCalculator: next }))} onApplyToPacking={applyClothesTotals} />
+          : <PreDepartureChecklist key={trip.id} tasks={trip.preDeparture || createPreDepartureChecklist()} onSave={tasks => updateStore(updateActiveTrip(store, { preDeparture: tasks }))} />}
         <section className="closing wrap"><span>✳</span><p>Det eneste, du skal huske nu, er at glæde dig.</p><a href="#top">Til toppen ↑</a></section>
       </main>
       <footer><div className="wrap footer-inner"><span className="brand footer-brand">✳ &nbsp;pak &amp; afsted<span className="brand-dot">.</span></span><span>Lavet til store og små eventyr.</span><span>Din liste gemmes i din browser.</span></div></footer>

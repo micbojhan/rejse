@@ -1,5 +1,8 @@
 import { additionalCategoryItems, additionalSubItems, categories, csvPreset, handwrittenPreset, subItems } from './data.js';
 import { categorySections } from './categorySections.js';
+import { isBag } from './bags.js';
+
+export { isBag };
 
 export const STORAGE_KEY = 'pak-og-afsted-v1';
 
@@ -11,11 +14,11 @@ const renamedItems = new Map([
 ]);
 
 export function defaultState() {
-  return { selected: [], superImportant: [], checked: [], shopping: [], custom: [], quantities: {}, bags: {} };
+  return { selected: [], superImportant: [], checked: [], shopping: [], custom: [], quantities: {}, packedQuantities: {}, bags: {} };
 }
 
 const isQuantity = value => Number.isInteger(value) && value >= 1 && value <= 999;
-export const isBag = value => ['hand-luggage', 'suitcase', 'small-suitcase', 'both-suitcases', 'shoulder-bag'].includes(value);
+const isPackedQuantity = value => Number.isInteger(value) && value >= 0 && value <= 999;
 
 function isKnownItem(state, id) {
   return typeof id === 'string' && (allItems.some(item => item.id === id)
@@ -27,9 +30,41 @@ export function setItemQuantity(state, id, quantity) {
   if (!isKnownItem(state, id)) throw new TypeError('Ukendt pakkepunkt.');
   if (!isQuantity(quantity)) throw new RangeError('Antal skal være et heltal mellem 1 og 999.');
   const quantities = { ...state.quantities };
+  const previousTotal = state.quantities?.[id] || 1;
   if (quantity === 1) delete quantities[id];
   else quantities[id] = quantity;
-  return { ...state, quantities };
+  const packedQuantities = { ...(state.packedQuantities || {}) };
+  const previousPacked = Object.prototype.hasOwnProperty.call(packedQuantities, id)
+    ? packedQuantities[id]
+    : state.checked?.includes(id) ? previousTotal : 0;
+  const packed = Math.min(previousPacked || 0, quantity);
+  if (packed === quantity) delete packedQuantities[id];
+  else if (packed) packedQuantities[id] = packed;
+  else delete packedQuantities[id];
+  const checked = packed === quantity
+    ? [...new Set([...(state.checked || []), id])]
+    : (state.checked || []).filter(value => value !== id);
+  return { ...state, quantities, packedQuantities, checked };
+}
+
+export function setItemPackedQuantity(state, id, packedQuantity) {
+  if (!isKnownItem(state, id)) throw new TypeError('Ukendt pakkepunkt.');
+  if (!isPackedQuantity(packedQuantity)) throw new RangeError('Pakket antal skal være et heltal mellem 0 og 999.');
+  const total = state.quantities?.[id] || 1;
+  const packed = Math.min(packedQuantity, total);
+  const packedQuantities = { ...(state.packedQuantities || {}) };
+  if (packed === total) delete packedQuantities[id];
+  else if (packed) packedQuantities[id] = packed;
+  else delete packedQuantities[id];
+  const checked = packed === total
+    ? [...new Set([...(state.checked || []), id])]
+    : (state.checked || []).filter(value => value !== id);
+  return { ...state, packedQuantities, checked };
+}
+
+export function synchronizeCheckedQuantity(state, id, checked) {
+  if (typeof checked !== 'boolean') throw new TypeError('Pakkemarkeringen skal være sand eller falsk.');
+  return setItemPackedQuantity(state, id, checked ? (state.quantities?.[id] || 1) : 0);
 }
 
 export function setItemBag(state, id, bag) {
@@ -182,11 +217,6 @@ export function restoreState(value) {
   );
   const checked = savedItems(value.checked);
   const shopping = savedItems(value.shopping);
-  const selected = Array.isArray(value.selected)
-    ? savedItems(value.selected)
-    : [...new Set([...checked, ...shopping, ...previousCustomIds])];
-  const selectedIds = new Set(selected);
-  const superImportant = savedItems(value.superImportant).filter(id => selectedIds.has(id));
   const savedMap = (input, isValid, isDefault = () => false) => {
     if (!input || typeof input !== 'object' || Array.isArray(input)) return {};
     const entries = Object.entries(input).filter(([id, entry]) =>
@@ -197,13 +227,38 @@ export function restoreState(value) {
     for (const [id, entry] of entries.filter(([id]) => !aliases.has(id))) migrated.set(id, entry);
     return Object.fromEntries([...migrated].filter(([, entry]) => !isDefault(entry)));
   };
+  const quantities = savedMap(value.quantities, isQuantity, quantity => quantity === 1);
+  const packedOverrides = savedMap(value.packedQuantities, isPackedQuantity);
+  const packedQuantities = {};
+  const synchronizedChecked = new Set(checked);
+  for (const id of new Set([...checked, ...Object.keys(packedOverrides)])) {
+    const packed = Math.min(
+      Object.prototype.hasOwnProperty.call(packedOverrides, id)
+        ? packedOverrides[id]
+        : (quantities[id] || 1),
+      quantities[id] || 1
+    );
+    if (packed === (quantities[id] || 1)) {
+      synchronizedChecked.add(id);
+    } else {
+      synchronizedChecked.delete(id);
+      if (packed) packedQuantities[id] = packed;
+    }
+  }
+  const checkedItems = [...synchronizedChecked];
+  const selected = Array.isArray(value.selected)
+    ? savedItems(value.selected)
+    : [...new Set([...checkedItems, ...shopping, ...previousCustomIds])];
+  const selectedIds = new Set(selected);
+  const superImportant = savedItems(value.superImportant).filter(id => selectedIds.has(id));
   return {
     selected,
     superImportant,
-    checked,
+    checked: checkedItems,
     shopping,
     custom,
-    quantities: savedMap(value.quantities, isQuantity, quantity => quantity === 1),
+    quantities,
+    packedQuantities,
     bags: savedMap(value.bags, isBag)
   };
 }

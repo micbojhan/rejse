@@ -46,18 +46,42 @@ test('antal og taske vises kun i den særlige visning og på print', async t => 
   assert.match(details, /class="item-details-name">Pas</);
   assert.match(details, /aria-label="Antal: Pas"[^>]*value="3"/);
   assert.match(details, /aria-label="Taske: Pas"/);
-  assert.match(details, /value="suitcase" selected="">Stor kuffert/);
-  assert.match(details, /value="small-suitcase">Lille kuffert/);
-  assert.match(details, /value="both-suitcases">Begge kufferter/);
+  assert.match(details, /value="suitcase" selected="">Check-in stor kuffert/);
+  assert.match(details, /value="small-suitcase">Kabine lille kuffert/);
+  assert.match(details, /value="backpack">Rygsæk/);
+  assert.match(details, /value="computer-bag">Computertaske/);
+  assert.match(details, /value="on-body">På kroppen \(lomme\)/);
+  assert.doesNotMatch(details, /value="(?:hand-luggage|both-suitcases|shoulder-bag)"/);
   assert.doesNotMatch(details, /aria-label="Skal skaffes: Pas"/);
 
   const printed = render({ mode: 'personal', printing: true });
-  assert.match(printed, /Antal: 3 · Stor kuffert/);
+  assert.match(printed, /Antal: 3 · Check-in stor kuffert/);
   assert.doesNotMatch(printed, /aria-label="(?:Antal|Taske): Pas"/);
-  for (const [bag, label] of [['small-suitcase', 'Lille kuffert'], ['both-suitcases', 'Begge kufferter']]) {
+  for (const [bag, label] of [['small-suitcase', 'Kabine lille kuffert'], ['backpack', 'Rygsæk'], ['computer-bag', 'Computertaske']]) {
     assert.match(render({ mode: 'details', bags: { Pas: bag } }), new RegExp(`value="${bag}" selected="">${label}`));
     assert.ok(render({ mode: 'personal', printing: true, bags: { Pas: bag } }).includes(`Antal: 3 · ${label}`));
   }
+  for (const [bag, label] of [['hand-luggage', 'Håndbagage'], ['both-suitcases', 'Begge kufferter'], ['shoulder-bag', 'Skuldertaske']]) {
+    const legacy = render({ mode: 'details', bags: { Pas: bag } });
+    assert.match(legacy, new RegExp(`value="${bag}" disabled="" selected="">Tidligere: ${label} – vælg ny taske`));
+    assert.ok(render({ mode: 'personal', printing: true, bags: { Pas: bag } }).includes(`Antal: 3 · Tidligere: ${label}`));
+  }
+});
+
+test('delvist pakkede antal vises kun i taskevisningen og på print', async t => {
+  const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
+  t.after(() => server.close());
+  const { ItemRow } = await server.ssrLoadModule('/App.jsx');
+  const props = {
+    item: { id: 'Strømper', name: 'Strømper' }, group: { id: 'clothes' }, mode: 'personal',
+    selected: ['Strømper'], superImportant: [], checked: [], shopping: [],
+    quantities: { Strømper: 5 }, packedQuantities: { Strømper: 3 }, bags: {}
+  };
+  const html = renderToStaticMarkup(React.createElement(ItemRow, props));
+  assert.doesNotMatch(html, /3 af 5 pakket|Pak én færre|Pak én mere/);
+  const printed = renderToStaticMarkup(React.createElement(ItemRow, { ...props, printing: true }));
+  assert.match(printed, /Pakket: 3\/5/);
+  assert.doesNotMatch(printed, /Pak én mere/);
 });
 
 test('afkrydsede hoved- og underpunkter vises særskilt uden at miste deres sammenhæng', async t => {
