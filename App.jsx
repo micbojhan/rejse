@@ -1,10 +1,12 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import ClothesCalculator from './ClothesCalculator.jsx';
+import SwipeDeck from './SwipeDeck.jsx';
 import { backupFilename } from './backup.js';
 import { importantItems, itemMarkers } from './data.js';
 import { allItems, defaultState, getGroupItems, getGroupSections, getGroups, getShoppingItems, normalizeName, progress, searchGroups, setItemBag, setItemQuantity, setItemSelected, setItemSuperImportant } from './logic.js';
 import { cycleTopicFilter, focusFilters, getExcludedItems, getFilterCounts, getItemsForRelevance, getRelevantItems, isItemRelevant, personFilters, topicFilters, travelFilters } from './travelFilters.js';
 import { applyClothesTotalsToList, createTrip, createTripsBackup, loadTripStore, readTripsBackup, readTripStore, saveTripStore, TRIPS_STORAGE_KEY, updateActiveTrip } from './trips.js';
+import { applySwipeChoice, swipeItemState, undoSwipeChoice } from './swipe.js';
 
 const storageErrorMessage = 'Listen kunne ikke gemmes i browseren. Kontrollér browserens lagerindstillinger, så dine valg ikke går tabt.';
 const sortCheckedStorageKey = 'pak-og-afsted-sort-checked-last';
@@ -187,6 +189,7 @@ export default function App() {
   const trip = store?.trips.find(entry => entry.id === store.activeId);
   const list = trip?.packingList || defaultState();
   const [mode, setMode] = useState(list.selected.length ? 'personal' : 'all');
+  const [swipeMode, setSwipeMode] = useState(false);
   const [sortCheckedLast, setSortCheckedLast] = useState(initial.sortCheckedLast || false);
   const [sortError, setSortError] = useState(false);
   const [page, setPage] = useState('packing');
@@ -384,6 +387,7 @@ export default function App() {
   function reset() {
     if (!window.confirm('Vil du nulstille denne rejses valgte og supervigtige ting, pakkemarkeringer, antal, tasker, indkøbsliste og egne punkter?')) return;
     if (!updateList(defaultState())) return;
+    setSwipeMode(false);
     setMode('all');
     setActiveFilters([]);
     setExcludedFilters([]);
@@ -423,6 +427,7 @@ export default function App() {
         : 'Import erstatter alle dine nuværende rejser og deres data. Vil du fortsætte?';
       if (!window.confirm(message)) return;
       if (!updateStore(backup)) throw new Error('Sikkerhedskopien kunne ikke gemmes. De tidligere data er bevaret.');
+      setSwipeMode(false);
       const activeTrip = backup.trips.find(entry => entry.id === backup.activeId);
       setMode(activeTrip.packingList.selected.length ? 'personal' : 'all');
       setBackupMessage('Sikkerhedskopien er importeret.');
@@ -472,6 +477,35 @@ export default function App() {
     onQuantity: (id, value) => updateList(setItemQuantity(list, id, value)),
     onBag: (id, value) => updateList(setItemBag(list, id, value))
   };
+
+  function chooseSwipeItem(id, action) {
+    if (action === 'skip') return {};
+    if (!groups.some(group => getGroupItems(group).some(item => item.id === id))
+      || (mode === 'personal' && !list.selected.includes(id))) {
+      setStorageError('Punktet er ændret eller fjernet. Åbn swipe-visningen igen for at opdatere listen.');
+      return null;
+    }
+    const before = swipeItemState(list, id);
+    const next = applySwipeChoice(list, mode, id, action);
+    if (!updateList(next)) return null;
+    return { before, after: swipeItemState(next, id) };
+  }
+
+  function undoSwipeItem({ id, action, before, after }) {
+    if (action === 'skip') return true;
+    if (!groups.some(group => getGroupItems(group).some(item => item.id === id))
+      || (mode === 'personal' && !list.selected.includes(id))) {
+      setStorageError('Punktet er ændret eller fjernet og kan ikke fortrydes her.');
+      return false;
+    }
+    try {
+      const next = undoSwipeChoice(list, mode, id, action, before, after);
+      return updateList(next);
+    } catch (error) {
+      setStorageError(error.message);
+      return false;
+    }
+  }
 
   function filterButton(filter) {
     const counts = getFilterCounts(groups, getRelevantItems([filter.id], rootItems));
@@ -549,6 +583,12 @@ export default function App() {
                 <button type="button" aria-pressed={mode === 'personal'} onClick={() => setMode('personal')}>Vigtigt for mig <span>{list.selected.length}</span></button>
                 <button type="button" aria-pressed={mode === 'details'} onClick={() => setMode('details')}>Antal &amp; tasker <span>{list.selected.length}</span></button>
               </div>
+              {mode !== 'details' && <button type="button" className="swipe-toggle" aria-pressed={swipeMode} onClick={() => setSwipeMode(value => !value)}>
+                {swipeMode ? '☰ Tilbage til listen' : '🃏 Prøv swipe-visning'}
+              </button>}
+              {swipeMode && mode !== 'details'
+                ? <SwipeDeck key={`${trip.id}-${mode}`} groups={filteredGroups} list={list} mode={mode} relevant={mode === 'all' ? relevant : null} hasSearch={hasSearch} error={storageError ? (typeof storageError === 'string' ? storageError : storageErrorMessage) : ''} onChoice={chooseSwipeItem} onUndo={undoSwipeItem} />
+                : <>
               <p className="list-mode-description">
                 {mode === 'all'
                   ? 'Sæt kryds ved de ting, du vil have med på din personlige pakkeliste. Brug hjertet til ting, der er supervigtige for dig. Hoved- og underpunkter vælges hver for sig.'
@@ -654,6 +694,7 @@ export default function App() {
                 <form id="custom-form" className="custom-form" onSubmit={addCustomItem}><label className="sr-only" htmlFor="custom-item">Tilføj en ting</label><input ref={customInput} id="custom-item" maxLength="100" placeholder="F.eks. min yndlingsbog" required value={customName} onChange={event => setCustomName(event.target.value)} /><button type="submit">Tilføj <span aria-hidden="true">+</span></button></form>
                 <p className="form-message" id="custom-message" role="status">{customMessage}</p>
               </section>
+              </>}
             </div>
           </div>
         </section>
