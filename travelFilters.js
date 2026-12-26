@@ -1,5 +1,6 @@
 import { categories, handwrittenPreset, itemMarkers, subItems } from './data.js';
 import { csvColumnFilters } from './csvLists.js';
+import { sourceLists } from './sourceLists.js';
 
 const commonItems = [
   'Pas', 'ID-kort', 'Visum og indrejsetilladelse', 'Billetter og boardingkort',
@@ -204,6 +205,7 @@ export const focusFilters = [
   ], includeChildren: true },
   { id: 'handwritten', label: 'Fra mine billeder', items: handwrittenPreset, includeChildren: false },
   { id: 'ultimate-packing-list', label: 'Ultimate packing list', items: ultimatePackingList, includeChildren: false },
+  ...sourceLists,
   ...csvColumnFilters
 ];
 

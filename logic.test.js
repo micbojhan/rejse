@@ -5,6 +5,7 @@ import { categorySections } from './categorySections.js';
 import { csvColumnFilters } from './csvLists.js';
 import { allItems, defaultState, getGroupItems, getGroupSections, getGroups, getShoppingItems, normalizeName, progress, restoreState, restoreWithCsvPreset, restoreWithHandwrittenPreset, restoreWithPhotoPreset, restoreWithSuperImportantMigration, searchGroups, serializeState, setItemBag, setItemQuantity, setItemSelected, setItemSuperImportant } from './logic.js';
 import { exclusionFilters, focusFilters, getExcludedItems, getFilterCounts, getItemsForRelevance, getRelevantItems, isItemRelevant, personFilters, topicFilters, travelFilters } from './travelFilters.js';
+import { sourceLists } from './sourceLists.js';
 
 test('rejsefiltre kan kombineres og fremhæver kun kendte, relevante punkter', () => {
   const roots = getGroups(defaultState()).flatMap(group => group.items);
@@ -86,6 +87,68 @@ test('Ultimate packing list dækker kildens punkter uden at vælge eller udvide 
   assert.deepEqual(state, original);
   const selected = setItemSelected(state, 'Telt', true);
   assert.ok(restoreState(JSON.parse(serializeState(selected))).selected.includes('Telt'));
+});
+
+test('kildernes særlige lister kan fremhæves hver for sig og kombineres uden at ændre valg', () => {
+  const examples = [
+    ['source-spies', 'Rejsearrangørens app', 'Skihjelm'],
+    ['source-spies-hiking', 'Vandrestøvler', 'Skihjelm'],
+    ['source-spies-ski', 'Skihjelm', 'Telt'],
+    ['source-spies-hand-luggage', 'Modermælk', 'Lommekniv'],
+    ['source-woman', 'Bodyer til børn', 'Skihjelm'],
+    ['source-primo', 'Golfudstyr', 'Telt'],
+    ['source-jysk', 'Beskyttelsespose til rygsæk', 'Skihjelm'],
+    ['source-tui-sun', 'Væskeerstatning', 'Telt'],
+    ['source-foetex', 'Undgå ferieopslag på sociale medier', 'Skihjelm'],
+    ['source-eventyrsport-sun', 'Solbriller til løb', 'Skihjelm'],
+    ['source-landal', 'Bilsele til kæledyr', 'Sengetøj']
+  ];
+  const state = { ...defaultState(), selected: ['Pas'], checked: ['Pas'], shopping: ['Pas'] };
+  const original = structuredClone(state);
+  const groups = getGroups(state);
+  const roots = groups.flatMap(group => group.items);
+  const known = new Set(allItems.map(item => item.id));
+  assert.equal(sourceLists.length, examples.length);
+  assert.equal(new Set(sourceLists.map(filter => filter.id)).size, sourceLists.length);
+  for (const [id, included, unrelated] of examples) {
+    const filter = focusFilters.find(entry => entry.id === id);
+    assert.ok(filter, id);
+    assert.equal(filter.includeChildren, false);
+    assert.equal(new Set(filter.items).size, filter.items.length, id);
+    assert.deepEqual(filter.items.filter(item => !known.has(item)), [], id);
+    const relevant = getRelevantItems([id], roots);
+    for (const item of filter.items) assert.ok(relevant.has(item), `${id}: ${item}`);
+    assert.ok(relevant.has(included), id);
+    assert.ok(!relevant.has(unrelated), id);
+  }
+  const combined = getRelevantItems(['source-spies-ski', 'source-landal'], roots, ['ski']);
+  assert.ok(combined.has('Bilsele til kæledyr'));
+  assert.ok(!combined.has('Skihjelm'));
+  assert.deepEqual(state, original);
+});
+
+test('nye kildepunkter kan findes og gemmes uden at ændre eksisterende valg', () => {
+  const additions = [
+    'Ballerinasko', 'Indendørssko med lyse såler', 'Solbriller til løb',
+    'Modermælk', 'Smoothie til børn', 'Bodyer til børn', 'Cardigan til børn',
+    'Bilsele til kæledyr', 'Golfudstyr', 'Tennisudstyr', 'Rejsearrangørens app',
+    'Undgå ferieopslag på sociale medier', 'Tøj der passer til vejret'
+  ];
+  const state = { ...defaultState(), selected: ['Pas'], checked: ['Pas'] };
+  const groups = getGroups(state);
+  const results = searchGroups(groups, 'golfudstyr');
+  assert.ok(results.some(group => getGroupItems(group).some(item => item.id === 'Golfudstyr')));
+  for (const id of additions) {
+    assert.ok(allItems.some(item => item.id === id), id);
+    assert.ok(!state.selected.includes(id), id);
+  }
+  const selected = setItemSelected(state, 'Golfudstyr', true);
+  const restored = restoreState(JSON.parse(serializeState(selected)));
+  assert.deepEqual(restored.selected, ['Pas', 'Golfudstyr']);
+  assert.deepEqual(restored.checked, ['Pas']);
+  const migrated = restoreState({ ...state, custom: ['Golfudstyr'], selected: ['custom:golfudstyr'] });
+  assert.deepEqual(migrated.selected, ['Golfudstyr']);
+  assert.deepEqual(migrated.custom, []);
 });
 
 test('nye punkter fra pakkelisterne kan findes og gemmes uden at ændre eksisterende valg', () => {

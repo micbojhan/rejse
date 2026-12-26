@@ -199,7 +199,7 @@ export const subItems = {
   'Trøjer og fleece': ['Langærmet trøje', 'Varm trøje', 'Sweatshirt', 'Fleece', 'Rullekrave'],
   'Jakker': ['Jakke', 'Frakke', 'Vinterjakke', 'Dunjakke', 'Windbreaker', 'Softshelljakke', 'Skaljakke'],
   'Sko og sandaler': [
-    'Træningssko', 'Sneakers', 'Vandresko', 'Vandrestøvler', 'Vandresandaler', 'Behagelige sko', 'Pæne sko',
+    'Træningssko', 'Sneakers', 'Vandresko', 'Vandrestøvler', 'Vandresandaler', 'Behagelige sko', 'Pæne sko', 'Ballerinasko', 'Indendørssko med lyse såler',
     'Vinterstøvler', 'Sandaler', 'Klipklapper', 'Hjemmesko', 'Gummistøvler', 'Ekstra sko', 'Nye sko'
   ],
   'Hårtilbehør': ['Hårelastikker', 'Hårnåle', 'Hårklemmer', 'Hårbånd'],
@@ -209,7 +209,7 @@ export const subItems = {
     'Spændingsomformer', 'Stikdåse', 'Forlængerledning', 'Kabeletui', 'Solcelleoplader'
   ],
   'Bagagetilbehør': ['Bagagemærke', 'Hængelås til bagage', 'Bagagevægt', 'Pakkeposer', 'Skoposer', 'Vasketøjspose', 'Tøjpose til jakkesæt', 'Refleks til bagage'],
-  'Solbriller og tilbehør': ['Solbriller', 'Solbrilleetui', 'Strop til solbriller'],
+  'Solbriller og tilbehør': ['Solbriller', 'Solbriller til løb', 'Solbrilleetui', 'Strop til solbriller'],
   'Solstol og strandplads': [
     'Solstolhåndklæde', 'Håndklædeklemmer til solstol', 'Overtræk til solstol',
     'Strandtæppe', 'Strandmåtte', 'Strandparasol', 'Strandtelt', 'Strandstol'
@@ -326,12 +326,13 @@ export const subItems = {
     'Regnslag til barnevogn', 'Myggenet til barnevogn eller seng'
   ],
   'Børnenes medicin': ['Børnepanodil', 'D-dråber til baby'],
-  'Babymad': ['Modermælkserstatning', 'Vælling', 'Babygrød', 'Babymos'],
+  'Babymad': ['Modermælkserstatning', 'Modermælk', 'Vælling', 'Babygrød', 'Babymos', 'Smoothie til børn'],
+  'Ekstra børnetøj': ['Bodyer til børn', 'Cardigan til børn'],
   'Legetøj og krammedyr': ['Legetøj', 'Krammedyr'],
   'Tegnegrej': ['Tegneblok', 'Tusser', 'Farveblyanter', 'Malebog'],
   'Strandlegetøj': ['Sandspand', 'Sandskovl', 'Sandforme'],
   'Badevinger eller svømmevest': ['Badevinger', 'Svømmevest til børn'],
-  'Snor og sele': ['Kæledyrssnor', 'Kæledyrssele'],
+  'Snor og sele': ['Kæledyrssnor', 'Kæledyrssele', 'Bilsele til kæledyr'],
   'Vandrensning': ['Vandfilter', 'Vandrensningstabletter'],
   'Vandrerygsæk': ['Regnslag til rygsæk', 'Beskyttelsespose til rygsæk'],
   'Løbeudstyr': [
@@ -341,6 +342,7 @@ export const subItems = {
   ],
   'Telt': ['Teltpløkker', 'Lappegrej til telt', 'Klud til telt'],
   'Liggeunderlag': ['Lappegrej til liggeunderlag'],
+  'Sportsudstyr': ['Golfudstyr', 'Tennisudstyr'],
   'Skiudstyr': [
     'Ski', 'Skistave', 'Skistøvler', 'Snowboard', 'Liftkortholder', 'Snowboardstøvler',
     'Rygskjold til ski', 'Hoftebeskytter til ski', 'Skivoks', 'Skilås', 'Skistropper',
@@ -497,7 +499,7 @@ export const categories = [
   { id: 'clothes', title: 'Tøj & sko', icon: '👕', items: [
     'Undertøj', 'Strømper', 'Nattøj',
     'T-shirts og toppe', 'Skjorter og bluser', 'Trøjer og fleece', 'Bukser', 'Shorts', 'Kjole eller nederdel',
-    'Pænt tøj', 'Jakkesæt', 'Slips', 'Bælte', 'Tøj der dækker skuldre og knæ',
+    'Pænt tøj', 'Jakkesæt', 'Slips', 'Bælte', 'Tøj der dækker skuldre og knæ', 'Tøj der passer til vejret',
     'Jakker', 'Regntøj',
     'Hue og handsker', 'Tørklæde eller sjal', 'Halsedisse', 'Solhat eller kasket',
     'Sportstøj', 'Løbetøj', 'Gaiters',
@@ -611,7 +613,7 @@ export const categories = [
     'Tjek vaccinationsbehov', 'Oversæt oplysninger om allergier',
     'Tjek transfer til hotellet', 'Tjek om hotellet udleverer badehåndklæder',
     'Tjek regler for rejse med kæledyr', 'Tjek vejrudsigten',
-    'Tjek mobilabonnement og roaming', 'Oplad elektroniske enheder',
+    'Tjek mobilabonnement og roaming', 'Rejsearrangørens app', 'Oplad elektroniske enheder',
     'Frigør plads til billeder på telefonen', 'Gem vigtige dokumenter digitalt',
     'Download billetter og offlinekort', 'Download musik, podcasts og lydbøger',
     'Betal regninger', 'Aflys faste aftaler', 'Sæt leveringer på pause',
@@ -622,7 +624,7 @@ export const categories = [
     'Tjek betingelser og dokumentér skader på lejebil',
     'Tøm køleskabet', 'Tag skraldet ud', 'Opbevar værdigenstande sikkert derhjemme', 'Skru ned for varmen',
     'Sluk unødvendige apparater', 'Sæt lys på timer', 'Tjek risiko for vandspild og vandskader',
-    'Tjek alarmsystemet', 'Lås døre og vinduer'
+    'Tjek alarmsystemet', 'Undgå ferieopslag på sociale medier', 'Lås døre og vinduer'
   ]},
   { id: 'custom', title: 'Mine egne ting', icon: '📝', items: [] }
 ];

@@ -15,7 +15,7 @@ export const categorySections = {
     { title: 'Overdele', items: ['T-shirts og toppe', 'Skjorter og bluser', 'Trøjer og fleece'] },
     { title: 'Bukser og kjoler', items: ['Bukser', 'Shorts', 'Kjole eller nederdel'] },
     { title: 'Pænt tøj og tilbehør', items: ['Pænt tøj', 'Jakkesæt', 'Slips', 'Bælte', 'Tøj der dækker skuldre og knæ'] },
-    { title: 'Jakker og vejr', items: ['Jakker', 'Regntøj', 'Hue og handsker', 'Tørklæde eller sjal', 'Halsedisse', 'Solhat eller kasket'] },
+    { title: 'Jakker og vejr', items: ['Tøj der passer til vejret', 'Jakker', 'Regntøj', 'Hue og handsker', 'Tørklæde eller sjal', 'Halsedisse', 'Solhat eller kasket'] },
     { title: 'Sport og ski', items: ['Sportstøj', 'Løbetøj', 'Gaiters', 'Skijakke og skibukser', 'Skiundertøj', 'Skihandsker', 'Skihue', 'Skihjelm', 'Skibriller'] },
     { title: 'Badetøj', items: ['Badetøj', 'Strandkjole'] },
     { title: 'Fodtøj', items: ['Sko og sandaler'] }
@@ -115,7 +115,7 @@ export const categorySections = {
   ],
   home: [
     { title: 'Rejse og indrejse', items: ['Tjek afrejsetid og bagageregler', 'Tjek pas og indrejsekrav', 'Tjek vaccinationsbehov', 'Oversæt oplysninger om allergier', 'Tjek transfer til hotellet', 'Tjek om hotellet udleverer badehåndklæder', 'Tjek regler for rejse med kæledyr', 'Tjek vejrudsigten', 'Tjek betingelser og dokumentér skader på lejebil'] },
-    { title: 'Telefon og digitale ting', items: ['Tjek mobilabonnement og roaming', 'Oplad elektroniske enheder', 'Frigør plads til billeder på telefonen', 'Gem vigtige dokumenter digitalt', 'Download billetter og offlinekort', 'Download musik, podcasts og lydbøger'] },
+    { title: 'Telefon og digitale ting', items: ['Tjek mobilabonnement og roaming', 'Rejsearrangørens app', 'Undgå ferieopslag på sociale medier', 'Oplad elektroniske enheder', 'Frigør plads til billeder på telefonen', 'Gem vigtige dokumenter digitalt', 'Download billetter og offlinekort', 'Download musik, podcasts og lydbøger'] },
     { title: 'Aftaler og post', items: ['Betal regninger', 'Aflys faste aftaler', 'Sæt leveringer på pause', 'Aftal tømning af postkasse'] },
     { title: 'Pasning og kontakt', items: ['Aftal pasning af planter og kæledyr', 'Aftal at nogen holder øje med boligen', 'Giv en ekstranøgle til en du stoler på', 'Giv rejseplan og kontaktoplysninger til en betroet person', 'Lav pasningsvejledning og sørg for foder til kæledyr'] },
     { title: 'Hjemmet før afrejse', items: ['Tøm køleskabet', 'Tag skraldet ud', 'Opbevar værdigenstande sikkert derhjemme', 'Skru ned for varmen', 'Sluk unødvendige apparater', 'Sæt lys på timer', 'Tjek risiko for vandspild og vandskader', 'Tjek alarmsystemet', 'Lås døre og vinduer'] }
