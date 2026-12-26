@@ -17,9 +17,9 @@ test('rejsefiltre kan kombineres og fremhæver kun kendte, relevante punkter', (
     assert.deepEqual([...relevant].filter(id => !validIds.has(id)), [], filter.label);
     assert.ok(relevant.has('Pas'));
   }
-  const beach = getRelevantItems(['beach'], roots);
+  const beach = getRelevantItems(['sun'], roots);
   const hiking = getRelevantItems(['hiking'], roots);
-  const combined = getRelevantItems(['beach', 'hiking'], roots);
+  const combined = getRelevantItems(['sun', 'hiking'], roots);
   assert.ok(beach.has('Badetøj'));
   assert.ok(!beach.has('Skihjelm'));
   assert.ok(hiking.has('Vandresko'));
@@ -27,6 +27,51 @@ test('rejsefiltre kan kombineres og fremhæver kun kendte, relevante punkter', (
   assert.ok([...beach, ...hiking].every(id => combined.has(id)));
   assert.ok(getRelevantItems(['ski'], roots).has('Læbepomade med solfaktor'));
   assert.ok(getRelevantItems(['ski'], roots).has('Læbepomade'));
+});
+
+test('overlappende rejsetyper er samlet uden at miste deres forslag', () => {
+  const roots = getGroups(defaultState()).flatMap(group => group.items);
+  assert.equal(travelFilters.length, 15);
+  assert.equal(new Set(travelFilters.map(filter => filter.id)).size, travelFilters.length);
+  for (const filter of travelFilters) {
+    assert.equal(new Set(filter.items).size, filter.items.length, filter.id);
+  }
+  const examples = [
+    ['sun', ['Badetøj', 'Badedyr', 'Dykkerudstyr og logbog', 'Pæne sko', 'Tjek transfer til hotellet']],
+    ['city', ['Billetter til seværdigheder', 'Vabelplastre']],
+    ['study-trip', ['Studiekort', 'Kuglepen']],
+    ['weekend', ['Ekstra tøj i håndbagagen', 'Pakkeposer']],
+    ['business', ['Adgangskort til arbejde', 'Tøjpose til jakkesæt', 'Ekstern SSD', 'Vaskemiddel til tøj']]
+  ];
+  for (const [filter, expected] of examples) {
+    const relevant = getRelevantItems([filter], roots);
+    for (const id of expected) assert.ok(relevant.has(id), `${filter}: ${id}`);
+  }
+  const tentHiking = getRelevantItems(['hiking', 'camping-holiday'], roots);
+  for (const id of ['Vandresko', 'Telt', 'Teltpløkker', 'Lappegrej til telt', 'Sovepose',
+    'Liggeunderlag', 'Lappegrej til liggeunderlag', 'Turkøkken og brændstof',
+    'Spisegrej til turen', 'Turmad', 'Vandrensning', 'Tændstikker eller lighter',
+    'Drybag', 'Toiletpapir', 'Affaldsposer']) {
+    assert.ok(tentHiking.has(id), id);
+  }
+  assert.ok(!getRelevantItems(['hiking'], roots).has('Telt'));
+  assert.ok(!getRelevantItems(['camper'], roots).has('Telt'));
+});
+
+test('storbyferie er uafhængig af studie- og arbejdsrejse og kan kombineres med dem', () => {
+  const state = { ...defaultState(), selected: ['Pas'], checked: ['Pas'], shopping: ['Pas'] };
+  const original = structuredClone(state);
+  const roots = getGroups(state).flatMap(group => group.items);
+  const city = getRelevantItems(['city'], roots);
+  assert.equal(travelFilters.find(filter => filter.id === 'city').label, 'Storbyferie');
+  assert.ok(city.has('Billetter til seværdigheder'));
+  assert.ok(!city.has('Studiekort'));
+  assert.ok(!city.has('Adgangskort til arbejde'));
+  const combined = getRelevantItems(['city', 'study-trip', 'business'], roots);
+  assert.ok(combined.has('Billetter til seværdigheder'));
+  assert.ok(combined.has('Studiekort'));
+  assert.ok(combined.has('Adgangskort til arbejde'));
+  assert.deepEqual(state, original);
 });
 
 test('Ultimate packing list dækker kildens punkter uden at vælge eller udvide andre ting', () => {
@@ -293,18 +338,16 @@ test('ferietyper fremhæver passende forslag uden at skjule eller vælge andre p
   const roots = groups.flatMap(group => group.items);
   const examples = {
     sun: ['Badetøj', 'Solcreme', 'Badehåndklæde'],
-    charter: ['Badetøj', 'Pæne sko', 'Tjek transfer til hotellet'],
-    city: ['Guidebog', 'Behagelige sko', 'Vabelplastre'],
+    city: ['Guidebog', 'Behagelige sko', 'Vabelplastre', 'Pakkeposer'],
+    'study-trip': ['Studiekort', 'Behagelige sko', 'Notesbog'],
+    weekend: ['Rejseflasker og beholdere', 'Pakkeposer', 'Guidebog'],
     hiking: ['Vandresko', 'Regnslag til rygsæk', 'Siddeunderlag'],
-    'hiking-tent': ['Vandresko', 'Telt', 'Sovepose', 'Turgryde'],
     'family-holiday': ['Børnebog', 'Bleer', 'Børnenes medicin'],
     'camping-holiday': ['Telt', 'Toiletpapir', 'Opvaskemiddel'],
     camper: ['Kørekort', 'Refleksveste', 'Sengetøj', 'Opvaskebørste'],
     holidayhome: ['Sengetøj', 'Karklude', 'Bagepapir'],
     backpacking: ['Vandrerygsæk', 'Hængelås til bagage', 'Ørepropper'],
     ski: ['Skihjelm', 'Skistøvler', 'Skistrømper'],
-    'study-trip': ['Studiekort', 'Behagelige sko', 'Notesbog'],
-    weekend: ['Rejseflasker og beholdere', 'Pakkeposer', 'Guidebog'],
     'pet-holiday': ['Kæledyrspas og vaccinationspapirer', 'Foder og godbidder']
   };
   for (const [filter, expected] of Object.entries(examples)) {
@@ -513,8 +556,7 @@ test('positive emnefiltre fremhæver emnerne og kan kombineres med person- og ne
 test('nye rejsetyper fremhæver både rejsegrundlag og specifikt udstyr', () => {
   const roots = getGroups(defaultState()).flatMap(group => group.items);
   const expected = [
-    ['business', ['Pas', 'ID-kort', 'Adgangskort til arbejde', 'Firmabetalingskort', 'Præsentationsmateriale', 'Computer', 'Pæne sko'], 'Bleer'],
-    ['remote-work', ['Pas', 'Computer', 'Computeroplader', 'Mobilt hotspot', 'Ekstern SSD'], 'Bleer'],
+    ['business', ['Pas', 'ID-kort', 'Adgangskort til arbejde', 'Firmabetalingskort', 'Præsentationsmateriale', 'Computer', 'Pæne sko', 'Computeroplader', 'Mobilt hotspot', 'Ekstern SSD'], 'Bleer'],
     ['hand-luggage', ['Pas', 'Personlig medicin', 'Genlukkelig pose til væsker', 'Ekstra tøj i håndbagagen'], 'Telt'],
     ['family-holiday', ['Pas', 'Bleer', 'Babyalarm', 'Sandspand'], 'Skihjelm'],
     ['camping-holiday', ['Pas', 'Telt', 'Teltpløkker', 'Sovepose'], 'Babyalarm']
@@ -645,7 +687,7 @@ test('løbe- og solferieudstyr findes under relevante filtre uden at ændre eksi
     assert.ok(running.has(id), id);
     assert.ok(allItems.some(item => item.id === id), id);
   }
-  for (const filter of ['sun', 'charter']) {
+  for (const filter of ['sun']) {
     const relevant = getRelevantItems([filter], roots);
     for (const id of ['Solcreme faktor 30', 'Solcreme faktor 50', 'Aftersun', 'Badehåndklæde', 'Solstolhåndklæde', 'Strandparasol']) {
       assert.ok(relevant.has(id), `${filter}: ${id}`);
@@ -670,7 +712,7 @@ test('sommerskjorter kan vælges separat og findes i relevante solfiltre', () =>
   const parent = roots.find(item => item.id === 'Skjorter og bluser');
   for (const shirt of shirts) {
     assert.ok(parent.children.some(item => item.id === shirt), shirt);
-    for (const filter of ['sun', 'beach', 'charter', 'sun-items']) {
+    for (const filter of ['sun', 'sun-items']) {
       assert.ok(getRelevantItems([filter], roots).has(shirt), `${filter}: ${shirt}`);
     }
   }
@@ -687,7 +729,7 @@ test('solhatte kan vælges separat og findes i solfiltre', () => {
   const parent = roots.find(item => item.id === 'Solhat eller kasket');
   for (const hat of hats) {
     assert.ok(parent.children.some(item => item.id === hat), hat);
-    for (const filter of ['sun', 'beach', 'charter', 'sun-items']) {
+    for (const filter of ['sun', 'sun-items']) {
       assert.ok(getRelevantItems([filter], roots).has(hat), `${filter}: ${hat}`);
     }
   }

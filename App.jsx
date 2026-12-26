@@ -563,6 +563,7 @@ export default function App() {
                 <p>Vælg positive filtre for forslag, og negative filtre for emner, du vil flytte til listen nederst. Alle punkter kan stadig vælges. Antallet ved hver knap gælder valget alene. Egne punkter er altid fremhævet.</p>
                 <h4>Positive filtre: vis forslag</h4>
                 <h4>Rejsetype og aktiviteter</h4>
+                <p className="filter-note">Kombinér gerne flere, f.eks. Vandreferie + Camping og telt.</p>
                 <div className="travel-filter-buttons">
                   <button type="button" aria-pressed={activeFilters.length === 0 && excludedFilters.length === 0} onClick={() => { setActiveFilters([]); setExcludedFilters([]); }}><span>Alle</span><span className="filter-count">{allItems.length + list.custom.length} fremhævet · 0 nedtonet</span></button>
                   {travelFilters.map(filterButton)}

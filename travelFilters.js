@@ -79,13 +79,9 @@ const workEquipment = [
 ];
 
 export const travelFilters = [
-  { id: 'sun', label: 'Solferie', items: beachItems },
-  { id: 'beach', label: 'Badeferie', items: [
+  { id: 'sun', label: 'Sol, strand og charter', items: [
     ...beachItems, 'Dykkerudstyr og logbog', 'Strandbold', 'Badedyr',
-    'Pumpe til oppusteligt badeudstyr'
-  ] },
-  { id: 'charter', label: 'Charterferie', items: [
-    ...beachItems, 'Pænt tøj', 'Pæne sko', 'Kjole eller nederdel', 'Rejsepude',
+    'Pumpe til oppusteligt badeudstyr', 'Pænt tøj', 'Pæne sko', 'Kjole eller nederdel', 'Rejsepude',
     'Nakkepude', 'Ørepropper', 'Sovemaske', 'Bagagevægt', 'Tjek transfer til hotellet'
   ] },
   { id: 'city', label: 'Storbyferie', items: [
@@ -105,14 +101,11 @@ export const travelFilters = [
     'Kort og rejseguide', 'Billetter til seværdigheder', 'Pakkeposer',
     'Rejseflasker og beholdere', 'Genlukkelig pose til væsker', 'Ekstra tøj i håndbagagen'
   ] },
-  { id: 'business', label: 'Forretningsrejse', items: [
+  { id: 'business', label: 'Arbejde på rejsen', items: [
     ...workItems, ...workEquipment, 'Pænt tøj', 'Jakkesæt', 'Slips', 'Pæne sko',
     'Bælte', 'Kuglepen og notesbog', 'Kvitteringsmappe', 'Rejsestrygejern',
-    'Fnugrulle', 'Rejsedamper', 'Tøjpose til jakkesæt', 'Mobilt hotspot'
-  ] },
-  { id: 'remote-work', label: 'Fjernarbejde på rejsen', items: [
-    ...workEquipment, 'Computer eller tablet og oplader', 'Mobilt hotspot',
-    'Ekstern SSD', 'Kabeletui', 'Stikdåse', 'Kuglepen og notesbog',
+    'Fnugrulle', 'Rejsedamper', 'Tøjpose til jakkesæt', 'Mobilt hotspot',
+    'Computer eller tablet og oplader', 'Ekstern SSD', 'Kabeletui', 'Stikdåse',
     'Pakkeposer', 'Vaskemiddel til tøj'
   ] },
   { id: 'hand-luggage', label: 'Rejse med håndbagage', items: [
@@ -124,13 +117,14 @@ export const travelFilters = [
     ...categories.find(category => category.id === 'family').items,
     'Børnebog', 'Tjek transfer til hotellet', 'Snacks', 'Vand til rejsen'
   ] },
-  { id: 'camping-holiday', label: 'Campingferie', items: [
+  { id: 'camping-holiday', label: 'Camping og telt', items: [
     'Telt', 'Sovepose', 'Liggeunderlag', 'Lagenpose', 'Teltlygte',
     'Turkøkken og brændstof', 'Spisegrej til turen', 'Foldestol', 'Siddeunderlag',
     'Pandelampe eller lommelygte', 'Drikkesystem', 'Vandrensning', 'Tørresnor og klemmer',
     'Vaskemiddel til tøj', 'Insektmiddel', 'Regntøj', 'Håndklæder', 'Toiletpapir',
     'Viskestykker og karklude', 'Opvaskemiddel og opvasketabs', 'Affaldsposer',
-    'Køkkengrej', 'Mad til første måltid', 'Havespil'
+    'Køkkengrej', 'Mad til første måltid', 'Havespil',
+    'Turmad', 'Tændstikker eller lighter', 'Drybag'
   ] },
   { id: 'camper', label: 'Campingvogn og autocamper', items: [
     ...roadTripItems, ...holidayHomeItems, 'Foldestol', 'Teltlygte',
@@ -138,12 +132,6 @@ export const travelFilters = [
     'Insektmiddel', 'Regntøj'
   ] },
   { id: 'hiking', label: 'Vandreferie', items: hikingItems },
-  { id: 'hiking-tent', label: 'Vandring med telt', items: [
-    ...hikingItems, 'Telt', 'Teltpløkker', 'Lappegrej til telt', 'Sovepose',
-    'Liggeunderlag', 'Lappegrej til liggeunderlag', 'Turkøkken og brændstof',
-    'Spisegrej til turen', 'Turmad', 'Vandrensning', 'Tændstikker eller lighter',
-    'Drybag', 'Toiletpapir', 'Affaldsposer'
-  ] },
   { id: 'holidayhome', label: 'Sommerhus', items: holidayHomeItems },
   { id: 'ski', label: 'Skiferie', items: [
     'Liftkort og skileje', 'Varmt undertøj', 'Fleece', 'Hue og handsker',
@@ -154,7 +142,7 @@ export const travelFilters = [
   { id: 'backpacking', label: 'Backpacking', items: [
     ...hikingItems, 'Lagenpose', 'Hængelås til bagage', 'Pakkeposer', 'Vaskemiddel til tøj',
     'Vandrensning', 'Myggenet', 'Lille sysæt', 'Tørresnor og klemmer', 'Drybag',
-    'Ørepropper', 'Sovemaske', 'Reparationstape', 'Pandelampe eller lommelygte'
+    'Ørepropper', 'Sovemaske', 'Reparationstape'
   ] },
   { id: 'roadtrip', label: 'Kør selv', items: roadTripItems },
   { id: 'pet-holiday', label: 'Ferie med kæledyr', items: [
