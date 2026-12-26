@@ -186,7 +186,8 @@ export const focusFilters = [
   { id: 'running', label: 'Løb', items: [
     'Løbetøj', 'Løbebukser', 'Løbestrømper', 'Løbeudstyr', 'Løbeur / sportsur', 'Sports-BH', 'Høretelefoner',
     'Pandelampe eller lommelygte', 'Drikkesystem', 'Drikkeflaske', 'Vabelplastre', 'Sportstape',
-    'Sikkerhedsnåle', 'Proteinbar', 'Solhat eller kasket', 'Solbriller', 'Solcreme'
+    'Sikkerhedsnåle', 'Proteinbar', 'Solhat eller kasket', 'Solbriller', 'Solcreme',
+    'Træningselastik', 'Massagebold'
   ], includeChildren: true },
   { id: 'sun-items', label: 'Solting', items: [
     ...beachItems, 'Solcreme', 'Solbriller', 'Læbepomade med solfaktor',

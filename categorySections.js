@@ -34,6 +34,7 @@ export const categorySections = {
   ],
   health: [
     { title: 'Personlig medicin', items: ['Personlig medicin', 'Medicinliste', 'Medicinæske', 'Recepter og medicindokumentation', 'Håndkøbsmedicin', 'Vitaminer', 'Nikotinerstatning', 'Personlig sovemedicin'] },
+    { title: 'Personlige hjælpemidler', items: ['Høreapparat', 'CPAP-maskine og tilbehør'] },
     { title: 'Smerter og førstehjælp', items: ['Smertestillende', 'Førstehjælpssæt', 'Lokalbedøvende middel', 'Øjenskyllevæske'] },
     { title: 'Allergi og forkølelse', items: ['Allergimedicin', 'Næsespray', 'Forkølelsesmedicin', 'Halstabletter', 'Middel mod forkølelsessår', 'Middel mod ørevokspropper'] },
     { title: 'Insekter og stik', items: ['Insektmiddel', 'Kløestillende middel', 'Flåtfjerner', 'Giftsuger'] },

@@ -207,9 +207,11 @@ export const subItems = {
   'Cremer til kroppen': ['Bodylotion', 'Uparfumeret creme', 'Håndcreme'],
   'Strøm og opladning': [
     'Mobiloplader', 'Powerbank', 'Batterier', 'Opladerkabler', 'Rejseadapter',
-    'Spændingsomformer', 'Stikdåse', 'Forlængerledning', 'Kabeletui', 'Solcelleoplader'
+    'Spændingsomformer', 'Stikdåse', 'Forlængerledning', 'Kabeletui', 'Solcelleoplader',
+    'USB-oplader med flere porte'
   ],
-  'Bagagetilbehør': ['Bagagemærke', 'Hængelås til bagage', 'Bagagevægt', 'Pakkeposer', 'Skoposer', 'Vasketøjspose', 'Tøjpose til jakkesæt', 'Refleks til bagage', 'Taskekrog'],
+  'Bagagetilbehør': ['Bagagemærke', 'Hængelås til bagage', 'Bagagevægt', 'Pakkeposer', 'Skoposer', 'Vasketøjspose', 'Tøjpose til jakkesæt', 'Refleks til bagage', 'Taskekrog', 'Kuffertrem', 'Regnovertræk til kuffert'],
+  'Køletaske': ['Køleelementer'],
   'Solbriller og tilbehør': ['Solbriller', 'Solbriller til løb', 'Solbrilleetui', 'Strop til solbriller'],
   'Solstol og strandplads': [
     'Solstolhåndklæde', 'Håndklædeklemmer til solstol', 'Overtræk til solstol',
@@ -233,6 +235,7 @@ export const subItems = {
   'Prævention': ['Kondomer', 'P-piller'],
   'Insektmiddel': ['Myggespray', 'Myggebalsam', 'Middel efter insektstik', 'Myggeapparat'],
   'Personlig medicin': ['Astmamedicin'],
+  'Høreapparat': ['Batterier til høreapparat'],
   'Allergimedicin': ['Langtidsvirkende allergimiddel', 'Allergimiddel til akutte symptomer', 'Øjendråber mod allergi'],
   'Medicin mod diarré': ['Forebyggende diarrémiddel', 'Stoppende diarrémiddel'],
   'Håndkøbsmedicin til maven': ['Middel mod halsbrand', 'Middel mod forstoppelse', 'Middel mod luft i maven'],
@@ -284,7 +287,13 @@ export const subItems = {
     'Computermus', 'Tastatur', 'USB-hub', 'HDMI-adapter'
   ],
   'Mobiltelefon': ['Mobilstativ', 'Mobilcover', 'SIM-kortværktøj'],
-  'Høretelefoner': ['Oplader til høretelefoner', 'Høretelefonfordeler'],
+  'Høretelefoner': [
+    'Støjreducerende headset', 'In-ear-høretelefoner (fx AirPods eller EarPods)', 'Høretelefoner med kabel (fx til museum)',
+    'Lydkabel til høretelefoner', 'Flyadapter til høretelefoner',
+    'USB-C-til-jack-adapter', 'Lightning-til-jack-adapter',
+    'Opladningsetui til in-ear-høretelefoner', 'Ekstra ørepropper til in-ear-høretelefoner',
+    'Oplader til høretelefoner', 'Høretelefonfordeler', 'Bluetooth-sender til flyets underholdningssystem'
+  ],
   'E-bogslæser': ['Oplader til e-bogslæser'],
   'Løbeur / sportsur': ['Oplader til løbeur / sportsur', 'Pulsbælte', 'Batteri til pulsbælte', 'Løbesensor'],
   'Pandelampe eller lommelygte': ['Pandelampe', 'Lommelygte'],
@@ -318,12 +327,13 @@ export const subItems = {
   'Pung eller pengebælte': ['Pung', 'Pengebælte', 'Vandtæt pengebælte', 'Halspung', 'Skjult pung til benet', 'Skjult pung til BH'],
   'Kort og rejseguide': ['Landkort', 'Guidebog', 'Parlør eller lommeordbog'],
   'Gult og blåt sygesikringskort': ['Gult sygesikringskort', 'Blåt sygesikringskort'],
-  'Snorkel og dykkermaske': ['Snorkel', 'Dykkermaske', 'Svømmefødder', 'Våddragt'],
+  'Snorkel og dykkermaske': ['Snorkel', 'Dykkermaske', 'Svømmefødder', 'Våddragt', 'Antidugmiddel til dykkermaske', 'Ekstra maskestrop til dykkermaske'],
   'Babydyne og sengetøj': ['Babydyne', 'Babysengetøj', 'Babypude', 'Tisseunderlag til barneseng'],
   'Babyalarm': ['Oplader til babyalarm'],
   'Børnemundpleje': ['Børnetandbørste', 'Børnetandpasta'],
   'Puslegrej': ['Bleer', 'Bleposer', 'Pusleunderlag', 'Pusletaske', 'Skumklude', 'Blesalve', 'Stofbleer', 'Babyvatpinde', 'Potte til barn', 'Engangsvaskeklude'],
   'Sut': ['Suttesnor'],
+  'Sutteflasker': ['Flaskerenser til sutteflasker'],
   'Barnevogn eller klapvogn': [
     'Barnevogn', 'Klapvogn', 'Solskærm til barnevogn',
     'Regnslag til barnevogn', 'Myggenet til barnevogn eller seng'
@@ -341,13 +351,13 @@ export const subItems = {
   'Løbeudstyr': [
     'Løbebælte', 'Løbevest', 'Blød løbeflaske', 'Mobilholder til løb',
     'Energigel til løb', 'Elektrolytter til løb', 'Anti-gnavesårsstift',
-    'Startnummer til løb', 'Nummerbælte til startnummer'
+    'Startnummer til løb', 'Nummerbælte til startnummer', 'Tidtagningschip til motionsløb'
   ],
   'Telt': ['Teltpløkker', 'Lappegrej til telt', 'Klud til telt'],
   'Liggeunderlag': ['Lappegrej til liggeunderlag'],
   'Sportsudstyr': [
     'Golfudstyr', 'Tennisudstyr', 'Cykelhjelm', 'Cykelsko', 'Sadelpude', 'Cykeltøj',
-    'Buksefedt', 'Cykelpumpe', 'Lappegrej til cykel', 'Cykellås'
+    'Buksefedt', 'Cykelpumpe', 'Lappegrej til cykel', 'Cykellås', 'Træningselastik', 'Massagebold'
   ],
   'Skiudstyr': [
     'Ski', 'Skistave', 'Skistøvler', 'Snowboard', 'Liftkortholder', 'Snowboardstøvler',
@@ -539,7 +549,7 @@ export const categories = [
     'Flåtfjerner', 'Giftsuger', 'Forkølelsesmedicin', 'Halstabletter',
     'Middel mod forkølelsessår', 'Middel mod ørevokspropper', 'Vitaminer',
     'Nikotinerstatning', 'Prævention', 'Mundbind', 'Medicin mod højdesyge',
-    'Personlig sovemedicin', 'Øjenskyllevæske'
+    'Personlig sovemedicin', 'Øjenskyllevæske', 'Høreapparat', 'CPAP-maskine og tilbehør'
   ]},
   { id: 'electronics', title: 'Elektronik', icon: '🔌', items: [
     'Mobiltelefon', 'Computer eller tablet og oplader', 'E-bogslæser',

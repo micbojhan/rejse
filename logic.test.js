@@ -76,6 +76,88 @@ import { cycleTopicFilter, exclusionFilters, focusFilters, getExcludedItems, get
 import { sourceLists } from './sourceLists.js';
 import { loadTripStore } from './trips.js';
 
+test('nye adaptere, trænings- og strandting findes og passer til deres filtre', () => {
+  const expected = {
+    electronics: ['USB-C-til-jack-adapter', 'Lightning-til-jack-adapter'],
+    outdoor: ['Træningselastik', 'Massagebold'],
+    beach: ['Antidugmiddel til dykkermaske', 'Ekstra maskestrop til dykkermaske'],
+    handbag: ['Køleelementer']
+  };
+  const groups = getGroups(defaultState());
+  for (const [groupId, names] of Object.entries(expected)) {
+    const items = getGroupItems(groups.find(group => group.id === groupId));
+    for (const name of names) assert.ok(items.some(item => item.id === name), `${groupId}: ${name}`);
+  }
+  const roots = groups.flatMap(group => group.items);
+  for (const [filter, names] of [
+    ['hand-luggage', expected.electronics],
+    ['running', expected.outdoor],
+    ['sun', [...expected.beach, ...expected.handbag]],
+    ['topic-water-sports', expected.beach]
+  ]) {
+    const relevant = getRelevantItems([filter], roots);
+    for (const name of names) assert.ok(relevant.has(name), `${filter}: ${name}`);
+  }
+  const names = Object.values(expected).flat();
+  const original = { ...defaultState(), selected: ['Pas', ...names], checked: ['Pas'] };
+  assert.deepEqual(restoreState(JSON.parse(serializeState(original))), original);
+});
+
+test('høretelefontyper og tilbehør kan vælges hver for sig og findes i relevante filtre', () => {
+  const names = [
+    'Støjreducerende headset', 'In-ear-høretelefoner (fx AirPods eller EarPods)',
+    'Lydkabel til høretelefoner', 'Flyadapter til høretelefoner',
+    'Opladningsetui til in-ear-høretelefoner', 'Ekstra ørepropper til in-ear-høretelefoner',
+    'Høretelefoner med kabel (fx til museum)'
+  ];
+  const groups = getGroups(defaultState());
+  const headphones = groups.find(group => group.id === 'electronics').items.find(item => item.id === 'Høretelefoner');
+  for (const name of names) assert.ok(headphones.children.some(child => child.id === name), name);
+  const roots = groups.flatMap(group => group.items);
+  for (const filter of ['hand-luggage', 'city', 'topic-electronics']) {
+    const relevant = getRelevantItems([filter], roots);
+    for (const name of names) assert.ok(relevant.has(name), `${filter}: ${name}`);
+  }
+  const original = { ...defaultState(), selected: ['Pas', ...names], checked: ['Pas', names[0]] };
+  assert.deepEqual(restoreState(JSON.parse(serializeState(original))), original);
+  const search = searchGroups(groups, 'AirPods');
+  assert.ok(search.flatMap(getGroupItems).some(item => item.id === names[1]));
+  const museumSearch = searchGroups(groups, 'museum');
+  assert.ok(museumSearch.flatMap(getGroupItems).some(item => item.id === names[6]));
+});
+
+test('nye pakkepunkter kan vælges, gendannes og findes under relevante kategorier og filtre', () => {
+  const groups = getGroups(defaultState());
+  const expected = {
+    outdoor: ['Tidtagningschip til motionsløb'],
+    electronics: ['USB-oplader med flere porte', 'Bluetooth-sender til flyets underholdningssystem'],
+    handbag: ['Kuffertrem', 'Regnovertræk til kuffert'],
+    health: ['Høreapparat', 'Batterier til høreapparat', 'CPAP-maskine og tilbehør'],
+    family: ['Flaskerenser til sutteflasker']
+  };
+  for (const [groupId, names] of Object.entries(expected)) {
+    const ids = new Set(getGroupItems(groups.find(group => group.id === groupId)).map(item => item.id));
+    for (const name of names) assert.ok(ids.has(name), `${groupId}: ${name}`);
+  }
+  const names = Object.values(expected).flat();
+  const restored = restoreState(JSON.parse(serializeState({ ...defaultState(), selected: names })));
+  assert.deepEqual(restored.selected, names);
+  const roots = groups.flatMap(group => group.items);
+  for (const [filter, items] of [
+    ['running', expected.outdoor],
+    ['topic-electronics', expected.electronics],
+    ['topic-health', expected.health],
+    ['family-holiday', expected.family]
+  ]) {
+    const relevant = getRelevantItems([filter], roots);
+    for (const item of items) assert.ok(relevant.has(item), `${filter}: ${item}`);
+  }
+  const excluded = getExcludedItems(['running', 'health', 'children'], roots);
+  for (const item of [...expected.outdoor, ...expected.health, ...expected.family]) {
+    assert.ok(excluded.has(item), item);
+  }
+});
+
 test('gentagne punkter kan vises én gang uden at miste punkter eller underpunkter', () => {
   const list = { ...defaultState(), custom: ['Min ting'] };
   const groups = getGroups(list);
