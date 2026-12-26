@@ -101,7 +101,24 @@ test('kildernes særlige lister kan fremhæves hver for sig og kombineres uden a
     ['source-tui-sun', 'Væskeerstatning', 'Telt'],
     ['source-foetex', 'Undgå ferieopslag på sociale medier', 'Skihjelm'],
     ['source-eventyrsport-sun', 'Solbriller til løb', 'Skihjelm'],
-    ['source-landal', 'Bilsele til kæledyr', 'Sengetøj']
+    ['source-landal', 'Bilsele til kæledyr', 'Sengetøj'],
+    ['source-global-contact', 'Praktikuniform', 'Skihjelm'],
+    ['source-klar-packing', 'Væskeerstatning', 'Skihjelm'],
+    ['source-klar-city', 'Billetter til seværdigheder', 'Skihjelm'],
+    ['source-klar-hiking', 'Lejrsko', 'Skihjelm'],
+    ['source-klar-charter', 'Børnepanodil', 'Skihjelm'],
+    ['source-tui-children', 'Oplader til babyalarm', 'Skihjelm'],
+    ['source-tui-hiking', 'Vandrestøvler', 'Skihjelm'],
+    ['source-tui-city', 'Bagagevægt', 'Skihjelm'],
+    ['source-tui-ski', 'Skivoks', 'Telt'],
+    ['source-tui-hand-luggage', 'Støttestrømper', 'Lommekniv'],
+    ['source-tui-week', 'Pakkeposer', 'Skihjelm'],
+    ['source-travelmarket-ultimate', 'Kradsebræt', 'Sæt autosvar på arbejdsmail'],
+    ['source-travelmarket-charter', 'Engangsskåle', 'Kradsebræt'],
+    ['source-flyhjaelp', 'Advarselstrekant', 'Skihjelm'],
+    ['source-rejsesoeger', 'Badering', 'Skihjelm'],
+    ['source-dansk-rejsehjaelp', 'Skihjelm', 'Telt'],
+    ['source-folkeferie', 'Myggeapparat', 'Skihjelm']
   ];
   const state = { ...defaultState(), selected: ['Pas'], checked: ['Pas'], shopping: ['Pas'] };
   const original = structuredClone(state);
@@ -124,7 +141,45 @@ test('kildernes særlige lister kan fremhæves hver for sig og kombineres uden a
   const combined = getRelevantItems(['source-spies-ski', 'source-landal'], roots, ['ski']);
   assert.ok(combined.has('Bilsele til kæledyr'));
   assert.ok(!combined.has('Skihjelm'));
+  const newCombined = getRelevantItems(['source-tui-ski', 'source-tui-children'], roots, ['children', 'ski']);
+  assert.ok(newCombined.has('Pas'));
+  assert.ok(!newCombined.has('Skivoks'));
+  assert.ok(!newCombined.has('Oplader til babyalarm'));
+  const withoutWork = getRelevantItems(['source-global-contact'], roots, ['work']);
+  assert.ok(!withoutWork.has('Praktikuniform'));
+  assert.ok(!withoutWork.has('Download studie- eller arbejdsfiler'));
   assert.deepEqual(state, original);
+});
+
+test('nye kildepunkter placeres og migrerer tidligere egne valg og pakkedata', () => {
+  const placements = [
+    ['clothes', 'Praktikuniform', 'Praktikuniform'],
+    ['clothes', 'Trøjer og fleece', 'Funktionstrøje'],
+    ['family', 'Legetøj og krammedyr', 'Bidering'],
+    ['pet', 'Kradsebræt', 'Kradsebræt'],
+    ['outdoor', 'Sportsudstyr', 'Cykelhjelm'],
+    ['home', 'Gem vigtige dokumenter digitalt', 'Download studie- eller arbejdsfiler']
+  ];
+  const groups = getGroups(defaultState());
+  for (const [groupId, parentId, id] of placements) {
+    const group = groups.find(entry => entry.id === groupId);
+    const parent = group.items.find(entry => entry.id === parentId);
+    assert.ok(parent && (parent.id === id || parent.children.some(child => child.id === id)), id);
+  }
+  const state = restoreState({
+    ...defaultState(), custom: ['Bidering'], selected: ['Pas', 'custom:bidering'],
+    superImportant: ['custom:bidering'], checked: ['custom:bidering'],
+    shopping: ['custom:bidering'], quantities: { 'custom:bidering': 2 },
+    bags: { 'custom:bidering': 'hand-luggage' }
+  });
+  assert.deepEqual(state.custom, []);
+  assert.deepEqual(state.selected, ['Pas', 'Bidering']);
+  assert.deepEqual(state.superImportant, ['Bidering']);
+  assert.deepEqual(state.checked, ['Bidering']);
+  assert.deepEqual(state.shopping, ['Bidering']);
+  assert.deepEqual(state.quantities, { Bidering: 2 });
+  assert.deepEqual(state.bags, { Bidering: 'hand-luggage' });
+  assert.deepEqual(restoreState(JSON.parse(serializeState(state))), state);
 });
 
 test('nye kildepunkter kan findes og gemmes uden at ændre eksisterende valg', () => {

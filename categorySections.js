@@ -14,7 +14,7 @@ export const categorySections = {
     { title: 'Undertøj og strømper', items: ['Undertøj', 'Strømper', 'Nattøj'] },
     { title: 'Overdele', items: ['T-shirts og toppe', 'Skjorter og bluser', 'Trøjer og fleece'] },
     { title: 'Bukser og kjoler', items: ['Bukser', 'Shorts', 'Kjole eller nederdel'] },
-    { title: 'Pænt tøj og tilbehør', items: ['Pænt tøj', 'Jakkesæt', 'Slips', 'Bælte', 'Tøj der dækker skuldre og knæ'] },
+    { title: 'Pænt tøj og tilbehør', items: ['Pænt tøj', 'Jakkesæt', 'Slips', 'Bælte', 'Praktikuniform', 'Tøj der dækker skuldre og knæ'] },
     { title: 'Jakker og vejr', items: ['Tøj der passer til vejret', 'Jakker', 'Regntøj', 'Hue og handsker', 'Tørklæde eller sjal', 'Halsedisse', 'Solhat eller kasket'] },
     { title: 'Sport og ski', items: ['Sportstøj', 'Løbetøj', 'Gaiters', 'Skijakke og skibukser', 'Skiundertøj', 'Skihandsker', 'Skihue', 'Skihjelm', 'Skibriller'] },
     { title: 'Badetøj', items: ['Badetøj', 'Strandkjole'] },
@@ -77,7 +77,7 @@ export const categorySections = {
   family: [
     { title: 'Pusling og pleje', items: ['Puslegrej', 'Babybadekar', 'Babyolie', 'Lusekam', 'Næsesuger', 'Børnemundpleje', 'Børnenes medicin', 'Babyshampoo', 'Babysæbe'] },
     { title: 'Mad og amning', items: ['Sut', 'Sutteflasker', 'Drikkekop til børn', 'Babymad', 'Hagesmække', 'Børnebestik', 'Barnestol', 'Brystpumpe', 'Ammeslag'] },
-    { title: 'Søvn', items: ['Babydyne og sengetøj', 'Rejseseng', 'Babyalarm', 'Babytæppe'] },
+    { title: 'Søvn', items: ['Babydyne og sengetøj', 'Rejseseng', 'Babyalarm', 'Babytæppe', 'Vågelampe'] },
     { title: 'Transport og udflugter', items: ['Selepude', 'Barnevogn eller klapvogn', 'Bæresele', 'Autostol', 'Cykel til børn', 'Cykelhjelm til børn'] },
     { title: 'Børnetøj og ski', items: ['Ekstra børnetøj', 'Flyverdragt til børn', 'Skiudstyr til børn', 'Skisele til børn'] },
     { title: 'Sol og badning', items: ['Børnesolcreme', 'UV-tøj til børn', 'Solhat til børn', 'Solbriller til børn', 'Badetøj til børn', 'Badebleer', 'Blebadebukser', 'Badevinger eller svømmevest', 'Strandlegetøj'] },
@@ -87,7 +87,8 @@ export const categorySections = {
     { title: 'Papirer og medicin', items: ['Kæledyrspas og vaccinationspapirer', 'Forsikringsoplysninger til kæledyr', 'Medicin til kæledyr', 'Hundetegn'] },
     { title: 'Transport og gåtur', items: ['Transportbur', 'Snor og sele', 'Hømhømposer'] },
     { title: 'Mad og drikke', items: ['Foder og godbidder', 'Mad- og vandskål'] },
-    { title: 'Hvile og leg', items: ['Tæppe til kæledyr', 'Hundekurv', 'Hundelegetøj'] }
+    { title: 'Hvile og leg', items: ['Tæppe til kæledyr', 'Hundekurv', 'Hundelegetøj', 'Kradsebræt'] },
+    { title: 'Pleje', items: ['Pelsbørste'] }
   ],
   outdoor: [
     { title: 'Vandring og beklædning', items: ['Vandrerygsæk', 'Drybag', 'Vandrestave', 'Vandresko', 'Vandresandaler', 'Vandrebukser', 'Vandrestrømper', 'Regntøj', 'Solhat eller kasket'] },

@@ -69,7 +69,8 @@ const roadTripItems = [
 
 const workItems = [
   'Visitkort', 'Adgangskort til arbejde', 'Firmabetalingskort',
-  'Præsentationsmateriale', 'Sæt autosvar på arbejdsmail'
+  'Præsentationsmateriale', 'Sæt autosvar på arbejdsmail', 'Praktikuniform',
+  'Download studie- eller arbejdsfiler'
 ];
 
 const workEquipment = [

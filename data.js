@@ -189,18 +189,19 @@ export const subItems = {
   'Kørekort': ['Dansk kørekort', 'Internationalt kørekort'],
   'Billetter og reservationer': [
     'Billetter og boardingkort', 'Bookingbekræftelser', 'Billetter til seværdigheder',
-    'Liftkort og skileje', 'Lejebevis', 'Bro- eller færgebilletter'
+    'Liftkort og skileje', 'Lejebevis', 'Bro- eller færgebilletter',
+    'Gem dokumentation ved forsinkelse eller bortkommet bagage'
   ],
   'Betaling og valuta': [
     'Betalingskort', 'Ekstra betalingskort', 'Visakort', 'Mastercard', 'Kreditkort', 'Debetkort',
     'Kontanter og lokal valuta', 'Dollar', 'Euro', 'Lokal valuta', 'Rejsechecks'
   ],
   'Kontaktoplysninger': ['Telefonnummer til spærring af betalingskort', 'Bankens kontaktoplysninger', 'Vigtige telefonnumre', 'Adresse og kontakt til overnatning', 'Adressebog'],
-  'Trøjer og fleece': ['Langærmet trøje', 'Varm trøje', 'Sweatshirt', 'Fleece', 'Rullekrave'],
-  'Jakker': ['Jakke', 'Frakke', 'Vinterjakke', 'Dunjakke', 'Windbreaker', 'Softshelljakke', 'Skaljakke'],
+  'Trøjer og fleece': ['Langærmet trøje', 'Varm trøje', 'Sweatshirt', 'Fleece', 'Rullekrave', 'Cardigan', 'Funktionstrøje'],
+  'Jakker': ['Jakke', 'Frakke', 'Vinterjakke', 'Dunjakke', 'Windbreaker', 'Softshelljakke', 'Skaljakke', 'Vest', 'Poncho'],
   'Sko og sandaler': [
     'Træningssko', 'Sneakers', 'Vandresko', 'Vandrestøvler', 'Vandresandaler', 'Behagelige sko', 'Pæne sko', 'Ballerinasko', 'Indendørssko med lyse såler',
-    'Vinterstøvler', 'Sandaler', 'Klipklapper', 'Hjemmesko', 'Gummistøvler', 'Ekstra sko', 'Nye sko'
+    'Vinterstøvler', 'Sandaler', 'Klipklapper', 'Hjemmesko', 'Gummistøvler', 'Ekstra sko', 'Nye sko', 'Lejrsko'
   ],
   'Hårtilbehør': ['Hårelastikker', 'Hårnåle', 'Hårklemmer', 'Hårbånd'],
   'Cremer til kroppen': ['Bodylotion', 'Uparfumeret creme', 'Håndcreme'],
@@ -208,14 +209,14 @@ export const subItems = {
     'Mobiloplader', 'Powerbank', 'Batterier', 'Opladerkabler', 'Rejseadapter',
     'Spændingsomformer', 'Stikdåse', 'Forlængerledning', 'Kabeletui', 'Solcelleoplader'
   ],
-  'Bagagetilbehør': ['Bagagemærke', 'Hængelås til bagage', 'Bagagevægt', 'Pakkeposer', 'Skoposer', 'Vasketøjspose', 'Tøjpose til jakkesæt', 'Refleks til bagage'],
+  'Bagagetilbehør': ['Bagagemærke', 'Hængelås til bagage', 'Bagagevægt', 'Pakkeposer', 'Skoposer', 'Vasketøjspose', 'Tøjpose til jakkesæt', 'Refleks til bagage', 'Taskekrog'],
   'Solbriller og tilbehør': ['Solbriller', 'Solbriller til løb', 'Solbrilleetui', 'Strop til solbriller'],
   'Solstol og strandplads': [
     'Solstolhåndklæde', 'Håndklædeklemmer til solstol', 'Overtræk til solstol',
     'Strandtæppe', 'Strandmåtte', 'Strandparasol', 'Strandtelt', 'Strandstol'
   ],
   'Svømmeudstyr': ['Svømmebriller', 'Badehætte', 'Næseklemme til svømning', 'Svømmebøje til åbent vand'],
-  'Oppusteligt badeudstyr': ['Badedyr', 'Lille oppusteligt badebassin', 'Pumpe til oppusteligt badeudstyr'],
+  'Oppusteligt badeudstyr': ['Badedyr', 'Badering', 'Lille oppusteligt badebassin', 'Pumpe til oppusteligt badeudstyr'],
   'Tøjvask på rejsen': ['Tørresnor og klemmer', 'Vaskemiddel til tøj', 'Universalprop til håndvask'],
   'Barbergrej': ['Barbermaskine', 'Barberskraber', 'Barberskum', 'Barbergel', 'Skægolie'],
   'Mundpleje': [
@@ -226,10 +227,12 @@ export const subItems = {
   'Smertestillende': ['Panodil (paracetamol)', 'Ipren (ibuprofen)', 'Acetylsalicylsyre', 'Smertestillende gel'],
   'Snacks': [
     'Tyggummi', 'Slik', 'Chips', 'Nødder', 'Sandwich', 'Chokolade', 'Proteinbar',
-    'Tørret frugt', 'Kiks', 'Frisk frugt', 'Müslibar', 'Knækbrød'
+    'Tørret frugt', 'Rosiner', 'Kiks', 'Frisk frugt', 'Müslibar', 'Knækbrød',
+    'Rugbrød', 'Hårdkogte æg'
   ],
   'Prævention': ['Kondomer', 'P-piller'],
-  'Insektmiddel': ['Myggespray', 'Myggebalsam', 'Middel efter insektstik'],
+  'Insektmiddel': ['Myggespray', 'Myggebalsam', 'Middel efter insektstik', 'Myggeapparat'],
+  'Personlig medicin': ['Astmamedicin'],
   'Allergimedicin': ['Langtidsvirkende allergimiddel', 'Allergimiddel til akutte symptomer', 'Øjendråber mod allergi'],
   'Medicin mod diarré': ['Forebyggende diarrémiddel', 'Stoppende diarrémiddel'],
   'Håndkøbsmedicin til maven': ['Middel mod halsbrand', 'Middel mod forstoppelse', 'Middel mod luft i maven'],
@@ -287,7 +290,7 @@ export const subItems = {
   'Pandelampe eller lommelygte': ['Pandelampe', 'Lommelygte'],
   'Kuffert eller rejsetaske': ['Kuffert', 'Rejsetaske'],
   'Ørepropper': ['Ørepropper til badning', 'Trykregulerende ørepropper'],
-  'Bog eller magasin': ['Bog', 'Skønlitterær bog', 'Faglitteratur', 'Børnebog', 'Andagtsbog', 'Salmebog', 'E-bog', 'Lydbog', 'Magasin'],
+  'Bog eller magasin': ['Bog', 'Skønlitterær bog', 'Faglitteratur', 'Børnebog', 'Andagtsbog', 'Salmebog', 'E-bog', 'Lydbog', 'Magasin', 'Tegneserie', 'Medicinsk fagordbog'],
   'Spillekort eller rejsespil': ['Spillekort', 'Rejsespil', 'Brætspil', 'Terninger'],
   'Kuglepen og notesbog': ['Kuglepen', 'Notesbog', 'Dagbog', 'Papir'],
   'Smykker og ur': ['Smykker', 'Ur'],
@@ -315,11 +318,11 @@ export const subItems = {
   'Pung eller pengebælte': ['Pung', 'Pengebælte', 'Vandtæt pengebælte', 'Halspung', 'Skjult pung til benet', 'Skjult pung til BH'],
   'Kort og rejseguide': ['Landkort', 'Guidebog', 'Parlør eller lommeordbog'],
   'Gult og blåt sygesikringskort': ['Gult sygesikringskort', 'Blåt sygesikringskort'],
-  'Snorkel og dykkermaske': ['Snorkel', 'Dykkermaske', 'Svømmefødder'],
+  'Snorkel og dykkermaske': ['Snorkel', 'Dykkermaske', 'Svømmefødder', 'Våddragt'],
   'Babydyne og sengetøj': ['Babydyne', 'Babysengetøj', 'Babypude', 'Tisseunderlag til barneseng'],
   'Babyalarm': ['Oplader til babyalarm'],
   'Børnemundpleje': ['Børnetandbørste', 'Børnetandpasta'],
-  'Puslegrej': ['Bleer', 'Bleposer', 'Pusleunderlag', 'Pusletaske', 'Skumklude', 'Blesalve', 'Stofbleer'],
+  'Puslegrej': ['Bleer', 'Bleposer', 'Pusleunderlag', 'Pusletaske', 'Skumklude', 'Blesalve', 'Stofbleer', 'Babyvatpinde', 'Potte til barn', 'Engangsvaskeklude'],
   'Sut': ['Suttesnor'],
   'Barnevogn eller klapvogn': [
     'Barnevogn', 'Klapvogn', 'Solskærm til barnevogn',
@@ -328,10 +331,10 @@ export const subItems = {
   'Børnenes medicin': ['Børnepanodil', 'D-dråber til baby'],
   'Babymad': ['Modermælkserstatning', 'Modermælk', 'Vælling', 'Babygrød', 'Babymos', 'Smoothie til børn'],
   'Ekstra børnetøj': ['Bodyer til børn', 'Cardigan til børn'],
-  'Legetøj og krammedyr': ['Legetøj', 'Krammedyr'],
+  'Legetøj og krammedyr': ['Legetøj', 'Krammedyr', 'Bidering', 'Aktivitetstæppe til baby'],
   'Tegnegrej': ['Tegneblok', 'Tusser', 'Farveblyanter', 'Malebog'],
   'Strandlegetøj': ['Sandspand', 'Sandskovl', 'Sandforme'],
-  'Badevinger eller svømmevest': ['Badevinger', 'Svømmevest til børn'],
+  'Badevinger eller svømmevest': ['Badevinger', 'Badeluffer', 'Svømmevest til børn'],
   'Snor og sele': ['Kæledyrssnor', 'Kæledyrssele', 'Bilsele til kæledyr'],
   'Vandrensning': ['Vandfilter', 'Vandrensningstabletter'],
   'Vandrerygsæk': ['Regnslag til rygsæk', 'Beskyttelsespose til rygsæk'],
@@ -342,7 +345,10 @@ export const subItems = {
   ],
   'Telt': ['Teltpløkker', 'Lappegrej til telt', 'Klud til telt'],
   'Liggeunderlag': ['Lappegrej til liggeunderlag'],
-  'Sportsudstyr': ['Golfudstyr', 'Tennisudstyr'],
+  'Sportsudstyr': [
+    'Golfudstyr', 'Tennisudstyr', 'Cykelhjelm', 'Cykelsko', 'Sadelpude', 'Cykeltøj',
+    'Buksefedt', 'Cykelpumpe', 'Lappegrej til cykel', 'Cykellås'
+  ],
   'Skiudstyr': [
     'Ski', 'Skistave', 'Skistøvler', 'Snowboard', 'Liftkortholder', 'Snowboardstøvler',
     'Rygskjold til ski', 'Hoftebeskytter til ski', 'Skivoks', 'Skilås', 'Skistropper',
@@ -354,22 +360,27 @@ export const subItems = {
   'Reservehjul og donkraft': ['Reservehjul', 'Donkraft', 'Hjulnøgle'],
   'Tændstikker eller lighter': ['Tændstikker', 'Lighter'],
   'Sengetøj': ['Dynebetræk', 'Hovedpudebetræk', 'Lagen'],
-  'Viskestykker og karklude': ['Viskestykker', 'Karklude'],
+  'Viskestykker og karklude': ['Viskestykker', 'Karklude', 'Stofklude'],
   'Opvaskemiddel og opvasketabs': ['Opvaskemiddel', 'Opvasketabs'],
   'Køkkenrulle og servietter': ['Køkkenrulle', 'Servietter'],
-  'Fryseposer og stanniol': ['Fryseposer', 'Stanniol', 'Isterningeposer'],
+  'Fryseposer og stanniol': ['Fryseposer', 'Stanniol', 'Isterningeposer', 'Poseklemmer'],
   'Kaffe, te og filtre': ['Kaffe', 'Tebreve', 'Kaffefiltre'],
   'Salt og krydderier': ['Salt', 'Peber', 'Krydderier', 'Sukker'],
   'Køkkengrej': [
     'Bestik', 'Tallerkener', 'Kopper', 'Drikkeglas', 'Vinglas', 'Stegefad',
     'Stegepande', 'Gryder', 'Grydelapper', 'Køkkenkniv', 'Urtekniv', 'Brødkniv',
-    'Skåle', 'Brødkurv', 'Grydeske', 'Målebæger', 'Grøntsagsskræller',
+    'Skåle', 'Engangstallerkener', 'Engangsskåle', 'Brødkurv', 'Grydeske', 'Målebæger', 'Grøntsagsskræller',
     'Hvidløgspresser', 'Ostehøvl', 'Flaskeåbner', 'Dåseåbner', 'Skærebræt'
   ],
   'Opvaske- og rengøringsgrej': [
     'Opvaskebalje', 'Opvaskebørste', 'Skuresvamp', 'Rengøringsmidler', 'Gulvklud',
     'Spand', 'Engangshandsker', 'Støvsuger', 'Fejebakke og kost', 'Toiletrens'
   ],
+  'Badehåndklæde': ['Badehåndklæde med hætte'],
+  'Genanvendeligt krus': ['Termokrus'],
+  'Turmad': ['Pulversuppe'],
+  'Snor': ['Elastikker'],
+  'Gem vigtige dokumenter digitalt': ['Download studie- eller arbejdsfiler'],
   'Download musik, podcasts og lydbøger': [
     'Download musik', 'Download podcasts', 'Download lydbøger',
     'Download Spotify-playlister', 'Download lydbøger fra Audible', 'Download lydbøger fra Mofibo',
@@ -499,7 +510,7 @@ export const categories = [
   { id: 'clothes', title: 'Tøj & sko', icon: '👕', items: [
     'Undertøj', 'Strømper', 'Nattøj',
     'T-shirts og toppe', 'Skjorter og bluser', 'Trøjer og fleece', 'Bukser', 'Shorts', 'Kjole eller nederdel',
-    'Pænt tøj', 'Jakkesæt', 'Slips', 'Bælte', 'Tøj der dækker skuldre og knæ', 'Tøj der passer til vejret',
+    'Pænt tøj', 'Jakkesæt', 'Slips', 'Bælte', 'Praktikuniform', 'Tøj der dækker skuldre og knæ', 'Tøj der passer til vejret',
     'Jakker', 'Regntøj',
     'Hue og handsker', 'Tørklæde eller sjal', 'Halsedisse', 'Solhat eller kasket',
     'Sportstøj', 'Løbetøj', 'Gaiters',
@@ -563,7 +574,7 @@ export const categories = [
     'Puslegrej', 'Babybadekar', 'Babyolie', 'Lusekam', 'Næsesuger',
     'Børnemundpleje', 'Børnenes medicin',
     'Sut', 'Sutteflasker', 'Drikkekop til børn', 'Babymad', 'Hagesmække',
-    'Børnebestik', 'Barnestol', 'Babydyne og sengetøj', 'Rejseseng', 'Babyalarm',
+    'Børnebestik', 'Barnestol', 'Babydyne og sengetøj', 'Rejseseng', 'Babyalarm', 'Vågelampe',
     'Babytæppe', 'Børnehøretelefoner', 'Selepude',
     'Brystpumpe', 'Ammeslag', 'Babyshampoo', 'Babysæbe', 'Flyverdragt til børn',
     'Skiudstyr til børn', 'Skisele til børn', 'Cykel til børn', 'Cykelhjelm til børn',
@@ -577,7 +588,7 @@ export const categories = [
     'Kæledyrspas og vaccinationspapirer', 'Transportbur', 'Snor og sele',
     'Foder og godbidder', 'Mad- og vandskål', 'Hømhømposer',
     'Medicin til kæledyr', 'Tæppe til kæledyr', 'Hundetegn',
-    'Forsikringsoplysninger til kæledyr', 'Hundelegetøj', 'Hundekurv'
+    'Forsikringsoplysninger til kæledyr', 'Hundelegetøj', 'Hundekurv', 'Kradsebræt', 'Pelsbørste'
   ]},
   { id: 'outdoor', title: 'Friluft & aktiviteter', icon: '🏕️', items: [
     'Vandrerygsæk', 'Drybag', 'Vandrestave', 'Rutebeskrivelse og offlinekort',
