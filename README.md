@@ -46,7 +46,7 @@ Tryk på hjertet i bruttolisten for at gøre et punkt supervigtigt. Det tilføje
 
 Hvis et tidligere eget punkt senere er blevet et fast punkt med samme navn, bevares dets markeringer ved import og flyttes til det faste punkt.
 
-De tidligere personlige forudvalg ligger i rejsen “Michael Egypten” sammen med pakkemarkeringer, skaffeliste og tøjberegnerens tidligere indstillinger. Rejsen oprettes én gang, hvis der ikke allerede er en rejse med det navn; en eksisterende rejse eller aktivt valg ændres ikke. På en ny browser starter “Min rejse” med en tom pakkeliste, og “Michael Egypten” kan vælges under “Aktiv rejse”. Når en rejse er valgt, huskes den og dens ændringer i localStorage. Slettede rejser gendannes ikke automatisk. “Nulstil alt” rydder den aktive liste uden at gendanne forudvalgene.
+På en ny browser oprettes rejserne, valgene og den aktive rejse fra den indbyggede sikkerhedskopi. Standarddataene er en del af appen og kan derfor ses af alle, der bruger den. Eksisterende gemte rejser og den aktive rejse overskrives ikke. Ved migrering af ældre data oprettes “Michael Egypten” én gang, hvis rejsen ikke allerede findes. Når en rejse er valgt, huskes den og dens ændringer i localStorage. Slettede rejser gendannes ikke automatisk. Nye rejser starter tomme, og “Nulstil alt” rydder den aktive liste uden at gendanne forudvalgene.
 
 “Print Vigtigt for mig” åbner browserens udskriftsdialog med de valgte punkter, deres pakkemarkeringer og eventuelle “Skal skaffes”-markeringer, uanset hvilken liste der vises.
 

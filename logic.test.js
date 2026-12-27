@@ -1239,7 +1239,7 @@ test('det personlige forudvalg følger PDF-listen uden at overskrive gemte ændr
   assert.deepEqual(restoreWithCsvPreset(null), defaultState());
 });
 
-test('Michael Egypten indeholder de tidligere forudvalg uden at ændre billedfilteret', () => {
+test('Michael Egyptens gemte valg ændrer ikke billedfilteret', () => {
   const values = new Map();
   const store = loadTripStore({
     getItem: key => values.has(key) ? values.get(key) : null,
@@ -1247,8 +1247,6 @@ test('Michael Egypten indeholder de tidligere forudvalg uden at ændre billedfil
   });
   const fresh = store.trips.find(trip => trip.name === 'Michael Egypten').packingList;
   assert.deepEqual(restoreWithPhotoPreset(null), defaultState());
-  assert.deepEqual(fresh.selected, [...defaultImportantItems, 'Visakort', 'Debetkort', 'Euro']);
-  assert.deepEqual(fresh.superImportant, [...defaultImportantItems, 'Euro', 'Debetkort', 'Visakort']);
   assert.deepEqual(fresh.checked, [
     'Pas', 'Kørekort', 'Dansk kørekort', 'Rejseforsikring', 'Gult og blåt sygesikringskort',
     'Gult sygesikringskort', 'Blåt sygesikringskort', 'Betalingskort', 'Ekstra betalingskort',
@@ -1262,7 +1260,7 @@ test('Michael Egypten indeholder de tidligere forudvalg uden at ændre billedfil
   for (const id of ['Løs strandskjorte', 'Stråhat', 'Badeshorts', 'Badehåndklæde', 'Aftersun-lotion']) {
     assert.ok(fresh.selected.includes(id) && fresh.superImportant.includes(id), id);
   }
-  for (const id of ['Billetter og boardingkort', 'Rejseforsikring', 'Parfume']) {
+  for (const id of ['Rejseforsikring', 'Parfume']) {
     assert.ok(fresh.selected.includes(id) && fresh.superImportant.includes(id), id);
   }
   for (const id of ['Dansk kørekort', 'Kørekort', 'Gult sygesikringskort', 'Ekstra betalingskort', 'Toilettaske']) {
@@ -1280,9 +1278,11 @@ test('Michael Egypten indeholder de tidligere forudvalg uden at ændre billedfil
   for (const id of ['Balsamspray', 'Bagagetracker', 'Skønlitterær bog', 'Shorts']) {
     assert.ok(fresh.selected.includes(id) && fresh.superImportant.includes(id), id);
   }
-  for (const id of ['Badesko', 'Ekstra sko', 'Lille skuldertaske (crossbody)']) {
+  for (const id of ['Badesko', 'Ekstra sko', 'Billetter og boardingkort']) {
     assert.ok(!fresh.selected.includes(id), id);
   }
+  assert.ok(fresh.selected.includes('Lille skuldertaske (crossbody)'));
+  assert.ok(!fresh.superImportant.includes('Lille skuldertaske (crossbody)'));
   assert.ok(!fresh.selected.includes('Solhat'));
   for (const id of ['Vabelplastre', 'Myggespray', 'Hårtørrer', 'Regnslag', 'Paraply', 'Nye sko', 'Visum og indrejsetilladelse']) {
     assert.ok(!fresh.selected.includes(id), id);

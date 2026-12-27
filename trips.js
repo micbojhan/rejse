@@ -1,6 +1,6 @@
 import { CLOTHES_STORAGE_KEY, createClothesPlan, isClothesPlan } from './clothesCalculator.js';
 import { readBackup } from './backup.js';
-import { defaultImportantItems } from './data.js';
+import defaultTripsBackup from './default-trips.json' with { type: 'json' };
 import { defaultState, restoreState, setItemQuantity, setItemSelected, STORAGE_KEY } from './logic.js';
 import { swipeHistoryId } from './swipe.js';
 import { isPreDepartureChecklist } from './preDepartureChecklist.js';
@@ -71,21 +71,13 @@ function initializePersonalTrip(store) {
   if (store.trips.some(trip => trip.name.trim().toLocaleLowerCase('da-DK') === 'michael egypten')) {
     return { ...store, personalTripInitialized: true };
   }
+  const personalTrip = readTripsBackup(JSON.stringify(defaultTripsBackup)).trips.find(trip => trip.name === 'Michael Egypten');
+  if (!personalTrip) throw new Error('Standardrejsen Michael Egypten mangler.');
   const withTrip = createTrip(store, 'Michael Egypten');
-  const packingList = restoreState({
-    ...defaultState(),
-    selected: [...defaultImportantItems, 'Visakort', 'Debetkort', 'Euro'],
-    superImportant: [...defaultImportantItems, 'Euro', 'Debetkort', 'Visakort'],
-    checked: [
-      'Pas', 'Kørekort', 'Dansk kørekort', 'Rejseforsikring', 'Gult og blåt sygesikringskort',
-      'Gult sygesikringskort', 'Blåt sygesikringskort', 'Betalingskort', 'Ekstra betalingskort',
-      'Pung', 'Guidebog', 'Underbukser', 'Aftersun', 'Aftersun-lotion',
-      'Solcreme', 'Solcreme faktor 20'
-    ],
-    shopping: ['Rutebeskrivelse og offlinekort', 'Solcreme til ansigtet'],
-    custom: ['sfd']
+  const withPersonalData = updateActiveTrip(withTrip, {
+    packingList: personalTrip.packingList,
+    clothesCalculator: personalTrip.clothesCalculator
   });
-  const withPersonalData = updateActiveTrip(withTrip, { packingList, clothesCalculator: createClothesPlan() });
   return { ...withPersonalData, activeId: store.activeId, personalTripInitialized: true };
 }
 
@@ -99,6 +91,11 @@ export function loadTripStore(storage) {
   }
   const oldList = storage.getItem(STORAGE_KEY);
   const oldClothes = storage.getItem(CLOTHES_STORAGE_KEY);
+  if (oldList === null && oldClothes === null) {
+    const store = readTripsBackup(JSON.stringify(defaultTripsBackup));
+    saveTripStore(storage, store, null);
+    return store;
+  }
   const parsedList = oldList === null ? null : JSON.parse(oldList);
   if (oldList !== null && (!parsedList || typeof parsedList !== 'object' || Array.isArray(parsedList))) {
     throw new Error('Den tidligere pakkeliste er ugyldig.');

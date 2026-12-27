@@ -6,6 +6,7 @@ import { createBackup } from './backup.js';
 import { addPreDepartureTask, createPreDepartureChecklist, setPreDepartureTaskChecked } from './preDepartureChecklist.js';
 import { copyActiveTrip } from './copyTrip.js';
 import { applyClothesTotalsToList, createTrip, createTripsBackup, loadTripStore, readTripsBackup, readTripStore, saveTripStore, TRIPS_STORAGE_KEY, updateActiveTrip } from './trips.js';
+import defaultTripsBackup from './default-trips.json' with { type: 'json' };
 
 function storage(initial = {}) {
   const values = new Map(Object.entries(initial));
@@ -29,12 +30,12 @@ test('før-afrejse-opgaver og delvis pakning følger rejser, kopi og JSON-sikker
   saveTripStore(target, copied);
   assert.deepEqual(loadTripStore(target), copied);
   assert.deepEqual(readTripsBackup(createTripsBackup(copied), initial), copied);
-  assert.equal(copied.trips[0].preDeparture[0].checked, true);
+  assert.equal(copied.trips.find(trip => trip.id === initial.activeId).preDeparture[0].checked, true);
   assert.deepEqual(copied.trips.at(-1).packingList.packedQuantities, {});
   assert.ok(copied.trips.at(-1).preDeparture.every(task => !task.checked));
   assert.equal(copied.trips.at(-1).preDeparture.at(-1).label, 'Ring til naboen');
   const invalid = structuredClone(copied);
-  invalid.trips[0].preDeparture[0].checked = 'ja';
+  invalid.trips.find(trip => trip.id === initial.activeId).preDeparture[0].checked = 'ja';
   assert.throws(() => readTripStore(invalid), /tjekliste før afrejse/);
   assert.deepEqual(loadTripStore(target), copied);
 });
@@ -51,7 +52,7 @@ test('fordeling og ferie-feedback følger localStorage, kopi og sikkerhedskopi',
   });
   const copied = copyActiveTrip(source, 'Næste rejse');
   const copy = copied.trips.find(trip => trip.id === copied.activeId);
-  assert.deepEqual(copy.previousUsageReview, source.trips[0].usageReview);
+  assert.deepEqual(copy.previousUsageReview, source.trips.find(trip => trip.id === source.activeId).usageReview);
   assert.equal(copy.usageReview, undefined);
   assert.deepEqual(copy.packingList.bagAllocations.Strømper.suitcase, { quantity: 3, packed: 0 });
   assert.deepEqual(copy.packingList.bagAllocations.Strømper['small-suitcase'], { quantity: 2, packed: 0 });
@@ -64,22 +65,28 @@ test('fordeling og ferie-feedback følger localStorage, kopi og sikkerhedskopi',
   assert.throws(() => readTripStore(invalid), /vurdering af brugte ting/);
 });
 
-test('en ny browser starter tomt med de tidligere forudvalg i Michael Egypten', () => {
+test('en ny browser starter med sikkerhedskopiens rejser og bevarer senere ændringer', () => {
   const target = storage();
   const store = loadTripStore(target);
   const active = store.trips.find(trip => trip.id === store.activeId);
   const egypt = store.trips.find(trip => trip.name === 'Michael Egypten');
-  assert.equal(active.name, 'Min rejse');
+  assert.deepEqual(store, readTripsBackup(JSON.stringify(defaultTripsBackup)));
+  assert.deepEqual(store.trips.map(trip => trip.name), ['Michael Egypten', 'Test', 'Ferie #1', 'Ferie #2', 'ABCDEFG']);
+  assert.equal(active.name, 'ABCDEFG');
   assert.deepEqual(active.packingList, defaultState());
   assert.equal(active.clothesCalculator.start, '');
-  assert.equal(active.clothesCalculator.end, '');
-  assert.equal(active.clothesCalculator.days, '');
   assert.ok(egypt.packingList.selected.includes('Pas'));
   assert.ok(egypt.packingList.superImportant.includes('Pas'));
   assert.ok(egypt.packingList.checked.includes('Pas'));
   assert.ok(egypt.packingList.shopping.includes('Solcreme til ansigtet'));
+  assert.ok(egypt.packingList.custom.includes('sfd'));
   assert.equal(egypt.clothesCalculator.start, '2026-12-28');
   assert.deepEqual(loadTripStore(target), store);
+  const updated = updateActiveTrip(store, { packingList: { ...defaultState(), selected: ['Balsam'] } });
+  const withoutEgypt = { ...updated, trips: updated.trips.filter(trip => trip.id !== egypt.id) };
+  saveTripStore(target, withoutEgypt);
+  assert.deepEqual(loadTripStore(target), withoutEgypt);
+  assert.deepEqual(loadTripStore(storage()), store);
 });
 
 test('eksisterende liste og tøjberegner migreres én gang uden at slette gamle data', () => {
@@ -283,8 +290,8 @@ test('swipe-historik gemmes separat for rejser og lister og følger sikkerhedsko
 
   const legacy = createBackup(defaultState(), storage());
   const restored = readTripsBackup(legacy, first);
-  assert.deepEqual(restored.trips[0].swipeHistory, { all: [], personal: [] });
-  assert.deepEqual(restored.trips[1], first.trips[1]);
+  assert.deepEqual(restored.trips.find(trip => trip.id === first.activeId).swipeHistory, { all: [], personal: [] });
+  assert.deepEqual(restored.trips.find(trip => trip.id !== first.activeId), first.trips.find(trip => trip.id !== first.activeId));
 
   const invalid = JSON.parse(createTripsBackup(second));
   for (const history of [null, { all: ['Pas', 'Pas'], personal: [] }, { all: [], personal: [7] }, { all: [] }]) {
@@ -311,7 +318,7 @@ test('nye swipe-handlinger og ældre ukendte IDer overlever lager og sikkerhedsk
     [{ id: 'Pas', action: 'yes', extra: true }], [{ id: '', action: 'skip' }], [null]
   ]) {
     const invalid = structuredClone(second);
-    invalid.trips[0].swipeHistory.all = entries;
+    invalid.trips.find(trip => trip.id === first.activeId).swipeHistory.all = entries;
     assert.throws(() => readTripStore(invalid), /swipe-historik/);
   }
   assert.deepEqual(loadTripStore(target), second);
