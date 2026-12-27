@@ -76,6 +76,28 @@ import { cycleTopicFilter, exclusionFilters, focusFilters, getExcludedItems, get
 import { sourceLists } from './sourceLists.js';
 import { loadTripStore } from './trips.js';
 
+test('nøgler, nøglebrik og forberedelser til nøglebundt og pung kan vælges', () => {
+  const groups = getGroups(defaultState());
+  const keys = groups.find(group => group.id === 'documents').items.find(item => item.id === 'Nøgler');
+  assert.ok(keys.children.some(item => item.id === 'Nøglebrik'));
+  const names = [
+    'Nøgler', 'Nøglebrik', 'Giv en ekstranøgle til en du stoler på',
+    'Fjern nøgler, du ikke skal bruge på ferien, fra nøglebundtet',
+    'Fjern ting, du ikke skal bruge på ferien, fra pungen'
+  ];
+  const home = groups.find(group => group.id === 'home');
+  const sections = getGroupSections(home);
+  for (const name of names) {
+    assert.equal(allItems.filter(item => item.id === name).length, 1, name);
+    assert.ok(searchGroups(groups, name).flatMap(getGroupItems).some(item => item.id === name), name);
+  }
+  for (const name of names.slice(3)) {
+    assert.ok(sections.find(section => section.title === 'Nøgler og pung').items.some(item => item.id === name), name);
+  }
+  const state = { ...defaultState(), selected: names, checked: ['Nøglebrik'] };
+  assert.deepEqual(restoreState(JSON.parse(serializeState(state))), state);
+});
+
 test('smartwatch og oplader kan findes og vælges hver for sig', () => {
   const groups = getGroups(defaultState());
   const electronics = groups.find(group => group.id === 'electronics');

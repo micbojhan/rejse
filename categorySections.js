@@ -120,6 +120,7 @@ export const categorySections = {
     { title: 'Telefon og digitale ting', items: ['Tjek mobilabonnement og roaming', 'Rejsearrangørens app', 'Undgå ferieopslag på sociale medier', 'Oplad elektroniske enheder', 'Frigør plads til billeder på telefonen', 'Gem vigtige dokumenter digitalt', 'Download billetter og offlinekort', 'Download musik, podcasts og lydbøger'] },
     { title: 'Aftaler og post', items: ['Betal regninger', 'Aflys faste aftaler', 'Sæt leveringer på pause', 'Aftal tømning af postkasse'] },
     { title: 'Pasning og kontakt', items: ['Aftal pasning af planter og kæledyr', 'Aftal at nogen holder øje med boligen', 'Giv en ekstranøgle til en du stoler på', 'Giv rejseplan og kontaktoplysninger til en betroet person', 'Lav pasningsvejledning og sørg for foder til kæledyr'] },
+    { title: 'Nøgler og pung', items: ['Fjern nøgler, du ikke skal bruge på ferien, fra nøglebundtet', 'Fjern ting, du ikke skal bruge på ferien, fra pungen'] },
     { title: 'Hjemmet før afrejse', items: ['Tøm køleskabet', 'Tag skraldet ud', 'Opbevar værdigenstande sikkert derhjemme', 'Skru ned for varmen', 'Sluk unødvendige apparater', 'Sæt lys på timer', 'Tjek risiko for vandspild og vandskader', 'Tjek alarmsystemet', 'Lås døre og vinduer'] }
   ]
 };

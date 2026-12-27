@@ -22,6 +22,8 @@ const commonItems = [
   'Tjek pas og indrejsekrav', 'Tjek vejrudsigten', 'Tjek mobilabonnement og roaming',
   'Oplad elektroniske enheder', 'Gem vigtige dokumenter digitalt',
   'Download billetter og offlinekort', 'Betal regninger', 'Sæt leveringer på pause',
+  'Fjern nøgler, du ikke skal bruge på ferien, fra nøglebundtet',
+  'Fjern ting, du ikke skal bruge på ferien, fra pungen',
   'Aftal tømning af postkasse', 'Aftal pasning af planter og kæledyr',
   'Tøm køleskabet', 'Tag skraldet ud', 'Sluk unødvendige apparater', 'Lås døre og vinduer'
 ];
