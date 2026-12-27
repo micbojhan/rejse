@@ -454,7 +454,7 @@ export const additionalCategoryItems = {
   work: ['Computer eller tablet og oplader', 'Computertaske', 'Kuglepen og notesbog', 'Mobilt hotspot', 'Pænt tøj', 'Jakkesæt', 'Slips'],
   handbag: ['Pas', 'Billetter og boardingkort', 'Personlig medicin', 'Mobiltelefon', 'Høretelefoner', 'Powerbank', 'Opladerkabler', 'E-bogslæser'],
   family: ['Børnebog'],
-  holidayhome: ['Tøjvask på rejsen', 'Brætspil', 'Bog eller magasin', 'E-bogslæser'],
+  holidayhome: ['Tøjvask på rejsen', 'Brætspil', 'Bog eller magasin', 'E-bogslæser', 'Inde- og udendørstermometer (temperaturmåler)'],
   car: ['Kørekort', 'Førstehjælpssæt', 'Køletaske', 'Snacks', 'Vand til rejsen', 'Tæppe', 'Rejsepude', 'Vådservietter', 'Opladerkabler']
 };
 
@@ -561,6 +561,7 @@ export const categories = [
     'Kamera og oplader', 'Fotoudstyr', 'Hukommelseskort', 'USB-stik',
     'Strøm og opladning',
     'Pandelampe eller lommelygte', 'Rejsevækkeur', 'Bagagetracker', 'Smartwatch', 'Løbeur / sportsur',
+    'Inde- og udendørstermometer (temperaturmåler)',
     'Hukommelseskortlæser',
     'Ekstern SSD', 'Mobilt hotspot', 'Drone', 'Selfiestang'
   ]},

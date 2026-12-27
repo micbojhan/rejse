@@ -47,7 +47,7 @@ export const categorySections = {
     { title: 'Lyd og læsning', items: ['E-bogslæser', 'Høretelefoner', 'Små højttalere', 'MP3-afspiller'] },
     { title: 'Foto og lagring', items: ['Kamera og oplader', 'Fotoudstyr', 'Hukommelseskort', 'Hukommelseskortlæser', 'USB-stik', 'Ekstern SSD', 'Drone', 'Selfiestang'] },
     { title: 'Strøm og opladning', items: ['Strøm og opladning'] },
-    { title: 'Lys, ur og sporing', items: ['Pandelampe eller lommelygte', 'Rejsevækkeur', 'Bagagetracker', 'Smartwatch', 'Løbeur / sportsur'] }
+    { title: 'Lys, ur og sporing', items: ['Pandelampe eller lommelygte', 'Rejsevækkeur', 'Bagagetracker', 'Smartwatch', 'Løbeur / sportsur', 'Inde- og udendørstermometer (temperaturmåler)'] }
   ],
   handbag: [
     { title: 'Vigtige ting på rejsen', items: ['Pas', 'Billetter og boardingkort', 'Personlig medicin'] },
@@ -102,6 +102,7 @@ export const categorySections = {
   ],
   holidayhome: [
     { title: 'Søvn og bad', items: ['Sengetøj', 'Pude', 'Gæsteseng', 'Håndklæder', 'Toiletpapir'] },
+    { title: 'Klima og komfort', items: ['Inde- og udendørstermometer (temperaturmåler)'] },
     { title: 'Opvask og rengøring', items: ['Viskestykker og karklude', 'Opvaskemiddel og opvasketabs', 'Affaldsposer', 'Opvaske- og rengøringsgrej', 'Tøjvask på rejsen', 'Skyllemiddel', 'Bøjler'] },
     { title: 'Køkken og opbevaring', items: ['Køkkenrulle og servietter', 'Fryseposer og stanniol', 'Bagepapir', 'Køkkengrej', 'Elkedel', 'Brødrister', 'Toastjern', 'Kaffetragt', 'Kaffekande', 'AeroPress', 'Kaffekværn', 'Stempelkande', 'Tekande', 'Vinoplukker'] },
     { title: 'Mad og drikke', items: ['Kaffe, te og filtre', 'Salt og krydderier', 'Madolie', 'Mad til første måltid', 'Grillkul og optænding'] },

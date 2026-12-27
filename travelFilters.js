@@ -54,7 +54,7 @@ const hikingItems = [
 ];
 
 const holidayHomeItems = [
-  'Lejebevis', 'Sengetøj', 'Pude', 'Håndklæder', 'Toiletpapir', 'Viskestykker og karklude',
+  'Lejebevis', 'Sengetøj', 'Pude', 'Inde- og udendørstermometer (temperaturmåler)', 'Håndklæder', 'Toiletpapir', 'Viskestykker og karklude',
   'Opvaskemiddel og opvasketabs', 'Opvaske- og rengøringsgrej', 'Køkkenrulle og servietter',
   'Affaldsposer', 'Fryseposer og stanniol', 'Bagepapir', 'Kaffe, te og filtre', 'Salt og krydderier',
   'Madolie', 'Køkkengrej', 'Kaffetragt', 'Kaffekande', 'AeroPress', 'Kaffekværn', 'Stempelkande', 'Rengøringsmidler', 'Mad til første måltid',

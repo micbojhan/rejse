@@ -76,6 +76,20 @@ import { cycleTopicFilter, exclusionFilters, focusFilters, getExcludedItems, get
 import { sourceLists } from './sourceLists.js';
 import { loadTripStore } from './trips.js';
 
+test('inde- og udendørstermometer er separat fra medicinsk termometer', () => {
+  const name = 'Inde- og udendørstermometer (temperaturmåler)';
+  const groups = getGroups(defaultState());
+  for (const id of ['electronics', 'holidayhome']) {
+    assert.ok(getGroupItems(groups.find(group => group.id === id)).some(item => item.id === name), id);
+  }
+  assert.ok(getGroupItems(groups.find(group => group.id === 'health')).some(item => item.id === 'Termometer'));
+  assert.equal(allItems.filter(item => item.id === name).length, 1);
+  assert.ok(searchGroups(groups, 'temperaturmåler').flatMap(getGroupItems).some(item => item.id === name));
+  assert.ok(getRelevantItems(['holidayhome'], groups.flatMap(group => group.items)).has(name));
+  const state = { ...defaultState(), selected: [name, 'Termometer'], checked: [name] };
+  assert.deepEqual(restoreState(JSON.parse(serializeState(state))), state);
+});
+
 test('nøgler, nøglebrik og forberedelser til nøglebundt og pung kan vælges', () => {
   const groups = getGroups(defaultState());
   const keys = groups.find(group => group.id === 'documents').items.find(item => item.id === 'Nøgler');
