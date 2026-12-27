@@ -76,6 +76,114 @@ import { cycleTopicFilter, exclusionFilters, focusFilters, getExcludedItems, get
 import { sourceLists } from './sourceLists.js';
 import { loadTripStore } from './trips.js';
 
+test('smartwatch og oplader kan findes og vælges hver for sig', () => {
+  const groups = getGroups(defaultState());
+  const electronics = groups.find(group => group.id === 'electronics');
+  const watch = electronics.items.find(item => item.id === 'Smartwatch');
+  const charging = electronics.items.find(item => item.id === 'Strøm og opladning');
+  assert.ok(watch.children.some(item => item.id === 'Oplader til smartwatch'));
+  assert.ok(charging.children.some(item => item.id === 'Oplader til smartwatch'));
+  for (const name of ['Smartwatch', 'Oplader til smartwatch']) {
+    assert.equal(allItems.filter(item => item.id === name).length, 1, name);
+    assert.ok(searchGroups(groups, name).flatMap(getGroupItems).some(item => item.id === name), name);
+  }
+  const state = { ...defaultState(), selected: ['Smartwatch', 'Oplader til smartwatch'], checked: ['Smartwatch'] };
+  assert.deepEqual(restoreState(JSON.parse(serializeState(state))), state);
+});
+
+test('kaffe og kaffeudstyr findes og kan vælges hver for sig', () => {
+  const names = ['Kaffe', 'Kaffefiltre', 'Kaffetragt', 'Kaffekande', 'AeroPress', 'Stempelkande', 'Kaffekværn', 'Kaffekop'];
+  const groups = getGroups(defaultState());
+  const holidayHome = groups.find(group => group.id === 'holidayhome');
+  const items = getGroupItems(holidayHome);
+  const relevant = getRelevantItems(['holidayhome'], groups.flatMap(group => group.items));
+  for (const name of names) {
+    assert.ok(items.some(item => item.id === name), name);
+    assert.equal(allItems.filter(item => item.id === name).length, 1, name);
+    assert.ok(relevant.has(name), name);
+    assert.ok(searchGroups(groups, name).flatMap(getGroupItems).some(item => item.id === name), name);
+  }
+  const state = { ...defaultState(), selected: names, checked: ['AeroPress'] };
+  assert.deepEqual(restoreState(JSON.parse(serializeState(state))), state);
+});
+
+test('Imodium Plus og HUSK Mavebalance kan findes og gemmes', () => {
+  const groups = getGroups(defaultState());
+  const health = groups.find(group => group.id === 'health');
+  for (const [parent, name] of [
+    ['Medicin mod diarré', 'Imodium Plus'],
+    ['Kosttilskud', 'HUSK (psyllium) Mavebalance']
+  ]) {
+    assert.ok(health.items.find(item => item.id === parent).children.some(item => item.id === name), name);
+    assert.equal(allItems.filter(item => item.id === name).length, 1, name);
+    assert.ok(searchGroups(groups, name).flatMap(getGroupItems).some(item => item.id === name), name);
+  }
+  const state = { ...defaultState(), selected: ['Imodium Plus', 'HUSK (psyllium) Mavebalance'], checked: ['Imodium Plus'] };
+  assert.deepEqual(restoreState(JSON.parse(serializeState(state))), state);
+});
+
+test('ADHD-medicin kan findes og gemmes under personlig medicin', () => {
+  const groups = getGroups(defaultState());
+  for (const id of ['health', 'handbag']) {
+    const medicine = groups.find(group => group.id === id).items.find(item => item.id === 'Personlig medicin');
+    assert.ok(medicine.children.some(item => item.id === 'ADHD-medicin'), id);
+  }
+  assert.ok(searchGroups(groups, 'adhd').flatMap(getGroupItems).some(item => item.id === 'ADHD-medicin'));
+  const state = { ...defaultState(), selected: ['ADHD-medicin'], checked: ['ADHD-medicin'] };
+  assert.deepEqual(restoreState(JSON.parse(serializeState(state))), state);
+});
+
+test('vitaminer og jern kan findes og vælges hver for sig', () => {
+  const names = ['D-vitamin', 'C-vitamin', 'Jern'];
+  const groups = getGroups(defaultState());
+  const vitamins = groups.find(group => group.id === 'health').items.find(item => item.id === 'Vitaminer');
+  for (const name of names) {
+    assert.ok(vitamins.children.some(item => item.id === name), name);
+    assert.equal(allItems.filter(item => item.id === name).length, 1, name);
+    assert.ok(searchGroups(groups, name).flatMap(getGroupItems).some(item => item.id === name), name);
+  }
+  const state = { ...defaultState(), selected: names, checked: ['D-vitamin'] };
+  assert.deepEqual(restoreState(JSON.parse(serializeState(state))), state);
+});
+
+test('nye pakketing og eksisterende alternativer findes i de relevante grupper', () => {
+  const expected = {
+    clothes: ['Fleece-vest'],
+    winter: ['Fleece-vest'],
+    toiletries: ['Barbermaskine', 'Oplader til barbermaskine', 'Læbepomade', 'Læbepomade med solfaktor'],
+    documents: ['Drikkepenge', 'Småmønter (håndører)', 'Små sedler'],
+    electronics: ['Løbeur / sportsur', 'Oplader til løbeur / sportsur', 'Oplader til barbermaskine'],
+    holidayhome: ['Pude'],
+    health: ['Næsespray'],
+    handbag: ['Lille instrument']
+  };
+  const groups = getGroups(defaultState());
+  for (const [groupId, names] of Object.entries(expected)) {
+    const group = groups.find(entry => entry.id === groupId);
+    const ids = getGroupItems(group).map(item => item.id);
+    for (const name of names) assert.ok(ids.includes(name), `${groupId}: ${name}`);
+  }
+  for (const [groupId, sectionTitle, name] of [
+    ['winter', 'Varmt tøj', 'Fleece-vest'],
+    ['holidayhome', 'Søvn og bad', 'Pude'],
+    ['handbag', 'Spil og underholdning', 'Lille instrument']
+  ]) {
+    const section = getGroupSections(groups.find(group => group.id === groupId)).find(entry => entry.title === sectionTitle);
+    assert.ok(section.items.some(item => item.id === name), name);
+  }
+  const roots = groups.flatMap(group => group.items);
+  for (const [filter, name] of [['ski', 'Fleece-vest'], ['hiking', 'Fleece-vest'], ['holidayhome', 'Pude']]) {
+    assert.ok(getRelevantItems([filter], roots).has(name), `${filter}: ${name}`);
+  }
+  const names = ['Fleece-vest', 'Oplader til barbermaskine', 'Drikkepenge', 'Småmønter (håndører)', 'Små sedler', 'Pude', 'Lille instrument'];
+  for (const name of names) {
+    assert.equal(allItems.filter(item => item.id === name).length, 1, name);
+    assert.ok(searchGroups(groups, name).flatMap(getGroupItems).some(item => item.id === name), name);
+  }
+  const state = { ...defaultState(), selected: names, checked: ['Pude'] };
+  assert.deepEqual(restoreState(JSON.parse(serializeState(state))), state);
+});
+
 test('nye adaptere, trænings- og strandting findes og passer til deres filtre', () => {
   const expected = {
     electronics: ['USB-C-til-jack-adapter', 'Lightning-til-jack-adapter'],
@@ -1040,6 +1148,37 @@ test('hårprodukter, strømper og bukser er grupperet uden at miste tidligere va
   assert.ok(getRelevantItems(['ski'], roots).has('Skistrømper'));
 });
 
+test('skinny og baggy jeans kan findes og vælges hver for sig under bukser', () => {
+  const names = ['Skinny jeans', 'Baggy jeans'];
+  const groups = getGroups(defaultState());
+  const pants = groups.find(group => group.id === 'clothes').items.find(item => item.id === 'Bukser');
+  for (const name of names) {
+    assert.ok(pants.children.some(item => item.id === name), name);
+    assert.ok(searchGroups(groups, name).flatMap(getGroupItems).some(item => item.id === name), name);
+  }
+  const state = { ...defaultState(), selected: names, checked: ['Skinny jeans'] };
+  assert.deepEqual(restoreState(JSON.parse(serializeState(state))), state);
+});
+
+test('jakketyper og eksisterende gummistøvler kan findes og gemmes', () => {
+  const groups = getGroups(defaultState());
+  const clothes = groups.find(group => group.id === 'clothes');
+  const jackets = clothes.items.find(item => item.id === 'Jakker');
+  const shoes = clothes.items.find(item => item.id === 'Sko og sandaler');
+  const names = ['Let jakke', 'Varm jakke', 'Gummistøvler'];
+  for (const name of names.slice(0, 2)) assert.ok(jackets.children.some(item => item.id === name), name);
+  assert.ok(shoes.children.some(item => item.id === 'Gummistøvler'));
+  for (const name of names) {
+    assert.equal(allItems.filter(item => item.id === name).length, 1, name);
+    assert.ok(searchGroups(groups, name).flatMap(getGroupItems).some(item => item.id === name), name);
+  }
+  const roots = groups.flatMap(group => group.items);
+  assert.ok(getRelevantItems(['ski'], roots).has('Varm jakke'));
+  assert.ok(!getRelevantItems([], roots, ['winter']).has('Varm jakke'));
+  const state = { ...defaultState(), selected: names, checked: ['Let jakke'] };
+  assert.deepEqual(restoreState(JSON.parse(serializeState(state))), state);
+});
+
 test('produkttyper fra billederne er grupperet og bevarer valg på tværs', () => {
   const previous = {
     selected: ['Balsam', 'custom:balsamspray', 'Shampoo og badesæbe 2-i-1'],
@@ -1584,7 +1723,7 @@ test('nye apotekspunkter kan pakkes og sættes på indkøbslisten uafhængigt', 
   const group = getGroups(state).find(category => category.id === 'health');
   const diarrhoea = group.items.find(item => item.id === 'Medicin mod diarré');
   assert.deepEqual(diarrhoea.children.map(item => item.id), [
-    'Forebyggende diarrémiddel', 'Stoppende diarrémiddel'
+    'Forebyggende diarrémiddel', 'Stoppende diarrémiddel', 'Imodium Plus'
   ]);
 });
 

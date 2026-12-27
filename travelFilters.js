@@ -44,7 +44,7 @@ const beachItems = [
 
 const hikingItems = [
   'Vandresko', 'Vandresandaler', 'Vandrebukser', 'Vandrestrømper',
-  'Shorts', 'Svedtransporterende undertøj', 'Fleece', 'Regntøj', 'Skaljakke',
+  'Shorts', 'Svedtransporterende undertøj', 'Fleece', 'Fleece-vest', 'Regntøj', 'Skaljakke',
   'Softshelljakke', 'Halsedisse', 'Solhat eller kasket', 'Hue og handsker',
   'Vandrerygsæk', 'Regnslag til rygsæk', 'Vandrestave', 'Rutebeskrivelse og offlinekort', 'Kompas', 'Kortlomme',
   'Pandelampe eller lommelygte', 'Drikkesystem', 'Vabelplastre', 'Flåtfjerner',
@@ -52,10 +52,10 @@ const hikingItems = [
 ];
 
 const holidayHomeItems = [
-  'Lejebevis', 'Sengetøj', 'Håndklæder', 'Toiletpapir', 'Viskestykker og karklude',
+  'Lejebevis', 'Sengetøj', 'Pude', 'Håndklæder', 'Toiletpapir', 'Viskestykker og karklude',
   'Opvaskemiddel og opvasketabs', 'Opvaske- og rengøringsgrej', 'Køkkenrulle og servietter',
   'Affaldsposer', 'Fryseposer og stanniol', 'Bagepapir', 'Kaffe, te og filtre', 'Salt og krydderier',
-  'Madolie', 'Køkkengrej', 'Rengøringsmidler', 'Mad til første måltid',
+  'Madolie', 'Køkkengrej', 'Kaffetragt', 'Kaffekande', 'AeroPress', 'Kaffekværn', 'Stempelkande', 'Rengøringsmidler', 'Mad til første måltid',
   'Brætspil', 'Havespil', 'Grillkul og optænding'
 ];
 
@@ -134,9 +134,9 @@ export const travelFilters = [
   { id: 'hiking', label: 'Vandreferie', items: hikingItems },
   { id: 'holidayhome', label: 'Sommerhus', items: holidayHomeItems },
   { id: 'ski', label: 'Skiferie', items: [
-    'Liftkort og skileje', 'Varmt undertøj', 'Fleece', 'Hue og handsker',
+    'Liftkort og skileje', 'Varmt undertøj', 'Fleece', 'Fleece-vest', 'Hue og handsker',
     'Skijakke og skibukser', 'Skiundertøj', 'Skistrømper', 'Skihandsker',
-    'Skihue', 'Skihjelm', 'Skibriller', 'Vinterstøvler', 'Vinterjakke', 'Dunjakke', 'Skiudstyr', 'Solcreme',
+    'Skihue', 'Skihjelm', 'Skibriller', 'Vinterstøvler', 'Varm jakke', 'Vinterjakke', 'Dunjakke', 'Skiudstyr', 'Solcreme',
     'Læbepomade med solfaktor'
   ] },
   { id: 'backpacking', label: 'Backpacking', items: [
@@ -259,7 +259,7 @@ export const exclusionFilters = [
   { id: 'home-preparation', label: 'Inden afrejse', categories: ['home'], items: ['Sæt autosvar på arbejdsmail'] },
   { id: 'winter', label: 'Vinter og kulde', items: [
     'Varmt undertøj', 'Varm trøje', 'Fleece', 'Rullekrave', 'Hue og handsker',
-    'Tørklæde eller sjal', 'Halsedisse', 'Vinterstøvler', 'Vinterjakke', 'Dunjakke',
+    'Tørklæde eller sjal', 'Halsedisse', 'Vinterstøvler', 'Varm jakke', 'Vinterjakke', 'Dunjakke',
     'Skiundertøj', 'Skistrømper', 'Skijakke og skibukser', 'Skihandsker', 'Skihue',
     'Flyverdragt til børn'
   ] }

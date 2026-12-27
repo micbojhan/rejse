@@ -33,7 +33,7 @@ export const categorySections = {
     { title: 'Solpleje', items: ['Solcreme', 'Aftersun'] }
   ],
   health: [
-    { title: 'Personlig medicin', items: ['Personlig medicin', 'Medicinliste', 'Medicinæske', 'Recepter og medicindokumentation', 'Håndkøbsmedicin', 'Vitaminer', 'Nikotinerstatning', 'Personlig sovemedicin'] },
+    { title: 'Personlig medicin', items: ['Personlig medicin', 'Medicinliste', 'Medicinæske', 'Recepter og medicindokumentation', 'Håndkøbsmedicin', 'Vitaminer', 'Kosttilskud', 'Nikotinerstatning', 'Personlig sovemedicin'] },
     { title: 'Personlige hjælpemidler', items: ['Høreapparat', 'CPAP-maskine og tilbehør'] },
     { title: 'Smerter og førstehjælp', items: ['Smertestillende', 'Førstehjælpssæt', 'Lokalbedøvende middel', 'Øjenskyllevæske'] },
     { title: 'Allergi og forkølelse', items: ['Allergimedicin', 'Næsespray', 'Forkølelsesmedicin', 'Halstabletter', 'Middel mod forkølelsessår', 'Middel mod ørevokspropper'] },
@@ -47,7 +47,7 @@ export const categorySections = {
     { title: 'Lyd og læsning', items: ['E-bogslæser', 'Høretelefoner', 'Små højttalere', 'MP3-afspiller'] },
     { title: 'Foto og lagring', items: ['Kamera og oplader', 'Fotoudstyr', 'Hukommelseskort', 'Hukommelseskortlæser', 'USB-stik', 'Ekstern SSD', 'Drone', 'Selfiestang'] },
     { title: 'Strøm og opladning', items: ['Strøm og opladning'] },
-    { title: 'Lys, ur og sporing', items: ['Pandelampe eller lommelygte', 'Rejsevækkeur', 'Bagagetracker', 'Løbeur / sportsur'] }
+    { title: 'Lys, ur og sporing', items: ['Pandelampe eller lommelygte', 'Rejsevækkeur', 'Bagagetracker', 'Smartwatch', 'Løbeur / sportsur'] }
   ],
   handbag: [
     { title: 'Vigtige ting på rejsen', items: ['Pas', 'Billetter og boardingkort', 'Personlig medicin'] },
@@ -56,7 +56,7 @@ export const categorySections = {
     { title: 'Mad og drikke', items: ['Drikkeflaske', 'Genanvendeligt krus', 'Vand til rejsen', 'Juice', 'Snacks'] },
     { title: 'Hvile og komfort', items: ['Nakkepude', 'Rejsepude', 'Tæppe', 'Ørepropper', 'Sovemaske', 'Rejsevifte eller rejseventilator', 'Varmeplaster'] },
     { title: 'Bøger og læsning', items: ['Bog eller magasin', 'E-bogslæser'] },
-    { title: 'Spil og underholdning', items: ['Spillekort eller rejsespil', 'Krydsord', 'Sudoku', 'Strikketøj'] },
+    { title: 'Spil og underholdning', items: ['Spillekort eller rejsespil', 'Krydsord', 'Sudoku', 'Strikketøj', 'Lille instrument'] },
     { title: 'Noter og personlige ting', items: ['Kuglepen og notesbog', 'Billeder af familie og venner', 'Gaver', 'Værdigenstande'] },
     { title: 'Tøj og tilbehør', items: ['Ekstra tøj i håndbagagen', 'Smykker og ur', 'Solbriller og tilbehør', 'Paraply', 'Tøjvask på rejsen', 'Lille sysæt', 'Saks', 'Fnugrulle', 'Pletfjerner', 'Rejsestrygejern', 'Rejsedamper', 'Skohorn', 'Sikkerhedsnåle'] },
     { title: 'Sikkerhed og papirer', items: ['Kvitteringsmappe', 'Rejselås til dør', 'Døralarm'] }
@@ -71,8 +71,8 @@ export const categorySections = {
     { title: 'Bøger og læsning', items: ['Bog eller magasin', 'E-bogslæser'] }
   ],
   winter: [
-    { title: 'Varmt tøj', items: ['Varmt undertøj', 'Varm trøje', 'Fleece', 'Rullekrave'] },
-    { title: 'Jakker og fodtøj', items: ['Vinterjakke', 'Dunjakke', 'Vinterstøvler'] },
+    { title: 'Varmt tøj', items: ['Varmt undertøj', 'Varm trøje', 'Fleece', 'Fleece-vest', 'Rullekrave'] },
+    { title: 'Jakker og fodtøj', items: ['Varm jakke', 'Vinterjakke', 'Dunjakke', 'Vinterstøvler'] },
     { title: 'Hue, handsker og halstøj', items: ['Hue og handsker', 'Tørklæde eller sjal', 'Halsedisse'] }
   ],
   family: [
@@ -101,9 +101,9 @@ export const categorySections = {
     { title: 'Sikkerhed og reparation', items: ['Førstehjælpssæt', 'Insektmiddel', 'Solcreme', 'Sikkerhedsfløjte', 'Multiværktøj', 'Lommekniv', 'Reparationstape', 'Knæstøtte', 'Snor', 'Varmepude'] }
   ],
   holidayhome: [
-    { title: 'Søvn og bad', items: ['Sengetøj', 'Gæsteseng', 'Håndklæder', 'Toiletpapir'] },
+    { title: 'Søvn og bad', items: ['Sengetøj', 'Pude', 'Gæsteseng', 'Håndklæder', 'Toiletpapir'] },
     { title: 'Opvask og rengøring', items: ['Viskestykker og karklude', 'Opvaskemiddel og opvasketabs', 'Affaldsposer', 'Opvaske- og rengøringsgrej', 'Tøjvask på rejsen', 'Skyllemiddel', 'Bøjler'] },
-    { title: 'Køkken og opbevaring', items: ['Køkkenrulle og servietter', 'Fryseposer og stanniol', 'Bagepapir', 'Køkkengrej', 'Elkedel', 'Brødrister', 'Toastjern', 'Kaffekværn', 'Stempelkande', 'Tekande', 'Vinoplukker'] },
+    { title: 'Køkken og opbevaring', items: ['Køkkenrulle og servietter', 'Fryseposer og stanniol', 'Bagepapir', 'Køkkengrej', 'Elkedel', 'Brødrister', 'Toastjern', 'Kaffetragt', 'Kaffekande', 'AeroPress', 'Kaffekværn', 'Stempelkande', 'Tekande', 'Vinoplukker'] },
     { title: 'Mad og drikke', items: ['Kaffe, te og filtre', 'Salt og krydderier', 'Madolie', 'Mad til første måltid', 'Grillkul og optænding'] },
     { title: 'Bøger og læsning', items: ['Bog eller magasin', 'E-bogslæser'] },
     { title: 'Hygge og underholdning', items: ['Dug', 'Lyskæde', 'Stearinlys eller fyrfadslys', 'DVD-film', 'Brætspil'] }
