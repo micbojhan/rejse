@@ -11,7 +11,7 @@ import { copyActiveTrip } from './copyTrip.js';
 import { importantItems, itemMarkers } from './data.js';
 import { refreshOfflineApp } from './offline-register.js';
 import { allItems, clearAllPackedQuantities, deduplicateGroups, defaultState, getGroupItems, getGroupSections, getGroups, getItemBagAllocations, getShoppingItems, normalizeName, progress, searchGroups, setItemBag, setItemBagPackedQuantity, setItemBagQuantity, setItemQuantity, setItemSelected, setItemSuperImportant, synchronizeCheckedQuantity } from './logic.js';
-import { createPreDepartureChecklist } from './preDepartureChecklist.js';
+import { createPreDepartureChecklist, withPreDepartureSuggestions } from './preDepartureChecklist.js';
 import { useBackupReminder } from './useBackupReminder.js';
 import { cycleTopicFilter, focusFilters, getExcludedItems, getFilterCounts, getItemsForRelevance, getRelevantItems, isItemRelevant, personFilters, topicFilters, travelFilters } from './travelFilters.js';
 import { applyClothesTotalsToList, createTrip, createTripsBackup, loadTripStore, readTripsBackup, readTripStore, saveTripStore, TRIPS_STORAGE_KEY, updateActiveTrip } from './trips.js';
@@ -860,7 +860,7 @@ export default function App() {
         </section>
         </> : page === 'clothes'
           ? <ClothesCalculator plan={trip.clothesCalculator} onChange={next => updateStore(updateActiveTrip(store, { clothesCalculator: next }))} onApplyToPacking={applyClothesTotals} />
-          : <PreDepartureChecklist key={trip.id} tasks={trip.preDeparture || createPreDepartureChecklist()} onSave={tasks => updateStore(updateActiveTrip(store, { preDeparture: tasks }))} />}
+          : <PreDepartureChecklist key={trip.id} tasks={trip.preDeparture ? withPreDepartureSuggestions(trip.preDeparture) : createPreDepartureChecklist()} onSave={tasks => updateStore(updateActiveTrip(store, { preDeparture: tasks }))} />}
         <section className="closing wrap"><span>✳</span><p>Det eneste, du skal huske nu, er at glæde dig.</p><a href="#top">Til toppen ↑</a></section>
       </main>
       <footer><div className="wrap footer-inner"><span className="brand footer-brand">✳ &nbsp;pak &amp; afsted<span className="brand-dot">.</span></span><span>Lavet til store og små eventyr.</span><span>Din liste gemmes i din browser.</span></div></footer>

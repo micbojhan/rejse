@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { CLOTHES_STORAGE_KEY, createClothesPlan } from './clothesCalculator.js';
 import { defaultState, restoreState, serializeState, STORAGE_KEY } from './logic.js';
 import { createBackup } from './backup.js';
-import { addPreDepartureTask, createPreDepartureChecklist, setPreDepartureTaskChecked } from './preDepartureChecklist.js';
+import { addPreDepartureTask, createPreDepartureChecklist, setPreDepartureTaskChecked, withPreDepartureSuggestions } from './preDepartureChecklist.js';
 import { copyActiveTrip } from './copyTrip.js';
 import { applyClothesTotalsToList, createTrip, createTripsBackup, loadTripStore, readTripsBackup, readTripStore, saveTripStore, TRIPS_STORAGE_KEY, updateActiveTrip } from './trips.js';
 import defaultTripsBackup from './default-trips.json' with { type: 'json' };
@@ -15,6 +15,26 @@ function storage(initial = {}) {
     setItem: (key, value) => values.set(key, value)
   };
 }
+
+test('nye før-afrejse-forslag bevarer eksisterende opgaver ved lagring og genindlæsning', () => {
+  const target = storage();
+  const store = loadTripStore(target);
+  const previous = [
+    { id: 'home-waste', label: 'Tøm køleskabet og tag skraldet ud', checked: true, custom: false },
+    { id: 'custom-1', label: 'Ring til naboen', checked: true, custom: true }
+  ];
+  const oldStore = updateActiveTrip(store, { preDeparture: previous });
+  saveTripStore(target, oldStore);
+  const trip = loadTripStore(target).trips.find(entry => entry.id === oldStore.activeId);
+  const suggestions = withPreDepartureSuggestions(trip.preDeparture);
+  const updated = setPreDepartureTaskChecked(suggestions, 'home-vacuum', true);
+  const newStore = updateActiveTrip(oldStore, { preDeparture: updated });
+  saveTripStore(target, newStore);
+  const restored = loadTripStore(target).trips.find(entry => entry.id === oldStore.activeId);
+  assert.deepEqual(restored.preDeparture, updated);
+  assert.deepEqual(restored.preDeparture.slice(0, 2), previous);
+  assert.equal(restored.preDeparture.find(task => task.id === 'home-vacuum').checked, true);
+});
 
 test('før-afrejse-opgaver og delvis pakning følger rejser, kopi og JSON-sikkerhedskopi', () => {
   const target = storage();

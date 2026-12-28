@@ -6,7 +6,7 @@ import { createServer } from 'vite';
 import {
   addPreDepartureTask, createPreDepartureChecklist, isPreDepartureChecklist,
   MAX_PRE_DEPARTURE_TASK_LENGTH, removePreDepartureTask, resetPreDepartureChecklist,
-  setPreDepartureTaskChecked
+  setPreDepartureTaskChecked, withPreDepartureSuggestions
 } from './preDepartureChecklist.js';
 
 test('standardopgaver er uafhængige for hver rejse og kan afkrydses og genåbnes', () => {
@@ -20,6 +20,29 @@ test('standardopgaver er uafhængige for hver rejse og kan afkrydses og genåbne
   assert.equal(first[0].checked, false);
   assert.equal(second[0].checked, false);
   assert.equal(setPreDepartureTaskChecked(checked, first[0].id, false)[0].checked, false);
+});
+
+test('nye hjemmeforslag føjes til tidligere tjeklister uden at ændre deres opgaver', () => {
+  const prior = [
+    { id: 'home-waste', label: 'Tøm køleskabet og tag skraldet ud', checked: true, custom: false },
+    { id: 'custom-1', label: 'VAND planterne en sidste gang', checked: true, custom: true },
+    { id: 'custom-2', label: 'Ring til naboen', checked: false, custom: true }
+  ];
+  const result = withPreDepartureSuggestions(prior);
+  assert.deepEqual(result.slice(0, prior.length), prior);
+  assert.equal(result.filter(task => task.label.trim().toLocaleLowerCase('da-DK') === 'vand planterne en sidste gang').length, 1);
+  for (const label of [
+    'Ryd op, så hjemmet er rart at komme hjem til', 'Støvsug',
+    'Vask tøj og hæng det til tørre', 'Vask op eller tøm opvaskemaskinen',
+    'Rengør køkkenbord og køkkenvask', 'Skift sengetøj',
+    'Tjek, at komfur og ovn er slukket', 'Luk vandhaner og tjek for synlige utætheder'
+  ]) {
+    assert.ok(result.some(task => task.label === label && !task.checked), label);
+    assert.ok(createPreDepartureChecklist().some(task => task.label === label), label);
+  }
+  assert.equal(withPreDepartureSuggestions(result), result);
+  assert.equal(prior.length, 3);
+  assert.ok(isPreDepartureChecklist(result));
 });
 
 test('egne opgaver normaliseres, får unikke ider og kan fjernes uden at fjerne standardopgaver', () => {

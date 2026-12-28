@@ -1,3 +1,5 @@
+import { homePreparationSuggestions } from './preDepartureChecklist.js';
+
 export const importantItems = new Set([
   'Pas', 'Billetter og boardingkort', 'Rejseforsikring', 'Gult og blåt sygesikringskort',
   'Visum og indrejsetilladelse', 'Betalingskort', 'Personlig medicin',
@@ -652,7 +654,8 @@ export const categories = [
     'Giv rejseplan og kontaktoplysninger til en betroet person',
     'Lav pasningsvejledning og sørg for foder til kæledyr',
     'Tjek betingelser og dokumentér skader på lejebil',
-    'Tøm køleskabet', 'Tag skraldet ud', 'Opbevar værdigenstande sikkert derhjemme', 'Skru ned for varmen',
+    'Tøm køleskabet', 'Tag skraldet ud', ...homePreparationSuggestions.map(([, label]) => label),
+    'Opbevar værdigenstande sikkert derhjemme', 'Skru ned for varmen',
     'Sluk unødvendige apparater', 'Sæt lys på timer', 'Tjek risiko for vandspild og vandskader',
     'Tjek alarmsystemet', 'Undgå ferieopslag på sociale medier', 'Lås døre og vinduer'
   ]},

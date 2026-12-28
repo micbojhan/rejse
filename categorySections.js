@@ -1,3 +1,5 @@
+import { homePreparationSuggestions } from './preDepartureChecklist.js';
+
 export const categorySections = {
   documents: [
     { title: 'Identitet og indrejse', items: ['Pas', 'ID-kort', 'Visum og indrejsetilladelse', 'Kørekort', 'Studiekort', 'MitID', 'Kopier af rejsedokumenter', 'Pasfotos'] },
@@ -122,6 +124,6 @@ export const categorySections = {
     { title: 'Aftaler og post', items: ['Betal regninger', 'Aflys faste aftaler', 'Sæt leveringer på pause', 'Aftal tømning af postkasse'] },
     { title: 'Pasning og kontakt', items: ['Aftal pasning af planter og kæledyr', 'Aftal at nogen holder øje med boligen', 'Giv en ekstranøgle til en du stoler på', 'Giv rejseplan og kontaktoplysninger til en betroet person', 'Lav pasningsvejledning og sørg for foder til kæledyr'] },
     { title: 'Nøgler og pung', items: ['Fjern nøgler, du ikke skal bruge på ferien, fra nøglebundtet', 'Fjern ting, du ikke skal bruge på ferien, fra pungen'] },
-    { title: 'Hjemmet før afrejse', items: ['Tøm køleskabet', 'Tag skraldet ud', 'Opbevar værdigenstande sikkert derhjemme', 'Skru ned for varmen', 'Sluk unødvendige apparater', 'Sæt lys på timer', 'Tjek risiko for vandspild og vandskader', 'Tjek alarmsystemet', 'Lås døre og vinduer'] }
+    { title: 'Hjemmet før afrejse', items: ['Tøm køleskabet', 'Tag skraldet ud', ...homePreparationSuggestions.map(([, label]) => label), 'Opbevar værdigenstande sikkert derhjemme', 'Skru ned for varmen', 'Sluk unødvendige apparater', 'Sæt lys på timer', 'Tjek risiko for vandspild og vandskader', 'Tjek alarmsystemet', 'Lås døre og vinduer'] }
   ]
 };

@@ -1,5 +1,17 @@
 export const MAX_PRE_DEPARTURE_TASK_LENGTH = 100;
 
+export const homePreparationSuggestions = [
+  ['home-water-plants', 'Vand planterne en sidste gang'],
+  ['home-tidy', 'Ryd op, så hjemmet er rart at komme hjem til'],
+  ['home-vacuum', 'Støvsug'],
+  ['home-laundry', 'Vask tøj og hæng det til tørre'],
+  ['home-dishes', 'Vask op eller tøm opvaskemaskinen'],
+  ['home-clean-kitchen', 'Rengør køkkenbord og køkkenvask'],
+  ['home-bedding', 'Skift sengetøj'],
+  ['home-stove', 'Tjek, at komfur og ovn er slukket'],
+  ['home-water-check', 'Luk vandhaner og tjek for synlige utætheder']
+];
+
 const presetTasks = [
   ['home-lock', 'Lås døre og vinduer'],
   ['home-appliances', 'Sluk unødvendige apparater'],
@@ -7,11 +19,21 @@ const presetTasks = [
   ['home-care', 'Aftal pasning af planter og kæledyr'],
   ['check-in', 'Check ind til rejsen'],
   ['documents', 'Tjek pas, billetter og indrejsekrav'],
-  ['transport', 'Tjek afrejsetid og transport til lufthavnen eller stationen']
+  ['transport', 'Tjek afrejsetid og transport til lufthavnen eller stationen'],
+  ...homePreparationSuggestions
 ];
 
 export function createPreDepartureChecklist() {
   return presetTasks.map(([id, label]) => ({ id, label, checked: false, custom: false }));
+}
+
+export function withPreDepartureSuggestions(tasks) {
+  const ids = new Set(tasks.map(task => task.id));
+  const labels = new Set(tasks.map(task => task.label.trim().replace(/\s+/g, ' ').toLocaleLowerCase('da-DK')));
+  const additions = homePreparationSuggestions
+    .filter(([id, label]) => !ids.has(id) && !labels.has(label.toLocaleLowerCase('da-DK')))
+    .map(([id, label]) => ({ id, label, checked: false, custom: false }));
+  return additions.length ? [...tasks, ...additions] : tasks;
 }
 
 export function isPreDepartureChecklist(value) {

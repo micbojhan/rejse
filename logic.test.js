@@ -76,6 +76,25 @@ import { cycleTopicFilter, exclusionFilters, focusFilters, getExcludedItems, get
 import { sourceLists } from './sourceLists.js';
 import { loadTripStore } from './trips.js';
 
+test('hjemmeopgaver kan findes og vælges i kategorien inden afrejse', () => {
+  const names = [
+    'Tøm køleskabet', 'Vand planterne en sidste gang',
+    'Ryd op, så hjemmet er rart at komme hjem til', 'Støvsug',
+    'Vask tøj og hæng det til tørre', 'Vask op eller tøm opvaskemaskinen',
+    'Rengør køkkenbord og køkkenvask', 'Skift sengetøj',
+    'Tjek, at komfur og ovn er slukket', 'Luk vandhaner og tjek for synlige utætheder'
+  ];
+  const groups = getGroups(defaultState());
+  const section = getGroupSections(groups.find(group => group.id === 'home')).find(entry => entry.title === 'Hjemmet før afrejse');
+  for (const name of names) {
+    assert.ok(section.items.some(item => item.id === name), name);
+    assert.equal(allItems.filter(item => item.id === name).length, 1, name);
+    assert.ok(searchGroups(groups, name).flatMap(getGroupItems).some(item => item.id === name), name);
+  }
+  const state = { ...defaultState(), selected: names, checked: ['Støvsug'] };
+  assert.deepEqual(restoreState(JSON.parse(serializeState(state))), state);
+});
+
 test('downloadpåmindelser til Spotify og HBO kan findes og vælges hver for sig', () => {
   const names = ['Download lydbøger fra Spotify', 'Download podcast fra Spotify', 'Download serier fra HBO'];
   const groups = getGroups(defaultState());
