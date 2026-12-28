@@ -76,6 +76,19 @@ import { cycleTopicFilter, exclusionFilters, focusFilters, getExcludedItems, get
 import { sourceLists } from './sourceLists.js';
 import { loadTripStore } from './trips.js';
 
+test('downloadpåmindelser til Spotify og HBO kan findes og vælges hver for sig', () => {
+  const names = ['Download lydbøger fra Spotify', 'Download podcast fra Spotify', 'Download serier fra HBO'];
+  const groups = getGroups(defaultState());
+  const parent = groups.find(group => group.id === 'home').items.find(item => item.id === 'Download musik, podcasts og lydbøger');
+  for (const name of names) {
+    assert.ok(parent.children.some(item => item.id === name), name);
+    assert.equal(allItems.filter(item => item.id === name).length, 1, name);
+    assert.ok(searchGroups(groups, name).flatMap(getGroupItems).some(item => item.id === name), name);
+  }
+  const state = { ...defaultState(), selected: names, checked: [names[0]] };
+  assert.deepEqual(restoreState(JSON.parse(serializeState(state))), state);
+});
+
 test('inde- og udendørstermometer er separat fra medicinsk termometer', () => {
   const name = 'Inde- og udendørstermometer (temperaturmåler)';
   const groups = getGroups(defaultState());

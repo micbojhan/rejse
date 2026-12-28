@@ -397,8 +397,9 @@ export const subItems = {
   'Gem vigtige dokumenter digitalt': ['Download studie- eller arbejdsfiler'],
   'Download musik, podcasts og lydbøger': [
     'Download musik', 'Download podcasts', 'Download lydbøger',
-    'Download Spotify-playlister', 'Download lydbøger fra Audible', 'Download lydbøger fra Mofibo',
-    'Download film og serier', 'Download spil'
+    'Download Spotify-playlister', 'Download lydbøger fra Spotify', 'Download podcast fra Spotify',
+    'Download lydbøger fra Audible', 'Download lydbøger fra Mofibo',
+    'Download film og serier', 'Download serier fra HBO', 'Download spil'
   ]
 };
 
